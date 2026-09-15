@@ -682,7 +682,7 @@
             <p class="text-3xl sm:text-4xl font-bold text-gray-200">Live builds and systems you can open</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <!-- System 1: Werewolf -->
             <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
                 <div>
@@ -712,7 +712,36 @@
                 </div>
             </div>
 
-            <!-- System 2: ZenCV -->
+            <!-- System 2: Chess3D -->
+            <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
+                <div>
+                    <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
+                        <picture class="block">
+                            <source srcset="./img/preview-chess3d.webp" type="image/webp">
+                            <img src="./img/preview-chess3d.png" alt="Chess3D preview" width="1200" height="630" loading="lazy" decoding="async" class="w-full aspect-[1200/630] object-cover opacity-85 hover:opacity-100 hover:scale-105 transition-all duration-500">
+                        </picture>
+                        <div class="absolute inset-0 bg-gradient-to-t from-cyber-card to-transparent pointer-events-none"></div>
+                    </div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-mono text-emerald-400">STATUS: LIVE</span>
+                        <span class="text-xs font-mono text-gray-600">02</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 text-gray-100">Chess3D</h3>
+                    <p class="text-gray-400 text-xs leading-relaxed font-light mb-3">
+                        Cinematic 3D chess with an offline AI search engine, running entirely client-side with zero network calls and zero external assets.
+                    </p>
+                    <div class="space-y-2 mb-4">
+                        <p class="text-xs font-mono text-gray-500"><span class="text-fuchsia-400">Challenge:</span> <span class="text-gray-400">Keep 60 FPS PBR rendering and multi-ply alpha-beta search completely stutter-free in a single static page.</span></p>
+                        <p class="text-xs font-mono text-gray-500"><span class="text-fuchsia-400">Built with:</span> <span class="text-gray-400">Three.js · Web Workers · procedural geometry &amp; textures · Negamax α-β engine · WebAudio</span></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-mono">
+                    <a href="https://shawt.im/chess3d/" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all">Play 3D Chess ↗</a>
+                    <a href="https://github.com/ShawTim/chess3d" target="_blank" rel="noopener noreferrer" class="px-3 py-2 text-gray-400 hover:text-cyan-400 border border-gray-800 hover:border-cyan-500/30 rounded-lg transition-all">Source ↗</a>
+                </div>
+            </div>
+
+            <!-- System 3: ZenCV -->
             <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-emerald-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
                 <div>
                     <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
@@ -724,7 +753,7 @@
                     </div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-mono text-emerald-400">STATUS: LIVE</span>
-                        <span class="text-xs font-mono text-gray-600">02</span>
+                        <span class="text-xs font-mono text-gray-600">03</span>
                     </div>
                     <h3 class="text-lg font-bold mb-2 text-gray-100">ZenCV.ai</h3>
                     <p class="text-gray-400 text-xs leading-relaxed font-light mb-3">
@@ -741,7 +770,7 @@
                 </div>
             </div>
 
-            <!-- System 3: ChaMeow -->
+            <!-- System 4: ChaMeow -->
             <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-emerald-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
                 <div>
                     <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
@@ -753,7 +782,7 @@
                     </div>
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-mono text-amber-400">STATUS: PAUSED</span>
-                        <span class="text-xs font-mono text-gray-600">03</span>
+                        <span class="text-xs font-mono text-gray-600">04</span>
                     </div>
                     <h3 class="text-lg font-bold mb-2 text-gray-100">ChaMeow · 茶喵影館</h3>
                     <p class="text-gray-400 text-xs leading-relaxed font-light mb-3">
@@ -818,6 +847,8 @@
                     <p class="font-mono text-xs text-gray-500">Evidence</p>
                     <div class="flex flex-wrap gap-2">
                         <a href="https://shawtim.github.io/endless-werewolf/" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ Werewolf 3D UI</a>
+                        <span class="text-gray-700">·</span>
+                        <a href="https://shawt.im/chess3d/" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ Chess3D</a>
                         <span class="text-gray-700">·</span>
                         <a href="#judgement" class="font-mono text-xs text-cyan-400 hover:underline">↗ This site</a>
                     </div>
@@ -984,7 +1015,7 @@
                         <span class="text-gray-600">JS payload</span>          <span id="stat-js"  class="text-cyan-400">measuring…</span>
                         <span class="text-gray-600">LCP</span>                <span id="stat-lcp" class="text-cyan-400">measuring…</span>
                         <span class="text-gray-600">DOM elements</span>       <span id="stat-dom" class="text-cyan-400">—</span>
-                        <span class="text-gray-600">Deploy</span>             <span id="stat-sha" class="text-emerald-400">b7eb694</span>
+                        <span class="text-gray-600">Deploy</span>             <span id="stat-sha" class="text-emerald-400">48f61b6</span>
                         <span class="text-gray-600">Source</span>             <a href="https://github.com/ShawTim/shawtim.github.io" target="_blank" rel="noopener noreferrer" class="text-fuchsia-400 hover:underline">github ↗</a>
                     </div>
                 </div>
