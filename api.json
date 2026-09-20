@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "ShawTim Portfolio & Systems",
+  "url": "https://shawt.im/",
+  "author": {
+    "name": "ShawTim",
+    "role": "Senior Frontend / Full-Stack Engineer",
+    "github": "https://github.com/ShawTim",
+    "email": "shawtim.liu@gmail.com"
+  },
+  "tagline": "AI-Native Systems, Shipped Solo",
+  "ethos": "Proof first. Claims annotate evidence.",
+  "projects": [
+    {
+      "id": "werewolf",
+      "name": "Endless Werewolf Simulation",
+      "status": "LIVE",
+      "url": "https://shawtim.github.io/endless-werewolf/",
+      "type": "3D Multi-Agent Simulation",
+      "summary": "Six autonomous LLM agents play continuous social-deduction games in a real-time 3D UI.",
+      "stack": [
+        "Three.js",
+        "Multi-Agent Orchestration",
+        "State Machine",
+        "Multi-Model Routing"
+      ],
+      "challenge": "Sync agent decisions, game state, and 3D scene while remaining inspectable."
+    },
+    {
+      "id": "chess3d",
+      "name": "Chess3D",
+      "status": "LIVE",
+      "url": "https://shawt.im/chess3d/",
+      "github": "https://github.com/ShawTim/chess3d",
+      "type": "Client-Side 3D Chess & AI Search Engine",
+      "summary": "Cinematic 3D chess with an offline AI search engine, running entirely client-side with zero network calls and zero external assets.",
+      "stack": [
+        "Three.js",
+        "Web Workers",
+        "Procedural Geometry & Textures",
+        "Negamax α-β Engine",
+        "WebAudio"
+      ],
+      "challenge": "Keep 60 FPS PBR rendering and multi-ply alpha-beta search completely stutter-free in a single static page."
+    },
+    {
+      "id": "zencv",
+      "name": "ZenCV.ai",
+      "status": "LIVE",
+      "url": "https://zencv.ai",
+      "type": "AI CV Generation SaaS",
+      "summary": "Solo-built AI CV generation SaaS with custom model routing and privacy-first design.",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Model Routing",
+        "ATS Scoring"
+      ],
+      "challenge": "Route models, score ATS fitness, and ship a full product loop without a team."
+    },
+    {
+      "id": "chameow",
+      "name": "ChaMeow · 茶喵影館",
+      "status": "PAUSED",
+      "url": "https://chameow.com",
+      "type": "Bilingual AI Cat-Portrait Studio",
+      "summary": "Bilingual AI cat-portrait studio — one photo in, styled portraits, phone-case art and sticker packs out.",
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "Supabase",
+        "Stripe",
+        "Fly.io",
+        "Cost-Gated AI Pipeline"
+      ],
+      "challenge": "Every generation spends real money — make overspend structurally impossible, not merely unlikely."
+    }
+  ],
+  "capabilities": [
+    {
+      "title": "AI-Native Full-Stack",
+      "description": "Multi-agent orchestration, custom model routing, and end-to-end product loops shipped solo — frontend, backend, and AI wiring held together with human judgement — and cost-constrained AI pipelines where every call spends real money.",
+      "evidence": [
+        "https://shawtim.github.io/endless-werewolf/",
+        "https://zencv.ai",
+        "https://chameow.com"
+      ]
+    },
+    {
+      "title": "Frontend Architecture",
+      "description": "Component & design systems, async state modelling, real-time 3D scene sync, responsive UI, accessibility, and performance budgets that survive production.",
+      "evidence": [
+        "https://shawtim.github.io/endless-werewolf/",
+        "https://shawt.im/chess3d/",
+        "https://shawt.im/#judgement"
+      ]
+    },
+    {
+      "title": "Web3 Product Engineering",
+      "description": "Wallet onboarding, transaction flows, lending & DEX products, real-time portfolio state, and mobile-first crypto UX across EVM, Starknet, and Solana."
+    }
+  ]
+}

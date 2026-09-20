@@ -1,0 +1,27 @@
+# ShawTim — AI-Native Systems, Shipped Solo
+
+> Senior Frontend & Full-Stack Engineer specializing in AI-native systems, real-time 3D interactive interfaces (Three.js), and production SaaS shipped solo. Core ethos: Proof first, claims annotate evidence.
+
+## Shipped Systems
+
+- [Endless Werewolf Simulation](https://shawtim.github.io/endless-werewolf/): Six autonomous LLM agents playing continuous social-deduction games in a real-time 3D UI. Synchronizes multi-agent decision loops, game state machines, and Three.js scenes while keeping every turn inspectable. Built with: 3D UI, multi-agent orchestration, state machines, multi-model routing.
+- [Chess3D](https://shawt.im/chess3d/): Cinematic 3D chess with an offline classical search engine, running entirely client-side with zero network calls and zero external assets. Features procedurally lathed/lofted Staunton geometry, procedural PBR textures, synthesized WebAudio sound effects, and a ~2200+ ELO Negamax alpha-beta engine in a Web Worker to preserve a solid 60 FPS render loop. Open source: [GitHub Repository](https://github.com/ShawTim/chess3d).
+- [ZenCV.ai](https://zencv.ai): Solo-built AI CV generation SaaS with custom model routing, ATS scoring, and privacy-first design. Delivers the full product loop from schema to pixel to production deployment without a team.
+- [ChaMeow · 茶喵影館](https://chameow.com): Bilingual AI cat-portrait studio built end-to-end (17 API routes, 11 pages, ~15.5k lines of TypeScript, 747-line Postgres schema). Engineered with AI cost as a hard constraint: single payment chokepoint, append-only credit ledger, cheap-path-first HuggingFace content gate ahead of hosted APIs, Gmail canonicalization anti-abuse guards, and a runtime kill switch that halts all sign-in and generation without rebuilds. Status: Paused / Sunset.
+
+## Core Capabilities
+
+- AI-Native Full-Stack: Multi-agent orchestration, custom model routing, and unit-economics architecture where AI API costs are hard-bounded.
+- Frontend Architecture: Component and design systems, async state modelling, real-time 3D scene synchronization, Web Workers, accessibility, and strict performance budgets.
+- Web3 Product Engineering: Wallet onboarding, transaction flows, DEX & lending products, and real-time portfolio states across EVM, Starknet, and Solana.
+
+## Engineering Judgement & Artifacts
+
+- Workflow Interventions: Human-in-the-loop oversight on AI code generation. Real example: resolving asynchronous state races in agent round loops (`Promise.all` state hazards vs. atomic sequential state transitions with turn locks).
+- Architecture over Vibe: Systems designed to fail closed, remain inspectable, and prevent runaway compute or financial leaks.
+
+## Contact & Links
+
+- Portfolio: https://shawt.im/
+- GitHub: https://github.com/ShawTim
+- Contact: shawtim.liu@gmail.com

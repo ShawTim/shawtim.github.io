@@ -16,30 +16,104 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://shawt.im/">
     <meta property="og:title" content="ShawTim — AI-Native Systems, Shipped Solo">
-    <meta property="og:description" content="6 LLM agents in a live 3D sim · solo-shipped SaaS · production frontend systems. AI-native engineering with human judgement. Proof first, claims second.">
+    <meta property="og:description" content="6 LLM agents in a live 3D sim · offline 3D chess engine · solo-shipped SaaS · production frontend systems. AI-native engineering with human judgement. Proof first, claims annotate evidence.">
     <meta property="og:image" content="https://shawt.im/img/og-image.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://shawt.im/">
     <meta property="twitter:title" content="ShawTim — AI-Native Systems, Shipped Solo">
-    <meta property="twitter:description" content="6 LLM agents in a live 3D sim · solo-shipped SaaS · production frontend systems. AI-native engineering with human judgement. Proof first, claims second.">
+    <meta property="twitter:description" content="6 LLM agents in a live 3D sim · offline 3D chess engine · solo-shipped SaaS · production frontend systems. AI-native engineering with human judgement. Proof first, claims annotate evidence.">
     <meta property="twitter:image" content="https://shawt.im/img/og-image.png">
 
-    <!-- SEO -->
-    <meta name="description" content="6 LLM agents in a live 3D sim · solo-shipped SaaS · production frontend systems. AI-native engineering with human judgement. Proof first, claims second.">
+    <!-- SEO & Agent Discovery -->
+    <meta name="description" content="6 LLM agents in a live 3D sim · offline 3D chess engine · solo-shipped SaaS · production frontend systems. AI-native engineering with human judgement. Proof first, claims annotate evidence.">
     <link rel="canonical" href="https://shawt.im/">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context (llms.txt)">
+    <link rel="alternate" type="application/json" href="https://shawt.im/api.json" title="Machine-Readable API">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "ShawTim",
-        "url": "https://shawt.im/",
-        "image": "https://shawt.im/img/logo.png",
-        "jobTitle": "Senior Frontend / Full-Stack Engineer",
-        "description": "AI-native engineering with human judgement. Proof first, claims second.",
-        "sameAs": [
-            "https://github.com/ShawTim"
+        "@graph": [
+            {
+                "@type": "ProfilePage",
+                "@id": "https://shawt.im/#webpage",
+                "url": "https://shawt.im/",
+                "name": "ShawTim — AI-Native Systems, Shipped Solo",
+                "description": "6 LLM agents in a live 3D sim · offline 3D chess engine · solo-shipped SaaS · production frontend systems.",
+                "mainEntity": {
+                    "@id": "https://shawt.im/#person"
+                }
+            },
+            {
+                "@type": "Person",
+                "@id": "https://shawt.im/#person",
+                "name": "ShawTim",
+                "url": "https://shawt.im/",
+                "image": "https://shawt.im/img/logo.png",
+                "jobTitle": "Senior Frontend / Full-Stack Engineer",
+                "description": "AI-native engineering with human judgement. Proof first, claims annotate evidence.",
+                "sameAs": [
+                    "https://github.com/ShawTim"
+                ],
+                "knowsAbout": [
+                    "Three.js",
+                    "Real-time 3D UI",
+                    "Web Workers",
+                    "Multi-Agent Orchestration",
+                    "TypeScript",
+                    "Next.js",
+                    "Node.js",
+                    "Postgres",
+                    "Cost-Gated AI Architecture",
+                    "Web3 Product Engineering"
+                ]
+            },
+            {
+                "@type": "SoftwareApplication",
+                "@id": "https://shawt.im/#werewolf",
+                "name": "Endless Werewolf Simulation",
+                "url": "https://shawtim.github.io/endless-werewolf/",
+                "applicationCategory": "Simulation",
+                "operatingSystem": "Web Browser",
+                "author": { "@id": "https://shawt.im/#person" },
+                "description": "Six autonomous LLM agents play continuous social-deduction games in a real-time 3D UI."
+            },
+            {
+                "@type": "SoftwareApplication",
+                "@id": "https://shawt.im/#chess3d",
+                "name": "Chess3D",
+                "url": "https://shawt.im/chess3d/",
+                "applicationCategory": "GameApplication",
+                "operatingSystem": "Web Browser",
+                "author": { "@id": "https://shawt.im/#person" },
+                "description": "Cinematic 3D chess with an offline AI search engine, running entirely client-side with zero network calls and zero external assets.",
+                "offers": {
+                    "@type": "Offer",
+                    "price": "0",
+                    "priceCurrency": "USD"
+                }
+            },
+            {
+                "@type": "SoftwareApplication",
+                "@id": "https://shawt.im/#zencv",
+                "name": "ZenCV.ai",
+                "url": "https://zencv.ai",
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Web Browser",
+                "author": { "@id": "https://shawt.im/#person" },
+                "description": "Solo-built AI CV generation SaaS with custom model routing and privacy-first design."
+            },
+            {
+                "@type": "SoftwareApplication",
+                "@id": "https://shawt.im/#chameow",
+                "name": "ChaMeow · 茶喵影館",
+                "url": "https://chameow.com",
+                "applicationCategory": "MultimediaApplication",
+                "operatingSystem": "Web Browser",
+                "author": { "@id": "https://shawt.im/#person" },
+                "description": "Bilingual AI cat-portrait studio built with a cost-constrained AI pipeline, append-only credit ledger, and runtime kill switch."
+            }
         ]
     }
     </script>
@@ -684,7 +758,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <!-- System 1: Werewolf -->
-            <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
+            <article class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="werewolf" data-status="LIVE">
                 <div>
                     <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                         <picture class="block">
@@ -707,13 +781,13 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-mono">
-                    <a href="https://shawtim.github.io/endless-werewolf/" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all">Launch 3D Sim ↗</a>
+                    <a href="https://shawtim.github.io/endless-werewolf/" target="_blank" rel="noopener noreferrer" data-agent-action="launch-werewolf-sim" class="flex-1 text-center px-3 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all">Launch 3D Sim ↗</a>
                     <span class="px-3 py-2 text-gray-600 border border-gray-800/60 rounded-lg cursor-not-allowed select-none" title="Teardown — in writing, publishing soon">Teardown · soon</span>
                 </div>
             </div>
 
             <!-- System 2: Chess3D -->
-            <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
+            <article class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="chess3d" data-status="LIVE">
                 <div>
                     <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                         <picture class="block">
@@ -736,13 +810,13 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-mono">
-                    <a href="https://shawt.im/chess3d/" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all">Play 3D Chess ↗</a>
-                    <a href="https://github.com/ShawTim/chess3d" target="_blank" rel="noopener noreferrer" class="px-3 py-2 text-gray-400 hover:text-cyan-400 border border-gray-800 hover:border-cyan-500/30 rounded-lg transition-all">Source ↗</a>
+                    <a href="https://shawt.im/chess3d/" target="_blank" rel="noopener noreferrer" data-agent-action="play-chess3d" class="flex-1 text-center px-3 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all">Play 3D Chess ↗</a>
+                    <a href="https://github.com/ShawTim/chess3d" target="_blank" rel="noopener noreferrer" data-agent-action="view-chess3d-source" class="px-3 py-2 text-gray-400 hover:text-cyan-400 border border-gray-800 hover:border-cyan-500/30 rounded-lg transition-all">Source ↗</a>
                 </div>
             </div>
 
             <!-- System 3: ZenCV -->
-            <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-emerald-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
+            <article class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-emerald-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="zencv" data-status="LIVE">
                 <div>
                     <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                         <picture class="block">
@@ -765,13 +839,13 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-mono">
-                    <a href="https://zencv.ai" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg border border-emerald-500/30 transition-all">Visit Product ↗</a>
+                    <a href="https://zencv.ai" target="_blank" rel="noopener noreferrer" data-agent-action="visit-zencv" class="flex-1 text-center px-3 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg border border-emerald-500/30 transition-all">Visit Product ↗</a>
                     <span class="px-3 py-2 text-gray-600 border border-gray-800/60 rounded-lg cursor-not-allowed select-none" title="Teardown — in writing, publishing soon">Teardown · soon</span>
                 </div>
             </div>
 
             <!-- System 4: ChaMeow -->
-            <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-emerald-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
+            <article class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-emerald-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="chameow" data-status="PAUSED">
                 <div>
                     <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                         <picture class="block">
@@ -794,7 +868,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-mono">
-                    <a href="https://chameow.com" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg border border-emerald-500/30 transition-all">Visit Product ↗</a>
+                    <a href="https://chameow.com" target="_blank" rel="noopener noreferrer" data-agent-action="visit-chameow" class="flex-1 text-center px-3 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-lg border border-emerald-500/30 transition-all">Visit Product ↗</a>
                     <span class="px-3 py-2 text-gray-600 border border-gray-800/60 rounded-lg cursor-not-allowed select-none" title="Teardown — in writing, publishing soon">Teardown · soon</span>
                 </div>
             </div>
@@ -1015,7 +1089,8 @@
                         <span class="text-gray-600">JS payload</span>          <span id="stat-js"  class="text-cyan-400">measuring…</span>
                         <span class="text-gray-600">LCP</span>                <span id="stat-lcp" class="text-cyan-400">measuring…</span>
                         <span class="text-gray-600">DOM elements</span>       <span id="stat-dom" class="text-cyan-400">—</span>
-                        <span class="text-gray-600">Deploy</span>             <span id="stat-sha" class="text-emerald-400">48f61b6</span>
+                        <span class="text-gray-600">Deploy</span>             <span id="stat-sha" class="text-emerald-400">2253f25</span>
+                        <span class="text-gray-600">LLM Feed</span>           <a href="/llms.txt" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">llms.txt ↗</a>
                         <span class="text-gray-600">Source</span>             <a href="https://github.com/ShawTim/shawtim.github.io" target="_blank" rel="noopener noreferrer" class="text-fuchsia-400 hover:underline">github ↗</a>
                     </div>
                 </div>
