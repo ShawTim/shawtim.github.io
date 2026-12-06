@@ -4,101 +4,174 @@
   "url": "https://shawt.im/",
   "author": {
     "name": "ShawTim",
-    "role": "Senior Frontend / Full-Stack Engineer",
+    "role": "Senior AI Product Engineer / AI-Native Full-Stack",
+    "studio": "Vildanden Studio",
     "github": "https://github.com/ShawTim",
-    "email": "shawtim.liu@gmail.com"
+    "email": "work@shawt.im"
   },
   "tagline": "AI-Native Systems, Shipped Solo",
   "ethos": "Proof first. Claims annotate evidence.",
   "projects": [
     {
-      "id": "werewolf",
-      "name": "Endless Werewolf Simulation",
-      "status": "LIVE",
-      "url": "https://shawtim.github.io/endless-werewolf/",
-      "type": "3D Multi-Agent Simulation",
-      "summary": "Six autonomous LLM agents play continuous social-deduction games in a real-time 3D UI.",
-      "stack": [
-        "Three.js",
-        "Multi-Agent Orchestration",
-        "State Machine",
-        "Multi-Model Routing"
+      "id": "gemini-app2api",
+      "category": "ai-open-source",
+      "name": "Gemini App2API",
+      "status": "OPEN SOURCE",
+      "url": "https://github.com/ShawTim/gemini-app2api",
+      "github": "https://github.com/ShawTim/gemini-app2api",
+      "stars": "170+",
+      "type": "Zero-Dependency HTTP/2 LLM Gateway & MCP Server",
+      "summary": "Zero-dependency Node.js (>=22) native HTTP/2 gateway & dual-transport MCP server (POST /mcp + stdio) exposing OpenAI-compatible (/v1/chat/completions, /v1/responses) endpoints with multi-account pooling and pre-output failover.",
+      "packages": [
+        "https://www.npmjs.com/package/pi-gemini-app",
+        "https://www.npmjs.com/package/openclaw-gemini-app",
+        "https://www.npmjs.com/package/opencode-gemini-app",
+        "https://www.npmjs.com/package/mcp-gemini-app",
+        "https://www.npmjs.com/package/gemini-app-cli"
       ],
-      "challenge": "Sync agent decisions, game state, and 3D scene while remaining inspectable."
+      "stack": [
+        "Node.js HTTP/2",
+        "Model Context Protocol (MCP)",
+        "OpenAI Responses API",
+        "Multi-Account Pooling",
+        "Docker",
+        "Zero Runtime Dependencies"
+      ],
+      "engineering": "Zero third-party runtime dependencies (node:http2, node:crypto), 256 tool schemas, parallel multimodal uploads, PID+inode OAuth lockfiles, scrypt/SHA-256 hardened console, and multi-arch Docker."
     },
     {
-      "id": "chess3d",
-      "name": "Chess3D",
+      "id": "werewolf",
+      "category": "ai-open-source",
+      "name": "Endless Werewolf · @endless-werewolf/core",
       "status": "LIVE",
-      "url": "https://shawt.im/chess3d/",
-      "github": "https://github.com/ShawTim/chess3d",
-      "type": "Client-Side 3D Chess & AI Search Engine",
-      "summary": "Cinematic 3D chess with an offline AI search engine, running entirely client-side with zero network calls and zero external assets.",
+      "url": "https://shawt.im/endless-werewolf/",
+      "github": "https://github.com/ShawTim/endless-werewolf",
+      "type": "Multi-Agent Harness & Pluggable Board Game Engine",
+      "summary": "Zero-dependency TypeScript multi-agent harness & pluggable hidden-information board game engine (Classic & One Night Werewolf, Liar's Dice) with spoiler-free 2D council reader and Three.js 3D stage.",
       "stack": [
+        "TypeScript",
+        "Multi-Agent Harness",
+        "Canary Leak Verification",
+        "Event-Driven Live Clock",
         "Three.js",
-        "Web Workers",
-        "Procedural Geometry & Textures",
-        "Negamax α-β Engine",
-        "WebAudio"
+        "Zero Runtime Dependencies"
       ],
-      "challenge": "Keep 60 FPS PBR rendering and multi-ply alpha-beta search completely stutter-free in a single static page."
+      "engineering": "Provable hand isolation (findLeaks canary suite), capability-scoped tools, schema-validated self-repair, virtual-clock live debate, byte-exact cassette replay, and Wilson CI / Brier evals (89 offline tests)."
+    },
+    {
+      "id": "agy-lazy-prompt",
+      "category": "ai-open-source",
+      "name": "AGY Lazy Prompt",
+      "status": "OPEN SOURCE",
+      "url": "https://github.com/ShawTim/agy-lazy-prompt",
+      "github": "https://github.com/ShawTim/agy-lazy-prompt",
+      "type": "MCP App & Headless Sidecar Plugin",
+      "summary": "Native Side Pane plugin for Google Antigravity combining the MCP Apps SDK with a headless background sidecar for phase-aware reply suggestions and 1-click variable prompts.",
+      "stack": [
+        "MCP Apps SDK",
+        "Headless Sidecar",
+        "Single-File UI",
+        "Zero Runtime Dependencies"
+      ]
     },
     {
       "id": "zencv",
+      "category": "shipped-products",
       "name": "ZenCV.ai",
       "status": "LIVE",
       "url": "https://zencv.ai",
-      "type": "AI CV Generation SaaS",
-      "summary": "Solo-built AI CV generation SaaS with custom model routing and privacy-first design.",
+      "type": "Multimodal AI Resume Engine",
+      "summary": "Multimodal AI resume engine (PDF via pdftoppm to vision models, DOCX via mammoth) with per-task routing across Anthropic, OpenAI, and DeepSeek, layered degradation, and SSE keep-alive.",
       "stack": [
-        "React",
-        "TypeScript",
         "Node.js",
-        "Model Routing",
-        "ATS Scoring"
+        "Puppeteer",
+        "Multi-Provider Routing",
+        "Vision & DOCX Pipeline",
+        "OWASP LLM01",
+        "Stripe"
       ],
-      "challenge": "Route models, score ATS fitness, and ship a full product loop without a team."
+      "engineering": "Deterministic layout via CSS-only LLM output inside a fixed HTML shell, OWASP LLM01 prompt-injection fences, zero-data-retention APIs with no server-side document storage, and server-verified Stripe tokens."
     },
     {
       "id": "chameow",
+      "category": "shipped-products",
       "name": "ChaMeow · 茶喵影館",
-      "status": "PAUSED",
+      "status": "SUNSET",
       "url": "https://chameow.com",
-      "type": "Bilingual AI Cat-Portrait Studio",
-      "summary": "Bilingual AI cat-portrait studio — one photo in, styled portraits, phone-case art and sticker packs out.",
+      "type": "Bilingual AI Portrait Studio",
+      "summary": "Bilingual EN/ZH paid-credit AI portrait studio architected on an append-only PostgreSQL credit ledger with effectively-once Stripe webhook fulfillment.",
       "stack": [
         "Next.js",
         "TypeScript",
-        "Supabase",
-        "Stripe",
+        "Supabase / PostgreSQL",
+        "Stripe Webhooks",
         "Fly.io",
-        "Cost-Gated AI Pipeline"
+        "Fail-Closed Billing"
       ],
-      "challenge": "Every generation spends real money — make overspend structurally impossible, not merely unlikely."
+      "engineering": "Append-only PostgreSQL credit ledger (UNIQUE (user_id, type, reason, ref_id), SECURITY DEFINER, no mutable balance), pre-dispatch debit, idempotent refunds, hung-job sweeps, runtime pause switch, and pre-charge Cat Gate classifier."
+    },
+    {
+      "id": "1000pages",
+      "category": "games",
+      "name": "Thousand-Page Fables · 千頁奇譚",
+      "status": "LIVE",
+      "url": "https://1000pages.vildanden.studio/",
+      "type": "Browser Tabletop Roguelite TRPG",
+      "summary": "Published browser-based paper-puppet tabletop fairytale roguelite of dice, cards, and branching choices — 6 classes x 4 races, 7 companions, 6 bosses, daily runs, and endless labyrinth.",
+      "stack": [
+        "Browser Game Engine",
+        "Roguelite State Machine",
+        "4-Locale i18n",
+        "Firebase Cloud Saves",
+        "Paper-Theater UI"
+      ],
+      "engineering": "Complex roguelite dice/card combat & narrative state engine, paper-theater stage animations, 4-locale localization (Traditional Chinese, Cantonese, Simplified Chinese, English), and local + Firebase cloud saves."
+    },
+    {
+      "id": "vexilborne",
+      "category": "games",
+      "name": "Vexilborne",
+      "status": "IN DEV",
+      "url": "https://vexilborne.com/",
+      "type": "Classic Grid-Based Tactical RPG (Steam)",
+      "summary": "Upcoming classic grid-based tactical RPG for Windows & macOS — prologue and 16 chapters across 17 painted battlefields with weapon-triangle matchups, class promotion, and pre-strike combat forecasting.",
+      "stack": [
+        "Windows & macOS Desktop",
+        "Tactical Grid Engine",
+        "Combat Forecast Solver",
+        "5-Locale i18n",
+        "Steam"
+      ],
+      "engineering": "Grid pathing & combat forecast solver, persistent campaign weapon durability & convoy economy, dynamic map pressure timers, and 5-language localization (EN/ZH-TW/ZH-CN/JP/KR)."
     }
   ],
   "capabilities": [
     {
-      "title": "AI-Native Full-Stack",
-      "description": "Multi-agent orchestration, custom model routing, and end-to-end product loops shipped solo — frontend, backend, and AI wiring held together with human judgement — and cost-constrained AI pipelines where every call spends real money.",
+      "title": "AI Infra & Agent Systems",
+      "description": "Zero-dependency HTTP/2 LLM gateways, dual-transport Model Context Protocol (MCP) servers, multi-provider routing with layered failover, schema-validated tool protocols, and deterministic multi-agent harnesses & evals.",
       "evidence": [
-        "https://shawtim.github.io/endless-werewolf/",
-        "https://zencv.ai",
-        "https://chameow.com"
+        "https://github.com/ShawTim/gemini-app2api",
+        "https://github.com/ShawTim/endless-werewolf",
+        "https://github.com/ShawTim/agy-lazy-prompt"
       ]
     },
     {
-      "title": "Frontend Architecture",
-      "description": "Component & design systems, async state modelling, real-time 3D scene sync, responsive UI, accessibility, and performance budgets that survive production.",
+      "title": "Fail-Closed Full-Stack",
+      "description": "Systems where bugs cost real money: append-only PostgreSQL credit ledgers, effectively-once Stripe webhook idempotency, prompt-injection fences, zero-data-retention pipelines, and custom event indexers.",
       "evidence": [
-        "https://shawtim.github.io/endless-werewolf/",
-        "https://shawt.im/chess3d/",
+        "https://zencv.ai",
+        "https://chameow.com",
         "https://shawt.im/#judgement"
       ]
     },
     {
-      "title": "Web3 Product Engineering",
-      "description": "Wallet onboarding, transaction flows, lending & DEX products, real-time portfolio state, and mobile-first crypto UX across EVM, Starknet, and Solana."
+      "title": "Interactive UI & Game Engines",
+      "description": "High-density real-time interfaces, complex state machines, Three.js / Web Workers, multi-locale i18n pipelines, and end-to-end browser & desktop game systems shipped with strict performance budgets.",
+      "evidence": [
+        "https://1000pages.vildanden.studio/",
+        "https://vexilborne.com/",
+        "https://shawt.im/endless-werewolf/"
+      ]
     }
   ]
 }

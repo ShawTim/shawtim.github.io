@@ -1,27 +1,37 @@
 # ShawTim — AI-Native Systems, Shipped Solo
 
-> Senior Frontend & Full-Stack Engineer specializing in AI-native systems, real-time 3D interactive interfaces (Three.js), and production SaaS shipped solo. Core ethos: Proof first, claims annotate evidence.
+> Senior AI Product Engineer & AI-Native Full-Stack Engineer shipping systems where correctness carries a direct cost — zero-dependency HTTP/2 LLM gateways, multi-agent harnesses, solo-shipped AI products, and interactive games. Core ethos: Proof first, claims annotate evidence.
 
-## Shipped Systems
+## 01 · AI Open Source & Infrastructure
 
-- [Endless Werewolf Simulation](https://shawtim.github.io/endless-werewolf/): Six autonomous LLM agents playing continuous social-deduction games in a real-time 3D UI. Synchronizes multi-agent decision loops, game state machines, and Three.js scenes while keeping every turn inspectable. Built with: 3D UI, multi-agent orchestration, state machines, multi-model routing.
-- [Chess3D](https://shawt.im/chess3d/): Cinematic 3D chess with an offline classical search engine, running entirely client-side with zero network calls and zero external assets. Features procedurally lathed/lofted Staunton geometry, procedural PBR textures, synthesized WebAudio sound effects, and a ~2200+ ELO Negamax alpha-beta engine in a Web Worker to preserve a solid 60 FPS render loop. Open source: [GitHub Repository](https://github.com/ShawTim/chess3d).
-- [ZenCV.ai](https://zencv.ai): Solo-built AI CV generation SaaS with custom model routing, ATS scoring, and privacy-first design. Delivers the full product loop from schema to pixel to production deployment without a team.
-- [ChaMeow · 茶喵影館](https://chameow.com): Bilingual AI cat-portrait studio built end-to-end (17 API routes, 11 pages, ~15.5k lines of TypeScript, 747-line Postgres schema). Engineered with AI cost as a hard constraint: single payment chokepoint, append-only credit ledger, cheap-path-first HuggingFace content gate ahead of hosted APIs, Gmail canonicalization anti-abuse guards, and a runtime kill switch that halts all sign-in and generation without rebuilds. Status: Paused / Sunset.
+- [Gemini App2API](https://github.com/ShawTim/gemini-app2api) (170+ GitHub stars, 5 standalone npm packages): Zero-dependency Node.js (>=22) native HTTP/2 gateway & dual-transport MCP server (`POST /mcp` + local stdio) exposing OpenAI-compatible (`/v1/chat/completions`, `/v1/responses`) endpoints with multi-account pooling and pre-output failover. Built with `node:http2`, `node:crypto`, 256 tool schemas, parallel multimodal uploads, PID+inode OAuth lockfiles, scrypt/SHA-256 hardened console, and multi-arch Docker.
+  - Standalone in-process npm packages (zero server required): [`pi-gemini-app`](https://www.npmjs.com/package/pi-gemini-app), [`openclaw-gemini-app`](https://www.npmjs.com/package/openclaw-gemini-app), [`opencode-gemini-app`](https://www.npmjs.com/package/opencode-gemini-app), [`mcp-gemini-app`](https://www.npmjs.com/package/mcp-gemini-app), [`gemini-app-cli`](https://www.npmjs.com/package/gemini-app-cli).
+- [Endless Werewolf · @endless-werewolf/core](https://shawt.im/endless-werewolf/) ([GitHub](https://github.com/ShawTim/endless-werewolf)): Zero-dependency TypeScript multi-agent harness & pluggable hidden-information board game engine (Classic & One Night Werewolf, Liar's Dice) with capability-scoped tools, schema-validated self-repair, provable canary-verified hand isolation (`findLeaks()`), virtual-clock live debate (`runLive()`), byte-exact `cassette.jsonl` replay, Wilson 95% CI & Brier evaluation (89 offline tests), and 2D/3D viewers.
+- [AGY Lazy Prompt](https://github.com/ShawTim/agy-lazy-prompt): Native Side Pane plugin for Google Antigravity combining the MCP Apps SDK with a headless sidecar for phase-aware reply suggestions and 1-click variable prompts (zero runtime npm dependencies, zero API keys).
+
+## 02 · Shipped AI Products
+
+- [ZenCV.ai](https://zencv.ai) (LIVE): Multimodal AI resume engine (PDF via `pdftoppm` to vision models, DOCX via `mammoth`) with per-task routing across Anthropic, OpenAI, and DeepSeek, layered degradation, SSE keep-alive, deterministic CSS-only LLM output inside a fixed HTML shell, OWASP LLM01 prompt-injection fences, zero-data-retention APIs, and server-verified Stripe tokens.
+- [ChaMeow · 茶喵影館](https://chameow.com) (SUNSET · SHIPPED): Bilingual EN/ZH paid-credit AI portrait studio architected on an append-only PostgreSQL credit ledger (`UNIQUE (user_id, type, reason, ref_id)`, `SECURITY DEFINER`, no mutable balance) with effectively-once Stripe webhook fulfillment, fail-closed spend controls (pre-dispatch debit, idempotent refunds, hung-job sweeps, runtime pause switch), and a pre-charge "Cat Gate" classifier with zero charge on rejected inputs.
+
+## 03 · Games & Interactive Worlds (Vildanden Studio)
+
+- [Thousand-Page Fables · 千頁奇譚](https://1000pages.vildanden.studio/) (LIVE · WEB TRPG): Published browser-based paper-puppet tabletop fairytale roguelite of dice, cards, and branching choices — 6 classes x 4 races, 7 companions, 6 bosses, daily runs, 4-locale localization (Traditional Chinese, Cantonese, Simplified Chinese, English), and local + Firebase cloud saves.
+- [Vexilborne](https://vexilborne.com/) (IN DEV · UPCOMING STEAM): Classic grid-based tactical RPG for Windows & macOS — prologue and 16 chapters across 17 painted battlefields with weapon-triangle matchups, pre-strike combat forecasting, persistent campaign weapon durability & convoy economy, dynamic map pressure timers, and 5-language localization (EN / 繁 / 簡 / JP / KR).
 
 ## Core Capabilities
 
-- AI-Native Full-Stack: Multi-agent orchestration, custom model routing, and unit-economics architecture where AI API costs are hard-bounded.
-- Frontend Architecture: Component and design systems, async state modelling, real-time 3D scene synchronization, Web Workers, accessibility, and strict performance budgets.
-- Web3 Product Engineering: Wallet onboarding, transaction flows, DEX & lending products, and real-time portfolio states across EVM, Starknet, and Solana.
+- AI Infra & Agent Systems: Zero-dependency HTTP/2 LLM gateways, dual-transport MCP servers, multi-provider routing with layered failover, schema-validated tool protocols, and deterministic multi-agent harnesses & evals.
+- Fail-Closed Full-Stack: Append-only PostgreSQL credit ledgers, effectively-once Stripe webhook idempotency, prompt-injection fences, zero-data-retention pipelines, and custom event indexers.
+- Interactive UI & Game Engines: High-density real-time interfaces, complex state machines, Three.js / Web Workers, multi-locale i18n pipelines, and end-to-end browser & desktop game systems.
 
 ## Engineering Judgement & Artifacts
 
-- Workflow Interventions: Human-in-the-loop oversight on AI code generation. Real example: resolving asynchronous state races in agent round loops (`Promise.all` state hazards vs. atomic sequential state transitions with turn locks).
-- Architecture over Vibe: Systems designed to fail closed, remain inspectable, and prevent runaway compute or financial leaks.
+- Enforce invariants in code, never in prompts: Visibility-scoped EventLog (`visibility: "public" | "gm" | SeatId[]`) verified generically across any game plugin via canary injection (`findLeaks()` in `packages/core/src/testing.ts`).
+- Architecture over vibe: Systems designed to fail closed, remain inspectable, and prevent runaway compute or financial leaks.
 
 ## Contact & Links
 
 - Portfolio: https://shawt.im/
 - GitHub: https://github.com/ShawTim
-- Contact: shawtim.liu@gmail.com
+- Contact: work@shawt.im
