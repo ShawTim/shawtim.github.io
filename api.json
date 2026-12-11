@@ -144,6 +144,24 @@
         "Steam"
       ],
       "engineering": "Grid pathing & combat forecast solver, persistent campaign weapon durability & convoy economy, dynamic map pressure timers, and 5-language localization (EN/ZH-TW/ZH-CN/JP/KR)."
+    },
+    {
+      "id": "chess3d",
+      "category": "games",
+      "tier": "also-built",
+      "name": "Chess3D",
+      "status": "LIVE",
+      "url": "https://shawt.im/chess3d/",
+      "github": "https://github.com/ShawTim/chess3d",
+      "type": "Zero-Backend 3D Chess & Client-Side Engine",
+      "summary": "Zero-backend Three.js + Web Worker Negamax alpha-beta engine (1M-entry Zobrist table, 90k–260k pos/sec, ~2200+ ELO, verified by 8 Node test suites incl. perft).",
+      "stack": [
+        "Three.js",
+        "Web Workers",
+        "Negamax α-β Engine",
+        "Zobrist Hashing",
+        "Zero Runtime Dependencies"
+      ]
     }
   ],
   "capabilities": [

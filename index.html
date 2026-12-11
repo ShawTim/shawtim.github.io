@@ -138,6 +138,16 @@
                 "operatingSystem": "Windows, macOS",
                 "author": { "@id": "https://shawt.im/#person" },
                 "description": "Upcoming classic grid-based tactical RPG for Steam featuring 17 painted battlefields, pre-strike combat forecasting, campaign-wide weapon durability, and 5-language localization."
+            },
+            {
+                "@type": "SoftwareSourceCode",
+                "@id": "https://shawt.im/#chess3d",
+                "name": "Chess3D",
+                "url": "https://shawt.im/chess3d/",
+                "codeRepository": "https://github.com/ShawTim/chess3d",
+                "programmingLanguage": "JavaScript",
+                "author": { "@id": "https://shawt.im/#person" },
+                "description": "Zero-backend Three.js and Web Worker 3D chess with a zero-dependency Negamax alpha-beta engine (1M-entry Zobrist table, 90k-260k positions/sec, ~2200+ ELO, verified by 8 Node test suites including perft)."
             }
         ]
     }
@@ -1083,6 +1093,26 @@
                     </div>
                     <div class="flex items-center gap-3 text-xs font-mono">
                         <a href="https://vexilborne.com/" target="_blank" rel="noopener noreferrer" data-agent-action="visit-vexilborne" class="flex-1 text-center px-3 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all">Official Site &amp; Trailer ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Also built: Chess3D compact strip -->
+            <div id="p-chess3d" class="mt-8 eco-panel bg-cyber-card border border-gray-800/80 hover:border-cyan-500/40 rounded-2xl px-6 py-4 transition-colors reveal" data-project-id="chess3d" data-status="LIVE">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
+                            <span class="text-[11px] font-mono uppercase tracking-wider text-gray-500">ALSO BUILT</span>
+                            <h3 class="text-sm font-bold text-gray-100">Chess3D</h3>
+                            <span class="text-xs font-mono text-emerald-400">LIVE · OPEN SOURCE</span>
+                        </div>
+                        <p class="text-xs text-gray-400 font-mono leading-relaxed">
+                            Offline Three.js + Web Worker Negamax α-β engine · 1M Zobrist table · 90k–260k pos/s (~2200+ ELO) · 8 Node test suites (perft).
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 text-xs font-mono shrink-0">
+                        <a href="https://shawt.im/chess3d/" target="_blank" rel="noopener noreferrer" data-agent-action="play-chess3d" class="px-3 py-1.5 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all whitespace-nowrap">Play Live ↗</a>
+                        <a href="https://github.com/ShawTim/chess3d" target="_blank" rel="noopener noreferrer" data-agent-action="view-chess3d-source" class="px-3 py-1.5 text-gray-400 hover:text-cyan-400 border border-gray-800 hover:border-cyan-500/30 rounded-lg transition-all whitespace-nowrap">Source ↗</a>
                     </div>
                 </div>
             </div>

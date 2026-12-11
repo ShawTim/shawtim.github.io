@@ -18,6 +18,7 @@
 
 - [Thousand-Page Fables · 千頁奇譚](https://1000pages.vildanden.studio/) (LIVE · WEB TRPG): Published browser-based paper-puppet tabletop fairytale roguelite of dice, cards, and branching choices — 6 classes x 4 races, 7 companions, 6 bosses, daily runs, 4-locale localization (Traditional Chinese, Cantonese, Simplified Chinese, English), and local + Firebase cloud saves.
 - [Vexilborne](https://vexilborne.com/) (IN DEV · UPCOMING STEAM): Classic grid-based tactical RPG for Windows & macOS — prologue and 16 chapters across 17 painted battlefields with weapon-triangle matchups, pre-strike combat forecasting, persistent campaign weapon durability & convoy economy, dynamic map pressure timers, and 5-language localization (EN / 繁 / 簡 / JP / KR).
+- Also built — [Chess3D](https://shawt.im/chess3d/) ([GitHub](https://github.com/ShawTim/chess3d)): Zero-backend Three.js + Web Worker Negamax alpha-beta engine (1M-entry Zobrist table, 90k–260k pos/sec, ~2200+ ELO, verified by 8 Node test suites incl. perft).
 
 ## Core Capabilities
 
