@@ -7,7 +7,8 @@
     "role": "Senior AI Product Engineer / AI-Native Full-Stack",
     "studio": "Vildanden Studio",
     "github": "https://github.com/ShawTim",
-    "email": "work@shawt.im"
+    "email": "work@shawt.im",
+    "experience": "15+ years in production software: enterprise platforms, DeFi, and AI infrastructure"
   },
   "tagline": "AI-Native Systems, Shipped Solo",
   "ethos": "Proof first. Claims annotate evidence.",
@@ -19,7 +20,7 @@
       "status": "OPEN SOURCE",
       "url": "https://github.com/ShawTim/gemini-app2api",
       "github": "https://github.com/ShawTim/gemini-app2api",
-      "stars": "170+",
+      "stars": "180+",
       "type": "Zero-Dependency HTTP/2 LLM Gateway & MCP Server",
       "summary": "Zero-dependency Node.js (>=22) native HTTP/2 gateway & dual-transport MCP server (POST /mcp + stdio) exposing OpenAI-compatible (/v1/chat/completions, /v1/responses) endpoints with multi-account pooling and pre-output failover.",
       "packages": [

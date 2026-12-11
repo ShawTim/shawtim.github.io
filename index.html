@@ -16,18 +16,18 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://shawt.im/">
     <meta property="og:title" content="ShawTim — AI-Native Systems, Shipped Solo">
-    <meta property="og:description" content="Zero-dependency HTTP/2 LLM gateway & MCP ecosystem (170+ ★) · TypeScript multi-agent harness · fail-closed AI products · browser & Steam RPGs. Proof first, claims annotate evidence.">
+    <meta property="og:description" content="Zero-dependency HTTP/2 LLM gateway & MCP ecosystem (180+ ★) · TypeScript multi-agent harness · fail-closed AI products · browser & Steam RPGs. Proof first, claims annotate evidence.">
     <meta property="og:image" content="https://shawt.im/img/og-image.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="https://shawt.im/">
     <meta property="twitter:title" content="ShawTim — AI-Native Systems, Shipped Solo">
-    <meta property="twitter:description" content="Zero-dependency HTTP/2 LLM gateway & MCP ecosystem (170+ ★) · TypeScript multi-agent harness · fail-closed AI products · browser & Steam RPGs. Proof first, claims annotate evidence.">
+    <meta property="twitter:description" content="Zero-dependency HTTP/2 LLM gateway & MCP ecosystem (180+ ★) · TypeScript multi-agent harness · fail-closed AI products · browser & Steam RPGs. Proof first, claims annotate evidence.">
     <meta property="twitter:image" content="https://shawt.im/img/og-image.png">
 
     <!-- SEO & Agent Discovery -->
-    <meta name="description" content="Zero-dependency HTTP/2 LLM gateway & MCP ecosystem (170+ ★) · TypeScript multi-agent harness · fail-closed AI products · browser & Steam RPGs. Proof first, claims annotate evidence.">
+    <meta name="description" content="Zero-dependency HTTP/2 LLM gateway & MCP ecosystem (180+ ★) · TypeScript multi-agent harness · fail-closed AI products · browser & Steam RPGs. Proof first, claims annotate evidence.">
     <link rel="canonical" href="https://shawt.im/">
     <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context (llms.txt)">
     <link rel="alternate" type="application/json" href="https://shawt.im/api.json" title="Machine-Readable API">
@@ -52,7 +52,7 @@
                 "url": "https://shawt.im/",
                 "image": "https://shawt.im/img/logo.png",
                 "jobTitle": "Senior AI Product Engineer / AI-Native Full-Stack",
-                "description": "AI-native engineering with human judgement. Proof first, claims annotate evidence.",
+                "description": "15+ years shipping production software: enterprise platforms, DeFi, and now AI infrastructure. Proof first, claims annotate evidence.",
                 "sameAs": [
                     "https://github.com/ShawTim"
                 ],
@@ -525,8 +525,8 @@
         html.showroom .tilt-card *{transition:color .3s ease}
         html.showroom #shipped .tilt-card::after{content:"";position:absolute;inset:8px;z-index:2;pointer-events:none;opacity:.5;transition:opacity .35s;background:linear-gradient(to right,var(--sr-acid) 10px,transparent 10px) top left,linear-gradient(to bottom,var(--sr-acid) 10px,transparent 10px) top left,linear-gradient(to left,var(--sr-acid) 10px,transparent 10px) top right,linear-gradient(to bottom,var(--sr-acid) 10px,transparent 10px) top right,linear-gradient(to right,var(--sr-acid) 10px,transparent 10px) bottom left,linear-gradient(to top,var(--sr-acid) 10px,transparent 10px) bottom left,linear-gradient(to left,var(--sr-acid) 10px,transparent 10px) bottom right,linear-gradient(to top,var(--sr-acid) 10px,transparent 10px) bottom right;background-repeat:no-repeat;background-size:100% 1.5px,1.5px 100%,100% 1.5px,1.5px 100%,100% 1.5px,1.5px 100%,100% 1.5px,1.5px 100%}
         html.showroom #shipped .tilt-card:hover::after{opacity:0}
-        html.showroom #shipped .tilt-card:hover,html.showroom #strengths .tilt-card:hover{background:var(--sr-acid) !important;border-color:var(--sr-acid) !important}
-        html.showroom #shipped .tilt-card:hover *,html.showroom #strengths .tilt-card:hover *{color:var(--sr-acid-ink) !important;border-color:rgba(4,16,7,.4) !important;background-color:transparent !important;background-image:none !important}
+        html.showroom #shipped .tilt-card:not(#p-gemini):hover,html.showroom #strengths .tilt-card:hover{background:var(--sr-acid) !important;border-color:var(--sr-acid) !important}
+        html.showroom #shipped .tilt-card:not(#p-gemini):hover *,html.showroom #strengths .tilt-card:hover *{color:var(--sr-acid-ink) !important;border-color:rgba(4,16,7,.4) !important;background-color:transparent !important;background-image:none !important}
         html.showroom .tilt-card .justify-between > span:first-child::before{content:"[ "}
         html.showroom .tilt-card .justify-between > span:first-child::after{content:" ]"}
 
@@ -565,6 +565,109 @@
             html { scroll-behavior: auto !important; }
             *, *::before, *::after { animation: none !important; transition: none !important; }
         }
+
+        /* ============ Proof-first layer: hero proof panel, flagship, matrix, review diff ============ */
+        h1 .mask-inner, .sec-title { text-wrap: balance; }
+        .sec-head{display:flex;align-items:flex-end;gap:clamp(14px,2.4vw,28px)}
+        .sec-num{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(3rem,6.2vw,5.4rem);line-height:.78;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(34,211,238,.42);user-select:none;flex:none}
+        html.showroom .sec-num{display:none}
+        @media(max-width:640px){.sec-num{display:none}}
+
+        .proof-panel{box-shadow:0 40px 90px -50px rgba(34,211,238,.35)}
+        .proof-row{display:grid;grid-template-columns:8.6rem minmax(0,1fr) auto;gap:14px;align-items:baseline;padding:13px 16px;border-top:1px solid rgba(255,255,255,.05);transition:background .2s ease}
+        .proof-row:first-of-type{border-top:0}
+        .proof-row:hover{background:rgba(34,211,238,.05)}
+        .proof-row .pr-label{color:#8191a8}
+        .is-live{text-decoration:underline dotted rgba(52,211,153,.6);text-underline-offset:3px;text-decoration-thickness:1px}
+        .proof-row .pr-val{color:#cbd5e1}
+        .proof-row .pr-big{color:#22d3ee;font-weight:500;font-size:15px}
+        .proof-row .pr-meta{color:#8191a8;text-align:right;white-space:nowrap}
+        @media(max-width:640px){.proof-row{grid-template-columns:minmax(0,1fr) auto}.proof-row .pr-label{grid-column:1/-1;margin-bottom:-6px}}
+        .proof-dot{width:7px;height:7px;border-radius:999px;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+        .proof-dot.stale{background:#475569;box-shadow:none}
+
+        .metric-strip > div{background:rgba(0,0,0,.25)}
+        .pkg-list a{display:flex;justify-content:space-between;gap:12px;padding:10px 0;transition:padding .2s ease}
+        .pkg-list a:hover{padding-left:6px}
+        .pkg-list a:hover span:first-child{text-decoration:underline}
+
+        .cap-matrix th,.cap-matrix td{padding:14px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+        .cap-matrix thead th{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;color:#94a3b8;text-align:center;white-space:nowrap;background:rgba(0,0,0,.3)}
+        .cap-matrix thead th a:hover{color:#22d3ee}
+        .cap-matrix thead th.cap-corner{text-align:left;color:#475569;font-weight:400}
+        .cap-matrix tbody th{padding-left:20px;font-weight:500}
+        .cap-matrix .cap-name{display:block;color:#e5e7eb;font-size:14px}
+        .cap-matrix tbody th,.cap-matrix thead th.cap-corner{position:sticky;left:0;z-index:1;background:#121216}
+        .cap-matrix tbody tr:hover th{background:#151a20}
+        @media(max-width:640px){
+            .cap-matrix{min-width:0 !important}
+            .cap-matrix tbody th,.cap-matrix thead th.cap-corner{width:9.5rem;min-width:9.5rem;max-width:9.5rem;padding-left:14px}
+            .cap-matrix thead th.cap-corner{font-size:0}
+            .cap-matrix thead th.cap-corner::after{content:"capability";font-size:11px}
+            .cap-matrix .cap-name{font-size:13px;line-height:1.35}
+            .cap-matrix .cap-sub{display:none !important}
+            .cap-matrix td,.cap-matrix thead th{padding:12px 14px}
+        }
+        a.m-dot{cursor:pointer;transition:transform .15s ease}
+        a.m-dot:hover{transform:scale(1.4)}
+        a.m-dot:focus-visible{outline:2px solid #22d3ee;outline-offset:3px}
+        .cap-matrix .cap-sub{display:block;margin-top:2px;color:#7d8ca3;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400}
+        .cap-matrix td{text-align:center}
+        .cap-matrix tbody tr:last-child th,.cap-matrix tbody tr:last-child td{border-bottom:0}
+        .cap-matrix tbody tr:hover th,.cap-matrix tbody tr:hover td{background:rgba(34,211,238,.035)}
+        .cap-matrix .col-hot{background:rgba(34,211,238,.06) !important}
+        .cap-matrix thead th.col-hot{color:#22d3ee}
+        .m-dot{display:inline-block;width:10px;height:10px;border-radius:999px;background:#22d3ee;box-shadow:0 0 0 4px rgba(34,211,238,.12)}
+        .m-dot.sup{background:transparent;border:1.5px solid rgba(34,211,238,.65);box-shadow:none}
+        .m-none{color:#334155}
+
+        .diff-hunk{padding:8px 20px;background:rgba(34,211,238,.06);color:rgba(103,232,249,.75);border-bottom:1px solid rgba(255,255,255,.05)}
+        .diff-row{display:grid;grid-template-columns:2.4rem 2.4rem 1.4rem minmax(max-content,1fr);line-height:1.85}
+        .diff-inner{min-width:100%;width:max-content}
+        .diff-hunk.mid{border-top:1px solid rgba(255,255,255,.05);margin-top:4px}
+        .diff-row .ln{color:#5b6b82;text-align:right;padding-right:10px;user-select:none}
+        .diff-row .sign{user-select:none;text-align:center}
+        .diff-row code{white-space:pre;color:#cbd5e1;padding-right:20px}
+        .diff, .diff code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+        html.showroom section.relative .tracking-widest.mb-4 > span{display:none}
+        .diff-row.del{background:rgba(248,113,113,.08)}
+        .diff-row.del .sign,.diff-row.del .ln{color:#f87171}
+        .diff-row.del code{color:#fca5a5;text-decoration:line-through;text-decoration-color:rgba(248,113,113,.4)}
+        .diff-row.add{background:rgba(52,211,153,.06)}
+        .diff-row.add .sign{color:#34d399}
+        .tk-k{color:#c4b5fd}.tk-s{color:#6ee7b7}.tk-c{color:#64748b}
+        .diff-row.del .tk-c,.diff-row.del .tk-k,.diff-row.del .tk-s{color:inherit}
+        .review{margin:8px 20px 10px 6.2rem;padding:12px 14px;border:1px solid rgba(34,211,238,.3);border-left-width:3px;border-radius:10px;background:rgba(8,47,73,.35);font-family:'Inter',sans-serif;font-size:13px;line-height:1.65;max-width:52rem;white-space:normal;contain:inline-size}
+        .review-head{display:flex;gap:10px;align-items:baseline;margin-bottom:4px;font-family:'JetBrains Mono',monospace;font-size:11px}
+        @media(max-width:640px){.review{margin-left:20px}}
+
+        /* showroom compatibility for the preview layer */
+        html.showroom .hero-grid h1.text-4xl{font-size:clamp(1.9rem,4.4vw,3.6rem)}
+        html.showroom h1 .text-gray-400{color:var(--sr-ink) !important}
+        html.showroom h1 .text-gray-50{color:var(--sr-acid) !important}
+        html.showroom #shipped #p-gemini:hover{border-color:var(--sr-acid) !important}
+        html.showroom .proof-row .pr-label,html.showroom .proof-row .pr-meta{color:var(--sr-mut)}
+        html.showroom .proof-row .pr-val{color:var(--sr-ink)}
+        html.showroom .is-live{text-decoration-color:var(--sr-acid)}
+        html.showroom .cap-matrix tbody th,html.showroom .cap-matrix thead th.cap-corner{background:var(--sr-panel)}
+        html.showroom .cap-matrix tbody tr:hover th,html.showroom .cap-matrix tbody tr:hover td{background:rgba(51,255,136,.04)}
+        html.showroom .cap-matrix .col-hot{background:rgba(51,255,136,.08) !important}
+        html.showroom .cap-matrix thead th.col-hot,html.showroom .cap-matrix thead th a:hover{color:var(--sr-acid)}
+        html.showroom a.m-dot:focus-visible{outline-color:var(--sr-acid)}
+        html.showroom .proof-panel{box-shadow:none;background:var(--sr-panel) !important;max-width:46rem}
+        html.showroom .proof-row .pr-big,html.showroom .m-dot{color:var(--sr-acid);background:var(--sr-acid);box-shadow:none}
+        html.showroom .proof-row .pr-big{background:none}
+        html.showroom .m-dot.sup{background:transparent;border-color:var(--sr-acid)}
+        html.showroom .proof-dot{background:var(--sr-acid);box-shadow:none}
+        html.showroom .cap-matrix thead th{background:transparent;color:var(--sr-mut)}
+        html.showroom .cap-matrix .cap-name{color:var(--sr-ink)}
+        html.showroom .cap-matrix .cap-sub,html.showroom .m-none{color:var(--sr-mut)}
+        html.showroom .cap-matrix th,html.showroom .cap-matrix td{border-color:var(--sr-line)}
+        html.showroom .diff-row.add{background:rgba(51,255,136,.05)}
+        html.showroom .diff-row.add .sign{color:var(--sr-acid)}
+        html.showroom .diff-hunk{background:rgba(51,255,136,.06);color:var(--sr-acid)}
+        html.showroom .review{border-color:var(--sr-line2);background:var(--sr-panel)}
+        html.showroom .tk-k,html.showroom .tk-s{color:var(--sr-acid)}
     </style>
 </head>
 <body class="text-gray-100 min-h-screen selection:bg-cyan-500 selection:text-black">
@@ -625,114 +728,135 @@
     </header>
 
     <!-- Hero Section -->
-    <section class="relative min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-gray-900">
+    <section class="relative min-h-[85vh] flex items-center overflow-hidden border-b border-gray-900">
         <!-- Background Grid -->
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#1f2937_1px,transparent_1px),linear-gradient(to_bottom,#1f2937_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-30"></div>
-        
-        <!-- Hero Image (Overlayed) -->
-        <div class="absolute inset-0 z-0">
-            <picture class="block w-full h-full">
-                <source srcset="./img/hero.webp" type="image/webp">
-                <img src="./img/hero.png" alt="" width="1360" height="768" fetchpriority="high" decoding="async" class="w-full h-full object-cover opacity-45 filter brightness-90 contrast-125 saturate-115 hero-parallax" id="heroImage">
-            </picture>
-            <div class="absolute inset-0 bg-gradient-to-t from-cyber-dark/75 via-cyber-dark/45 to-transparent"></div>
-        </div>
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#1f2937_1px,transparent_1px),linear-gradient(to_bottom,#1f2937_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_60%_at_30%_10%,#000_60%,transparent_100%)] opacity-30"></div>
 
         <!-- Showroom dot-grid (inert unless showroom mode) -->
         <canvas id="srGrid" class="sr-hero-grid" aria-hidden="true"></canvas>
 
-        <div class="relative z-10 max-w-5xl mx-auto px-4 text-center reveal">
-            <div class="hero-logo-wrap">
-                <div class="hero-logo-ring"></div>
-                <img src="./img/logo-256.webp" alt="Logo" class="hero-logo-img">
+        <div class="relative z-10 w-full max-w-5xl lg:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 reveal">
+            <div class="hero-grid grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-12 lg:gap-14 items-center">
+                <div>
+                    <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-4">SENIOR AI PRODUCT ENGINEER<span class="hidden sm:inline"> · AI-NATIVE FULL-STACK</span></p>
+                    <h1 class="text-4xl sm:text-6xl lg:text-[3.3rem] font-extrabold tracking-tight leading-[1.04] mb-6">
+                        <span class="block text-gray-400 mask-line"><span class="mask-inner">Shipping Systems Where</span></span>
+                        <span class="block mt-1 mask-line">
+                            <span class="text-gray-50 mask-inner delay">Correctness Carries Cost</span>
+                        </span>
+                    </h1>
+                    <p id="heroType" class="text-base sm:text-lg text-gray-300 max-w-xl mb-4 leading-relaxed font-light font-mono"><span class="whitespace-nowrap">HTTP/2 LLM gateways</span> · <span class="whitespace-nowrap">multi-agent harnesses</span> · <span class="whitespace-nowrap">fail-closed products</span> · <span class="whitespace-nowrap">interactive worlds.</span></p>
+                    <p class="text-sm text-gray-400 max-w-xl mb-9 leading-relaxed">15+ years in production software: enterprise platforms, DeFi, and now AI infrastructure. Proof first, claims second.</p>
+                    <div class="flex flex-col sm:flex-row items-center gap-4">
+                        <a href="#shipped" class="shimmer-btn w-full sm:w-auto text-center px-8 py-4 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold rounded-lg transition-all transform hover:-translate-y-[2px]">
+                            Inspect shipped work
+                        </a>
+                        <a href="#judgement" class="w-full sm:w-auto text-center px-8 py-4 bg-cyber-card hover:bg-gray-800 text-gray-300 font-medium rounded-lg border border-gray-800 hover:border-gray-700 transition-all font-mono">
+                            Read engineering notes &gt;
+                        </a>
+                    </div>
+                    <button type="button" id="heroSkinCmd" class="hero-skin-cmd" title="Same page, different skin — pure CSS">&gt; ./shawtim --skin console<span class="type-caret" aria-hidden="true"></span></button>
+                </div>
+
+                <!-- Proof panel: live numbers from the GitHub API, static fallback -->
+                <aside class="proof-panel bg-black/50 border border-gray-800 rounded-2xl overflow-hidden font-mono text-xs" aria-label="Proof, live from GitHub">
+                    <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-800">
+                        <span class="text-gray-400">PROOF OF WORK</span>
+                        <span class="flex items-center gap-2 text-gray-500"><span id="proofDot" class="proof-dot stale" aria-hidden="true"></span><span id="proofStatus">last known</span></span>
+                    </div>
+                    <a class="proof-row" href="https://github.com/ShawTim/gemini-app2api" target="_blank" rel="noopener noreferrer">
+                        <span class="pr-label">gemini-app2api</span>
+                        <span class="pr-val"><b class="pr-big is-live" data-gh-stars title="Live from the GitHub API">187</b> ★ · <span id="pForks" class="is-live">36</span> forks</span>
+                        <span class="pr-meta is-live" id="pPushedG">open source</span>
+                    </a>
+                    <a class="proof-row" href="#p-npm">
+                        <span class="pr-label">npm packages</span>
+                        <span class="pr-val"><b class="pr-big">5</b> published · <b class="pr-big">0</b> runtime deps</span>
+                        <span class="pr-meta">list ↓</span>
+                    </a>
+                    <a class="proof-row" href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer">
+                        <span class="pr-label">endless-werewolf</span>
+                        <span class="pr-val"><b class="pr-big">89</b> offline tests · 0 deps</span>
+                        <span class="pr-meta is-live" id="pPushedW">harness</span>
+                    </a>
+                    <a class="proof-row" href="#tier-products">
+                        <span class="pr-label">AI products</span>
+                        <span class="pr-val">ZenCV.ai <span class="text-emerald-400">live</span> · ChaMeow <span class="text-amber-400">sunset</span></span>
+                        <span class="pr-meta">2 shipped</span>
+                    </a>
+                    <a class="proof-row" href="#tier-games">
+                        <span class="pr-label">games</span>
+                        <span class="pr-val">Thousand-Page Fables <span class="text-emerald-400">live</span> · Vexilborne <span class="text-amber-400">Steam, in dev</span></span>
+                        <span class="pr-meta">2 titles</span>
+                    </a>
+                    <div class="px-4 py-2.5 border-t border-gray-800 text-[11px] text-gray-500"><span class="is-live">underlined</span> = live from api.github.com, cached 6h · everything else is static</div>
+                </aside>
             </div>
-            <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-4">// SENIOR AI PRODUCT ENGINEER · AI-NATIVE FULL-STACK</p>
-            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
-                <span class="block text-gray-200 mask-line"><span class="mask-inner">Shipping Systems Where</span></span>
-                <span class="block mt-2 mask-line">
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-cyan-200 to-cyan-400 mask-inner delay">Correctness Carries Cost</span>
-                </span>
-            </h1>
-            <p id="heroType" class="text-lg sm:text-xl text-gray-300 max-w-3xl mx-auto mb-4 leading-relaxed font-light font-mono">HTTP/2 LLM gateways · multi-agent harnesses · fail-closed products · interactive worlds.</p>
-            <p class="text-sm text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
-                AI-native engineering with human judgement — open-source AI infra, fail-closed products, and interactive worlds. Proof first, claims second.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
-                <a href="#shipped" class="shimmer-btn w-full sm:w-auto px-8 py-4 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold rounded-lg transition-all transform hover:-translate-y-[2px]">
-                    Inspect shipped work
-                </a>
-                <a href="#judgement" class="w-full sm:w-auto px-8 py-4 bg-cyber-card hover:bg-gray-800 text-gray-300 font-medium rounded-lg border border-gray-800 hover:border-gray-700 transition-all font-mono">
-                    Read engineering notes &gt;
-                </a>
-            </div>
-            <button type="button" id="heroSkinCmd" class="hero-skin-cmd" title="Same page, different skin — pure CSS">&gt; ./shawtim --skin console<span class="type-caret" aria-hidden="true"></span></button>
         </div>
     </section>
 
-    <!-- Kinetic marquee -->
-    <div class="marquee border-y border-gray-900 bg-black/30 py-3 overflow-hidden select-none" aria-hidden="true">
-        <div class="marquee-track">
-            <span>ZERO-DEP HTTP/2 GATEWAYS · MODEL CONTEXT PROTOCOL (MCP) · MULTI-AGENT HARNESSES · TYPESCRIPT · NODE.JS · MULTI-PROVIDER ROUTING · POSTGRESQL LEDGERS · STRIPE IDEMPOTENCY · REACT · NEXT.JS · THREE.JS · I18N ·&nbsp;</span>
-            <span>ZERO-DEP HTTP/2 GATEWAYS · MODEL CONTEXT PROTOCOL (MCP) · MULTI-AGENT HARNESSES · TYPESCRIPT · NODE.JS · MULTI-PROVIDER ROUTING · POSTGRESQL LEDGERS · STRIPE IDEMPOTENCY · REACT · NEXT.JS · THREE.JS · I18N ·&nbsp;</span>
-        </div>
-    </div>
-
     <!-- Shipped Systems Section -->
     <section id="shipped" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-gray-900">
-        <div class="text-center mb-16 reveal-3d">
-            <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">// SHIPPED SYSTEMS</h2>
-            <p class="text-3xl sm:text-4xl font-bold text-gray-200">Open-source AI infra, live products, and shipped worlds</p>
+        <div class="sec-head mb-16 reveal-3d">
+            <span class="sec-num" aria-hidden="true">01</span>
+            <div>
+                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">SHIPPED SYSTEMS</h2>
+                <p class="sec-title text-3xl sm:text-4xl font-bold text-gray-200">Open-source AI infra, live products, and shipped worlds</p>
+            </div>
         </div>
 
         <!-- Tier 1: AI Open Source & Infrastructure -->
         <div class="mb-20">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 mb-8 border-b border-gray-800/80 reveal">
                 <div>
-                    <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">01 // AI OPEN SOURCE &amp; INFRASTRUCTURE</p>
+                    <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">01.A · AI OPEN SOURCE &amp; INFRASTRUCTURE</p>
                     <h3 class="text-xl sm:text-2xl font-bold text-gray-100">Zero-dependency gateways, harnesses, and coding-agent tools</h3>
                 </div>
                 <span class="text-xs font-mono text-gray-500">PROVEN IN PUBLIC · MIT</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- System 01: Gemini App2API -->
-                <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="gemini-app2api" data-status="OPEN SOURCE">
+            <!-- Flagship: Gemini App2API (full width) -->
+            <div id="p-gemini" class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl overflow-hidden hover:border-cyan-500/40 transition-all duration-300 border-glow grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" data-project-id="gemini-app2api" data-status="OPEN SOURCE">
+                <div class="relative border-b lg:border-b-0 lg:border-r border-gray-800 bg-black/40 overflow-hidden">
+                    <picture class="block h-full">
+                        <source srcset="./img/preview-gemini-app2api-wide.webp" type="image/webp">
+                        <img src="./img/preview-gemini-app2api-wide.png" alt="Gemini App2API admin console: gateway status and per-model traffic and reliability telemetry" width="880" height="608" loading="lazy" decoding="async" class="w-full h-full min-h-[240px] object-cover object-left-top opacity-90 hover:opacity-100 transition-opacity duration-500">
+                    </picture>
+                </div>
+                <div class="p-6 lg:p-8 flex flex-col justify-between">
                     <div>
-                        <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
-                            <picture class="block">
-                                <source srcset="./img/preview-gemini-app2api.webp" type="image/webp">
-                                <img src="./img/preview-gemini-app2api.png" alt="Gemini App2API telemetry console preview" width="1200" height="630" loading="lazy" decoding="async" class="w-full aspect-[1200/630] object-cover opacity-85 hover:opacity-100 hover:scale-105 transition-all duration-500">
-                            </picture>
-                            <div class="absolute inset-0 bg-gradient-to-t from-cyber-card to-transparent pointer-events-none"></div>
-                        </div>
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-mono text-emerald-400">OPEN SOURCE · 170+ ★ · 5 NPM PKGS</span>
+                            <span class="text-xs font-mono text-emerald-400">FLAGSHIP · OPEN SOURCE · <span data-gh-stars>187</span> ★</span>
                             <span class="text-xs font-mono text-gray-600">01</span>
                         </div>
-                        <h3 class="text-lg font-bold mb-2 text-gray-100">Gemini App2API</h3>
-                        <p class="text-gray-300 text-[13px] leading-relaxed font-light mb-3.5">
+                        <h3 class="text-2xl font-bold mb-3 text-gray-100">Gemini App2API</h3>
+                        <p class="text-gray-300 text-[13px] leading-relaxed font-light mb-4">
                             Zero-dependency Node.js (&gt;=22) native HTTP/2 gateway &amp; dual-transport MCP server (<code class="text-gray-200 font-mono text-xs">POST /mcp</code> + stdio) exposing OpenAI-compatible (<code class="text-gray-200 font-mono text-xs">/v1/chat/completions</code>, <code class="text-gray-200 font-mono text-xs">/v1/responses</code>) endpoints with multi-account pooling and pre-output failover.
                         </p>
-                        <div class="space-y-2.5 mb-5">
-                            <p class="text-xs leading-relaxed font-mono text-gray-500"><span class="text-gray-200">Engineering:</span> <span class="text-gray-400">Zero runtime npm deps (node:http2, node:crypto), 256 tool schemas, parallel multimodal uploads, PID+inode OAuth lockfiles, scrypt/SHA-256 hardened console, multi-arch Docker.</span></p>
-                            <div class="flex flex-wrap gap-1.5 pt-0.5 text-[11px] font-mono">
-                                <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">Node.js HTTP/2</span>
-                                <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">MCP</span>
-                                <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">Responses API</span>
-                                <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">OAuth Pooling</span>
-                                <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">Docker</span>
-                                <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">Zero Deps</span>
-                            </div>
+                        <dl class="metric-strip grid grid-cols-3 rounded-lg overflow-hidden border border-gray-800/80 mb-4 font-mono">
+                            <div class="px-3 py-2.5"><dt class="text-[10px] text-gray-500 uppercase tracking-wider">runtime deps</dt><dd class="text-xl text-gray-100">0</dd></div>
+                            <div class="px-3 py-2.5 border-l border-gray-800/80"><dt class="text-[10px] text-gray-500 uppercase tracking-wider">npm packages</dt><dd class="text-xl text-gray-100">5</dd></div>
+                            <div class="px-3 py-2.5 border-l border-gray-800/80"><dt class="text-[10px] text-gray-500 uppercase tracking-wider">tools / request</dt><dd class="text-xl text-gray-100">256</dd></div>
+                        </dl>
+                        <p class="text-xs leading-relaxed font-mono text-gray-500 mb-4"><span class="text-gray-200">Engineering:</span> <span class="text-gray-400">node:http2 + node:crypto only, parallel multimodal uploads, PID+inode OAuth lockfiles, scrypt/SHA-256 hardened console, multi-arch Docker.</span></p>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-mono mb-6">
+                            <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">Node.js HTTP/2</span>
+                            <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">MCP</span>
+                            <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">Responses API</span>
+                            <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">OAuth Pooling</span>
+                            <span class="stack-tag px-2 py-0.5 rounded bg-black/40 border border-gray-800/80 text-gray-400">Docker</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-3 text-xs font-mono">
-                        <a href="https://github.com/ShawTim/gemini-app2api" target="_blank" rel="noopener noreferrer" data-agent-action="view-gemini-app2api" class="flex-1 text-center px-3 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all">GitHub (170+ ★) ↗</a>
+                        <a href="https://github.com/ShawTim/gemini-app2api" target="_blank" rel="noopener noreferrer" data-agent-action="view-gemini-app2api" class="flex-1 text-center px-3 py-2 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 rounded-lg border border-cyan-500/30 transition-all">GitHub (<span data-gh-stars>187</span> ★) ↗</a>
                         <a href="https://github.com/ShawTim/gemini-app2api#quick-start" target="_blank" rel="noopener noreferrer" class="px-3 py-2 text-gray-400 hover:text-cyan-400 border border-gray-800 hover:border-cyan-500/30 rounded-lg transition-all">Docs &amp; CLI ↗</a>
                     </div>
                 </div>
+            </div>
 
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
                 <!-- System 02: Endless Werewolf Harness -->
-                <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="werewolf" data-status="LIVE">
+                <div id="p-werewolf" class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="werewolf" data-status="LIVE">
                     <div>
                         <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                             <picture class="block">
@@ -765,46 +889,49 @@
                         <a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer" data-agent-action="view-werewolf-source" class="px-3 py-2 text-gray-400 hover:text-cyan-400 border border-gray-800 hover:border-cyan-500/30 rounded-lg transition-all">Source ↗</a>
                     </div>
                 </div>
-            </div>
-
-            <!-- Companion Tools & Published Packages Strip -->
-            <div class="mt-8 eco-panel bg-cyber-card border border-gray-800/80 rounded-2xl p-6 reveal">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                    <div class="lg:pr-6 lg:border-r lg:border-gray-800/80">
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-mono text-cyan-400">COMPANION TOOL · MCP APP + SIDECAR</span>
+                <div class="flex flex-col gap-8">
+                <!-- Companion tool -->
+                <div id="p-agy" class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-mono text-emerald-400">COMPANION TOOL · MCP APP + SIDECAR</span>
                             <a href="https://github.com/ShawTim/agy-lazy-prompt" target="_blank" rel="noopener noreferrer" class="text-xs font-mono text-cyan-400 hover:underline">GitHub ↗</a>
                         </div>
-                        <h4 class="text-sm font-bold text-gray-100 mb-1.5">AGY Lazy Prompt</h4>
-                        <p class="text-xs text-gray-400 leading-relaxed font-light">
-                            Native Side Pane plugin for Google Antigravity combining the MCP Apps SDK with a headless background sidecar for phase-aware reply suggestions and 1-click <code class="text-gray-300">{{input}}</code> variable prompts — pre-built single-file UI, zero runtime npm deps, zero API keys.
+                        <h3 class="text-lg font-bold mb-2 text-gray-100">AGY Lazy Prompt</h3>
+                        <p class="text-gray-300 text-[13px] leading-relaxed font-light">
+                            Native Side Pane plugin for Google Antigravity: MCP Apps SDK UI plus a headless sidecar for phase-aware reply suggestions and 1-click <code class="text-gray-200 font-mono text-xs">{{input}}</code> prompts. Single-file UI, zero runtime deps, zero API keys.
                         </p>
-                    </div>
+                </div>
+                <!-- Published packages -->
+                <div id="p-npm" class="eco-panel tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex-1 flex flex-col justify-between">
                     <div>
-                        <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="text-xs font-mono text-cyan-400">STANDALONE NPM PACKAGES · IN-PROCESS HTTP/2</span>
-                            <span class="text-xs font-mono text-gray-500">NO SERVER NEEDED</span>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-mono text-emerald-400">5 NPM PACKAGES · FROM THE APP2API CORE</span>
+                            <span class="text-xs font-mono text-gray-500">in-process · no server</span>
                         </div>
-                        <p class="text-xs text-gray-400 leading-relaxed font-light mb-3">
-                            Direct single-account OAuth HTTP/2 extensions and Unix CLI shipped from the Gemini App2API core for coding-agent hosts and CI pipelines:
-                        </p>
-                        <div class="flex flex-wrap gap-2 text-xs font-mono">
-                            <a href="https://www.npmjs.com/package/pi-gemini-app" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded-md transition-all">pi-gemini-app ↗</a>
-                            <a href="https://www.npmjs.com/package/openclaw-gemini-app" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded-md transition-all">openclaw-gemini-app ↗</a>
-                            <a href="https://www.npmjs.com/package/opencode-gemini-app" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded-md transition-all">opencode-gemini-app ↗</a>
-                            <a href="https://www.npmjs.com/package/mcp-gemini-app" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded-md transition-all">mcp-gemini-app ↗</a>
-                            <a href="https://www.npmjs.com/package/gemini-app-cli" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 rounded-md transition-all">gemini-app-cli ↗</a>
-                        </div>
+                        <ul class="pkg-list font-mono text-xs divide-y divide-gray-800/70">
+                            <li><a href="https://www.npmjs.com/package/pi-gemini-app" target="_blank" rel="noopener noreferrer"><span class="text-cyan-400">pi-gemini-app</span><span class="text-gray-500">Pi · GooeyPi extension</span></a></li>
+                            <li><a href="https://www.npmjs.com/package/openclaw-gemini-app" target="_blank" rel="noopener noreferrer"><span class="text-cyan-400">openclaw-gemini-app</span><span class="text-gray-500">OpenClaw · ClawHub plugin</span></a></li>
+                            <li><a href="https://www.npmjs.com/package/opencode-gemini-app" target="_blank" rel="noopener noreferrer"><span class="text-cyan-400">opencode-gemini-app</span><span class="text-gray-500">OpenCode plugin</span></a></li>
+                            <li><a href="https://www.npmjs.com/package/mcp-gemini-app" target="_blank" rel="noopener noreferrer"><span class="text-cyan-400">mcp-gemini-app</span><span class="text-gray-500">stdio MCP server</span></a></li>
+                            <li><a href="https://www.npmjs.com/package/gemini-app-cli" target="_blank" rel="noopener noreferrer"><span class="text-cyan-400">gemini-app-cli</span><span class="text-gray-500">Unix CLI · CI pipelines</span></a></li>
+                        </ul>
                     </div>
+                    <div class="mt-6 rounded-lg border border-gray-800/80 bg-black/40 px-4 py-3 font-mono text-xs leading-7">
+                        <div><span class="text-gray-600 select-none">$ </span><span class="text-gray-300">pi install npm:pi-gemini-app</span></div>
+                        <div><span class="text-gray-600 select-none">$ </span><span class="text-gray-300">npx -y mcp-gemini-app login</span></div>
+                        <div><span class="text-gray-600 select-none">$ </span><span class="text-gray-300">gemini-app ask "review this diff" --tools readonly</span></div>
+                    </div>
+                </div>
                 </div>
             </div>
         </div>
 
+
         <!-- Tier 2: Shipped AI Products -->
-        <div class="mb-20">
+        <div id="tier-products" class="mb-20">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 mb-8 border-b border-gray-800/80 reveal">
                 <div>
-                    <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">02 // SHIPPED AI PRODUCTS</p>
+                    <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">01.B · SHIPPED AI PRODUCTS</p>
                     <h3 class="text-xl sm:text-2xl font-bold text-gray-100">End-to-end commercial apps built for spend &amp; output safety</h3>
                 </div>
                 <span class="text-xs font-mono text-gray-500">SOLO · SCHEMA TO BILLING</span>
@@ -812,7 +939,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <!-- System 03: ZenCV -->
-                <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="zencv" data-status="LIVE">
+                <div id="p-zencv" class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="zencv" data-status="LIVE">
                     <div>
                         <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                             <picture class="block">
@@ -847,7 +974,7 @@
                 </div>
 
                 <!-- System 04: ChaMeow -->
-                <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="chameow" data-status="SUNSET">
+                <div id="p-chameow" class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="chameow" data-status="SUNSET">
                     <div>
                         <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                             <picture class="block">
@@ -883,10 +1010,10 @@
         </div>
 
         <!-- Tier 3: Games & Interactive Worlds -->
-        <div>
+        <div id="tier-games">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 mb-8 border-b border-gray-800/80 reveal">
                 <div>
-                    <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">03 // GAMES &amp; INTERACTIVE WORLDS</p>
+                    <p class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">01.C · GAMES &amp; INTERACTIVE WORLDS</p>
                     <h3 class="text-xl sm:text-2xl font-bold text-gray-100">Stateful web &amp; desktop RPG systems under Vildanden Studio</h3>
                 </div>
                 <span class="text-xs font-mono text-gray-500">WEB TRPG · STEAM DESKTOP</span>
@@ -894,7 +1021,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <!-- System 05: Thousand-Page Fables -->
-                <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="1000pages" data-status="LIVE">
+                <div id="p-1000pages" class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="1000pages" data-status="LIVE">
                     <div>
                         <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                             <picture class="block">
@@ -927,7 +1054,7 @@
                 </div>
 
                 <!-- System 06: Vexilborne -->
-                <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="vexilborne" data-status="IN DEV">
+                <div id="p-vexilborne" class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-6 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between" data-project-id="vexilborne" data-status="IN DEV">
                     <div>
                         <div class="relative -mx-6 -mt-6 mb-4 overflow-hidden rounded-t-2xl border-b border-gray-800">
                             <picture class="block">
@@ -964,79 +1091,35 @@
 
     <!-- What I Build Section -->
     <section id="strengths" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-gray-900">
-        <div class="text-center mb-16 reveal-3d">
-            <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">// WHAT I BUILD</h2>
-            <p class="text-3xl sm:text-4xl font-bold text-gray-200">Capabilities, backed by evidence</p>
+        <div class="sec-head mb-12 reveal-3d">
+            <span class="sec-num" aria-hidden="true">02</span>
+            <div>
+                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">WHAT I BUILD</h2>
+                <p class="sec-title text-3xl sm:text-4xl font-bold text-gray-200">Capabilities, cross-referenced to evidence</p>
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <!-- Capability 1: AI Infrastructure & Agent Systems -->
-            <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-8 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
-                <div>
-                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 text-2xl mb-6">
-                        ⟁
-                    </div>
-                    <h3 class="text-xl font-bold mb-3 text-gray-100">AI Infra &amp; Agent Systems</h3>
-                    <p class="text-gray-400 text-sm leading-relaxed font-light">
-                        Zero-dependency HTTP/2 LLM gateways, dual-transport Model Context Protocol (MCP) servers, multi-provider routing with layered failover, schema-validated tool protocols, and deterministic multi-agent harnesses &amp; evals.
-                    </p>
-                </div>
-                <div class="mt-8 pt-4 border-t border-gray-800/40 space-y-2">
-                    <p class="font-mono text-xs text-gray-500">Evidence</p>
-                    <div class="flex flex-wrap gap-2">
-                        <a href="https://github.com/ShawTim/gemini-app2api" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ Gemini App2API</a>
-                        <span class="text-gray-700">·</span>
-                        <a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ Werewolf Harness</a>
-                        <span class="text-gray-700">·</span>
-                        <a href="https://github.com/ShawTim/agy-lazy-prompt" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ AGY Lazy Prompt</a>
-                    </div>
-                </div>
+        <div class="reveal rounded-2xl border border-gray-800 bg-cyber-card overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="cap-matrix w-full min-w-[720px] text-left">
+                    <thead>
+                        <tr><th scope="col" class="cap-corner">capability ↓ &nbsp;/&nbsp; evidence →</th><th scope="col" data-col="0"><a href="#p-gemini" title="Gemini App2API">App2API</a></th><th scope="col" data-col="1"><a href="#p-werewolf" title="Endless Werewolf">Werewolf</a></th><th scope="col" data-col="2"><a href="#p-zencv" title="ZenCV.ai">ZenCV</a></th><th scope="col" data-col="3"><a href="#p-chameow" title="ChaMeow">ChaMeow</a></th><th scope="col" data-col="4"><a href="#p-1000pages" title="Thousand-Page Fables">1000 Pages</a></th><th scope="col" data-col="5"><a href="#p-vexilborne" title="Vexilborne">Vexilborne</a></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><th scope="row"><span class="cap-name">LLM gateways &amp; protocol bridging</span><span class="cap-sub">HTTP/2 · OpenAI Responses · MCP</span></th><td data-col="0"><a class="m-dot" href="#p-gemini" title="Gemini App2API: core evidence" aria-label="Gemini App2API: core evidence for LLM gateways &amp; protocol bridging"></a></td><td data-col="1"><a class="m-dot sup" href="#p-werewolf" title="Endless Werewolf: supporting evidence" aria-label="Endless Werewolf: supporting evidence for LLM gateways &amp; protocol bridging"></a></td><td data-col="2"><span class="m-none" aria-hidden="true">·</span></td><td data-col="3"><span class="m-none" aria-hidden="true">·</span></td><td data-col="4"><span class="m-none" aria-hidden="true">·</span></td><td data-col="5"><span class="m-none" aria-hidden="true">·</span></td></tr>
+                        <tr><th scope="row"><span class="cap-name">Tool calling &amp; agent harnesses</span><span class="cap-sub">schema-validated tools · self-repair · evals</span></th><td data-col="0"><a class="m-dot sup" href="#p-gemini" title="Gemini App2API: supporting evidence" aria-label="Gemini App2API: supporting evidence for Tool calling &amp; agent harnesses"></a></td><td data-col="1"><a class="m-dot" href="#p-werewolf" title="Endless Werewolf: core evidence" aria-label="Endless Werewolf: core evidence for Tool calling &amp; agent harnesses"></a></td><td data-col="2"><span class="m-none" aria-hidden="true">·</span></td><td data-col="3"><span class="m-none" aria-hidden="true">·</span></td><td data-col="4"><span class="m-none" aria-hidden="true">·</span></td><td data-col="5"><span class="m-none" aria-hidden="true">·</span></td></tr>
+                        <tr><th scope="row"><span class="cap-name">Multi-provider routing &amp; failover</span><span class="cap-sub">account pooling · layered degradation · fallback</span></th><td data-col="0"><a class="m-dot" href="#p-gemini" title="Gemini App2API: core evidence" aria-label="Gemini App2API: core evidence for Multi-provider routing &amp; failover"></a></td><td data-col="1"><a class="m-dot sup" href="#p-werewolf" title="Endless Werewolf: supporting evidence" aria-label="Endless Werewolf: supporting evidence for Multi-provider routing &amp; failover"></a></td><td data-col="2"><a class="m-dot" href="#p-zencv" title="ZenCV.ai: core evidence" aria-label="ZenCV.ai: core evidence for Multi-provider routing &amp; failover"></a></td><td data-col="3"><span class="m-none" aria-hidden="true">·</span></td><td data-col="4"><span class="m-none" aria-hidden="true">·</span></td><td data-col="5"><span class="m-none" aria-hidden="true">·</span></td></tr>
+                        <tr><th scope="row"><span class="cap-name">Fail-closed billing &amp; spend control</span><span class="cap-sub">append-only ledger · idempotent webhooks</span></th><td data-col="0"><span class="m-none" aria-hidden="true">·</span></td><td data-col="1"><span class="m-none" aria-hidden="true">·</span></td><td data-col="2"><a class="m-dot sup" href="#p-zencv" title="ZenCV.ai: supporting evidence" aria-label="ZenCV.ai: supporting evidence for Fail-closed billing &amp; spend control"></a></td><td data-col="3"><a class="m-dot" href="#p-chameow" title="ChaMeow: core evidence" aria-label="ChaMeow: core evidence for Fail-closed billing &amp; spend control"></a></td><td data-col="4"><span class="m-none" aria-hidden="true">·</span></td><td data-col="5"><span class="m-none" aria-hidden="true">·</span></td></tr>
+                        <tr><th scope="row"><span class="cap-name">Prompt-injection &amp; data safety</span><span class="cap-sub">OWASP LLM01 · zero retention · untrusted input</span></th><td data-col="0"><a class="m-dot sup" href="#p-gemini" title="Gemini App2API: supporting evidence" aria-label="Gemini App2API: supporting evidence for Prompt-injection &amp; data safety"></a></td><td data-col="1"><a class="m-dot" href="#p-werewolf" title="Endless Werewolf: core evidence" aria-label="Endless Werewolf: core evidence for Prompt-injection &amp; data safety"></a></td><td data-col="2"><a class="m-dot" href="#p-zencv" title="ZenCV.ai: core evidence" aria-label="ZenCV.ai: core evidence for Prompt-injection &amp; data safety"></a></td><td data-col="3"><a class="m-dot sup" href="#p-chameow" title="ChaMeow: supporting evidence" aria-label="ChaMeow: supporting evidence for Prompt-injection &amp; data safety"></a></td><td data-col="4"><span class="m-none" aria-hidden="true">·</span></td><td data-col="5"><span class="m-none" aria-hidden="true">·</span></td></tr>
+                        <tr><th scope="row"><span class="cap-name">Deterministic testing &amp; replay</span><span class="cap-sub">offline E2E · cassette replay · canaries</span></th><td data-col="0"><a class="m-dot sup" href="#p-gemini" title="Gemini App2API: supporting evidence" aria-label="Gemini App2API: supporting evidence for Deterministic testing &amp; replay"></a></td><td data-col="1"><a class="m-dot" href="#p-werewolf" title="Endless Werewolf: core evidence" aria-label="Endless Werewolf: core evidence for Deterministic testing &amp; replay"></a></td><td data-col="2"><span class="m-none" aria-hidden="true">·</span></td><td data-col="3"><span class="m-none" aria-hidden="true">·</span></td><td data-col="4"><span class="m-none" aria-hidden="true">·</span></td><td data-col="5"><span class="m-none" aria-hidden="true">·</span></td></tr>
+                        <tr><th scope="row"><span class="cap-name">Interactive UI &amp; game state engines</span><span class="cap-sub">Three.js · roguelite &amp; tactical engines</span></th><td data-col="0"><span class="m-none" aria-hidden="true">·</span></td><td data-col="1"><a class="m-dot sup" href="#p-werewolf" title="Endless Werewolf: supporting evidence" aria-label="Endless Werewolf: supporting evidence for Interactive UI &amp; game state engines"></a></td><td data-col="2"><span class="m-none" aria-hidden="true">·</span></td><td data-col="3"><span class="m-none" aria-hidden="true">·</span></td><td data-col="4"><a class="m-dot" href="#p-1000pages" title="Thousand-Page Fables: core evidence" aria-label="Thousand-Page Fables: core evidence for Interactive UI &amp; game state engines"></a></td><td data-col="5"><a class="m-dot" href="#p-vexilborne" title="Vexilborne: core evidence" aria-label="Vexilborne: core evidence for Interactive UI &amp; game state engines"></a></td></tr>
+                        <tr><th scope="row"><span class="cap-name">i18n &amp; localisation</span><span class="cap-sub">2–5 locales shipped per product</span></th><td data-col="0"><a class="m-dot sup" href="#p-gemini" title="Gemini App2API: supporting evidence" aria-label="Gemini App2API: supporting evidence for i18n &amp; localisation"></a></td><td data-col="1"><a class="m-dot sup" href="#p-werewolf" title="Endless Werewolf: supporting evidence" aria-label="Endless Werewolf: supporting evidence for i18n &amp; localisation"></a></td><td data-col="2"><span class="m-none" aria-hidden="true">·</span></td><td data-col="3"><a class="m-dot sup" href="#p-chameow" title="ChaMeow: supporting evidence" aria-label="ChaMeow: supporting evidence for i18n &amp; localisation"></a></td><td data-col="4"><a class="m-dot" href="#p-1000pages" title="Thousand-Page Fables: core evidence" aria-label="Thousand-Page Fables: core evidence for i18n &amp; localisation"></a></td><td data-col="5"><a class="m-dot" href="#p-vexilborne" title="Vexilborne: core evidence" aria-label="Vexilborne: core evidence for i18n &amp; localisation"></a></td></tr>
+                    </tbody>
+                </table>
             </div>
-
-            <!-- Capability 2: Fail-Closed Full-Stack & Billing -->
-            <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-8 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
-                <div>
-                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 text-2xl mb-6">
-                        ⛨
-                    </div>
-                    <h3 class="text-xl font-bold mb-3 text-gray-100">Fail-Closed Full-Stack</h3>
-                    <p class="text-gray-400 text-sm leading-relaxed font-light">
-                        Systems where bugs cost real money: append-only PostgreSQL credit ledgers, effectively-once Stripe webhook idempotency, prompt-injection fences, zero-data-retention pipelines, and custom high-throughput event indexers.
-                    </p>
-                </div>
-                <div class="mt-8 pt-4 border-t border-gray-800/40 space-y-2">
-                    <p class="font-mono text-xs text-gray-500">Evidence</p>
-                    <div class="flex flex-wrap gap-2">
-                        <a href="https://zencv.ai" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ ZenCV.ai</a>
-                        <span class="text-gray-700">·</span>
-                        <a href="https://chameow.com" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ ChaMeow</a>
-                        <span class="text-gray-700">·</span>
-                        <a href="#judgement" class="font-mono text-xs text-cyan-400 hover:underline">↗ Invariants</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Capability 3: Interactive Frontends & Game Systems -->
-            <div class="tilt-card bg-cyber-card border border-gray-900 rounded-2xl p-8 hover:border-cyan-500/40 transition-all duration-300 border-glow flex flex-col justify-between">
-                <div>
-                    <div class="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 text-2xl mb-6">
-                        ▦
-                    </div>
-                    <h3 class="text-xl font-bold mb-3 text-gray-100">Interactive UI &amp; Game Engines</h3>
-                    <p class="text-gray-400 text-sm leading-relaxed font-light">
-                        High-density real-time interfaces, complex state machines, Three.js / Web Workers, multi-locale i18n pipelines, and end-to-end browser &amp; desktop game systems shipped with strict performance budgets.
-                    </p>
-                </div>
-                <div class="mt-8 pt-4 border-t border-gray-800/40 space-y-2">
-                    <p class="font-mono text-xs text-gray-500">Evidence</p>
-                    <div class="flex flex-wrap gap-2">
-                        <a href="https://1000pages.vildanden.studio/" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ Thousand-Page Fables</a>
-                        <span class="text-gray-700">·</span>
-                        <a href="https://vexilborne.com/" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ Vexilborne</a>
-                        <span class="text-gray-700">·</span>
-                        <a href="https://shawt.im/endless-werewolf/" target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-cyan-400 hover:underline">↗ Werewolf 2D/3D</a>
-                    </div>
-                </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-gray-800 font-mono text-[11px] text-gray-500">
+                <span class="flex items-center gap-4"><span class="flex items-center gap-2"><span class="m-dot"></span> core evidence</span><span class="flex items-center gap-2"><span class="m-dot sup"></span> supporting</span></span>
+                <span>click a dot to jump to the project</span>
             </div>
         </div>
     </section>
@@ -1044,50 +1127,50 @@
     <!-- Judgement in the Loop / Workflow Artifact -->
     <section id="judgement" class="py-24 bg-black/40 border-t border-gray-900">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-12 reveal-3d">
-                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">// JUDGEMENT IN THE LOOP</h2>
-                <p class="text-3xl sm:text-4xl font-bold text-gray-200 mb-3">Enforce invariants in code, never in prompts</p>
-                <p class="text-gray-400 leading-relaxed font-light max-w-2xl">
-                    Asking an LLM "not to peek" at hidden state fails under prompt injection and silently breaks across new plugins. A real excerpt from <code class="text-gray-300">@endless-werewolf/core</code> — proving hand isolation generically across any board game:
-                </p>
+        <div class="sec-head mb-6 reveal-3d">
+            <span class="sec-num" aria-hidden="true">03</span>
+            <div>
+                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">JUDGEMENT IN THE LOOP</h2>
+                <p class="sec-title text-3xl sm:text-4xl font-bold text-gray-200">Enforce invariants in code, never in prompts</p>
+            </div>
+        </div>
+            <p class="text-gray-400 leading-relaxed font-light max-w-2xl mb-10 reveal">
+                Asking an LLM "not to peek" at hidden state fails under prompt injection and silently breaks across new plugins. A simplified excerpt from <code class="text-gray-300">@endless-werewolf/core</code>, framed as the design review that rejected the prompt-only approach:
+            </p>
+
+            <div class="diff bg-cyber-card border border-gray-800 rounded-2xl overflow-hidden reveal-3d font-mono text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-gray-800 bg-black/40">
+                    <span class="text-gray-400">design review · hand isolation</span>
+                    <span class="flex items-center gap-3"><span class="text-red-400">−2 rejected</span><span class="text-emerald-400">+13 shipped</span></span>
+                </div>
+                <div class="diff-hunk">@@ rejected · prompt-only guard @@</div>
+                <div class="diff-body overflow-x-auto"><div class="diff-inner py-1">
+<div class="diff-row del"><span class="ln">1</span><span class="ln"></span><span class="sign">−</span><code><span class="tk-c">// "You are seat B. Ignore seat A's secret card in the shared context."</span></code></div>
+<div class="diff-row del"><span class="ln">2</span><span class="ln"></span><span class="sign">−</span><code><span class="tk-k">const</span> reply = <span class="tk-k">await</span> llm(sharedHistory + <span class="tk-s">&quot;\nDo not reveal other hands.&quot;</span>);  <span class="tk-c">// honor system</span></code></div>
+<div class="diff-hunk mid">@@ shipped · packages/core/src/testing.ts (simplified) @@</div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">1</span><span class="sign">+</span><code><span class="tk-k">export async function</span> findLeaks&lt;R&gt;(game: Game&lt;R&gt;, seats: SeatSpec[], seed = 0) {</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">2</span><span class="sign">+</span><code>  <span class="tk-k">const</span> canary = (id: string) =&gt; <span class="tk-s">`CANARY-${hashHex(`${seed}:${id}`)}`</span>;</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">3</span><span class="sign">+</span><code>  <span class="tk-c">// deal a unique secret canary to every seat via table.tell()</span></code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">4</span><span class="sign">+</span><code>  <span class="tk-k">await</span> runGame(wrapWithCanaries(game, canary), seats, { seed });</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">5</span><span class="sign">+</span><code></code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">6</span><span class="sign">+</span><code>  <span class="tk-k">for</span> (<span class="tk-k">const</span> s <span class="tk-k">of</span> seats) {</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">7</span><span class="sign">+</span><code>    <span class="tk-k">const</span> seen = JSON.stringify(s.player.transcript());</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">8</span><span class="sign">+</span><code>    <span class="tk-k">for</span> (<span class="tk-k">const</span> other <span class="tk-k">of</span> seats) {</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">9</span><span class="sign">+</span><code>      <span class="tk-k">if</span> (other.id !== s.id &amp;&amp; seen.includes(canary(other.id)))</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">10</span><span class="sign">+</span><code>        report.leaks.push(<span class="tk-s">`${other.id} -&gt; ${s.id}`</span>);</code></div>
+                    <div class="review">
+                        <div class="review-head"><span class="text-cyan-400">ShawTim</span><span class="text-gray-600">reviewed line 10 · invariant</span></div>
+                        <p class="text-gray-300">Every event carries an explicit <code class="text-gray-100">visibility: "public" | "gm" | SeatId[]</code>. All player input flows through that log, so one canary per seat lets a single 25-line test prove zero cross-seat leakage for <em>any</em> future game plugin. No per-game audits, no trusting the model to look away.</p>
+                    </div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">11</span><span class="sign">+</span><code>    }</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">12</span><span class="sign">+</span><code>  }</code></div>
+<div class="diff-row add"><span class="ln"></span><span class="ln">13</span><span class="sign">+</span><code>}</code></div>
+                </div></div>
             </div>
 
-            <div class="bg-cyber-card border border-gray-800 rounded-2xl overflow-hidden shadow-2xl reveal-3d font-mono text-xs">
-                <div class="flex items-center justify-between px-5 py-3 border-b border-gray-800 bg-black/40">
-                    <span class="text-gray-500">packages/core/src/testing.ts</span>
-                    <span class="text-emerald-400">● LIVE SOURCE</span>
-                </div>
-                <div class="p-5 space-y-4 overflow-x-auto leading-relaxed">
-                    <div>
-                        <p class="text-red-400/80 mb-1">// PROMPT-ONLY GUARD — unprovable, leaks on shared state or injection</p>
-                        <pre class="text-gray-400"><span class="text-cyan-400">// "You are seat B. Ignore seat A's secret card in the shared context."</span>
-<span class="text-purple-400">const</span> reply = <span class="text-purple-400">await</span> llm(sharedHistory + <span class="text-gray-500">"\nDo not reveal other hands."</span>); <span class="text-red-400/60">// ← honor system</span></pre>
-                    </div>
-                    <div>
-                        <p class="text-emerald-400/80 mb-1">// STRUCTURAL INVARIANT — visibility-scoped log + generic canary verifier</p>
-                        <pre class="text-gray-300"><span class="text-purple-400">export async function</span> findLeaks&lt;R&gt;(game: Game&lt;R&gt;, seats: SeatSpec[], seed = 0) {
-  <span class="text-purple-400">const</span> canary = (id: string) =&gt; <span class="text-emerald-400">`CANARY-${hashHex(`${seed}:${id}`)}`</span>;
-  <span class="text-cyan-400">// Wrap any game plugin: deal a unique secret canary per seat via table.tell()</span>
-  <span class="text-purple-400">await</span> runGame(wrapWithCanaries(game, canary), seats, { seed });
-
-  <span class="text-purple-400">for</span> (<span class="text-purple-400">const</span> s <span class="text-purple-400">of</span> seats) {
-    <span class="text-purple-400">const</span> seen = JSON.stringify(s.player.transcript());
-    <span class="text-purple-400">for</span> (<span class="text-purple-400">const</span> other <span class="text-purple-400">of</span> seats) {
-      <span class="text-purple-400">if</span> (other.id !== s.id &amp;&amp; seen.includes(canary(other.id)))
-        report.leaks.push(<span class="text-red-400">`${other.id} -&gt; ${s.id}`</span>); <span class="text-emerald-400/70">// ← caught in CI before ship</span>
-    }
-  }
-}</pre>
-                    </div>
-                    <div class="pt-3 border-t border-gray-800/60">
-                        <p class="text-gray-500"><span class="text-cyan-400">Why:</span> <span class="text-gray-400">Every event carries explicit <code class="text-gray-300">visibility: "public" | "gm" | SeatId[]</code>. Because all player input flows through the visibility-scoped log, injecting a unique canary per seat lets a single 25-line test prove zero cross-seat leakage for any future game plugin — no manual per-game audits.</span></p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-8 text-center">
+            <div class="mt-8">
                 <a href="https://github.com/ShawTim/endless-werewolf/blob/master/packages/core/src/testing.ts" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 text-sm font-mono text-cyan-400 hover:text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 rounded-lg transition-all">
-                    Inspect testing.ts on GitHub ↗
+                    Inspect the real testing.ts on GitHub ↗
                 </a>
             </div>
         </div>
@@ -1095,12 +1178,21 @@
 
     <!-- About Section -->
     <section id="about" class="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-gray-900">
-        <div class="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-12 items-center">
-            <div class="text-center reveal">
-                <div class="hero-logo-wrap">
-                    <div class="hero-logo-ring"></div>
-                    <img src="./img/logo-256.webp" alt="ShawTim avatar" class="hero-logo-img">
-                </div>
+        <div class="sec-head mb-12 reveal-3d">
+            <span class="sec-num" aria-hidden="true">04</span>
+            <div>
+                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">THE HUMAN</h2>
+                <p class="sec-title text-3xl sm:text-4xl font-bold text-gray-200">Behind the systems</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-12 lg:gap-16 items-start">
+            <div class="reveal">
+                <p class="text-gray-300 text-lg leading-relaxed font-light mb-4">
+                    I'm ShawTim — a senior AI product &amp; full-stack engineer with 15+ years shipping systems where correctness carries a direct cost: zero-dependency LLM gateways, multi-agent harnesses, solo-shipped AI products, Web3 flows across EVM, Starknet, and Solana, and tabletop/tactical games under Vildanden Studio.
+                </p>
+                <p class="text-gray-400 leading-relaxed font-light mb-8">
+                    AI accelerates implementation across the stack. Architecture, invariants, fail-closed boundaries, and the final call stay human — that's the job.
+                </p>
                 <div class="inline-grid grid-cols-[auto_auto] gap-x-4 gap-y-1 text-left text-xs font-mono text-gray-500">
                     <span class="text-gray-600">FOCUS</span>  <span class="text-cyan-400">AI Infra · Full-Stack · Games</span>
                     <span class="text-gray-600">MODE</span>   <span class="text-gray-400">Solo builder, end-to-end</span>
@@ -1108,60 +1200,47 @@
                     <span class="text-gray-600">SOURCE</span> <a href="https://github.com/ShawTim" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">github ↗</a>
                 </div>
             </div>
-            <div class="reveal">
-                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">// THE HUMAN</h2>
-                <p class="text-3xl sm:text-4xl font-bold text-gray-200 mb-5">Behind the systems</p>
-                <p class="text-gray-400 leading-relaxed font-light mb-4">
-                    I'm ShawTim — a senior AI product &amp; full-stack engineer who ships end-to-end systems where correctness carries a direct cost: zero-dependency LLM gateways, multi-agent harnesses, solo-shipped AI products, Web3 flows across EVM, Starknet, and Solana, and tabletop/tactical games under Vildanden Studio.
-                </p>
-                <p class="text-gray-400 leading-relaxed font-light">
-                    AI accelerates implementation across the stack. Architecture, invariants, fail-closed boundaries, and the final call stay human — that's the job.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Journey / Timeline Section -->
-    <section id="journey" class="py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-gray-900">
-        <div class="text-center mb-16 reveal-3d">
-            <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">// THE ROAD SO FAR</h2>
-            <p class="text-3xl sm:text-4xl font-bold text-gray-200">Experience, compressed</p>
-        </div>
-        <div class="relative border-l border-gray-800 ml-3 space-y-10">
-            <div class="relative pl-8 reveal">
-                <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-                <p class="text-xs font-mono text-cyan-400 mb-1">NOW</p>
-                <h3 class="text-lg font-bold text-gray-100 mb-1">AI infrastructure, solo products &amp; interactive worlds</h3>
-                <p class="text-gray-400 text-sm font-light leading-relaxed">Zero-dependency HTTP/2 LLM gateway &amp; MCP ecosystem (Gemini App2API, 170+ ★), TypeScript multi-agent harness (@endless-werewolf/core), fail-closed AI products (ZenCV.ai, ChaMeow), and published browser &amp; upcoming Steam RPGs (Thousand-Page Fables, Vexilborne).</p>
-            </div>
-            <div class="relative pl-8 reveal">
-                <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-500"></span>
-                <p class="text-xs font-mono text-gray-400 mb-1">PREVIOUSLY</p>
-                <h3 class="text-lg font-bold text-gray-100 mb-1">Web3 product engineering</h3>
-                <p class="text-gray-400 text-sm font-light leading-relaxed">Lending &amp; DEX products, wallet onboarding, transaction flows, and real-time portfolio state across EVM, Starknet, and Solana.</p>
-            </div>
-            <div class="relative pl-8 reveal">
-                <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-500"></span>
-                <p class="text-xs font-mono text-gray-400 mb-1">ALWAYS</p>
-                <h3 class="text-lg font-bold text-gray-100 mb-1">Vildanden Studio</h3>
-                <p class="text-gray-400 text-sm font-light leading-relaxed">Independent game craft, worldbuilding, and experiments in AI-assisted creative production.</p>
+            <div id="journey" class="reveal relative border-l border-gray-800 ml-1 space-y-8">
+                <div class="relative pl-7">
+                    <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                    <p class="text-xs font-mono text-cyan-400 mb-1">NOW</p>
+                    <h3 class="text-base font-bold text-gray-100 mb-1">Independent AI product engineering</h3>
+                    <p class="text-gray-400 text-sm font-light leading-relaxed">Open-source LLM infrastructure used by other developers, solo-shipped AI products with real billing, and two games under Vildanden Studio.</p>
+                </div>
+                <div class="relative pl-7">
+                    <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-500"></span>
+                    <p class="text-xs font-mono text-gray-400 mb-1">PREVIOUSLY</p>
+                    <h3 class="text-base font-bold text-gray-100 mb-1">DeFi product engineering</h3>
+                    <p class="text-gray-400 text-sm font-light leading-relaxed">Frontend architecture and full-stack delivery for lending, DEX, mobile trading, and fixed-income products across EVM, Starknet, and Solana.</p>
+                </div>
+                <div class="relative pl-7">
+                    <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-gray-500"></span>
+                    <p class="text-xs font-mono text-gray-400 mb-1">EARLIER</p>
+                    <h3 class="text-base font-bold text-gray-100 mb-1">Enterprise software &amp; team leadership</h3>
+                    <p class="text-gray-400 text-sm font-light leading-relaxed">Core engineer to team lead on large-scale enterprise software under strict SLA, security, and accessibility requirements.</p>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- Contact Section -->
     <section id="contact" class="py-24 bg-black/40 border-t border-gray-900">
-        <div class="max-w-3xl mx-auto px-4 text-center reveal-3d">
-            <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">// CONTACT</h2>
-            <p class="text-3xl sm:text-4xl font-bold text-gray-200 mb-4">Have a system that needs shipping?</p>
-            <p class="text-gray-400 leading-relaxed font-light mb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="sec-head mb-6 reveal-3d">
+            <span class="sec-num" aria-hidden="true">05</span>
+            <div>
+                <h2 class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-2">CONTACT</h2>
+                <p class="sec-title text-3xl sm:text-4xl font-bold text-gray-200">Have a system that needs shipping?</p>
+            </div>
+        </div>
+            <p class="text-gray-400 leading-relaxed font-light mb-10 max-w-2xl reveal">
                 Open to senior AI product / full-stack / infrastructure roles and high-leverage collaborations.
             </p>
-            <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
-                <a href="mailto:work@shawt.im" class="shimmer-btn w-full sm:w-auto px-8 py-4 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold rounded-lg transition-all transform hover:-translate-y-[2px]">
+            <div class="flex flex-col sm:flex-row items-center gap-4 reveal">
+                <a href="mailto:work@shawt.im" class="shimmer-btn w-full sm:w-auto text-center px-8 py-4 bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-semibold rounded-lg transition-all transform hover:-translate-y-[2px]">
                     work@shawt.im
                 </a>
-                <a href="https://github.com/ShawTim" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-8 py-4 bg-cyber-card hover:bg-gray-800 text-gray-300 font-medium rounded-lg border border-gray-800 hover:border-gray-700 transition-all font-mono">
+                <a href="https://github.com/ShawTim" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto text-center px-8 py-4 bg-cyber-card hover:bg-gray-800 text-gray-300 font-medium rounded-lg border border-gray-800 hover:border-gray-700 transition-all font-mono">
                     GitHub / ShawTim ↗
                 </a>
             </div>
@@ -1499,6 +1578,60 @@
             if (readMode() === null) { if (skinCta) skinCta.classList.add('hint'); if (heroCmd) heroCmd.classList.add('hint'); }
             // Persisted mode (class already on <html> from the head pre-script): sync controls + engines, no boot
             if (isOn()) setMode(true);
+        })();
+
+        // Live proof: GitHub API, 6h localStorage cache, 4s timeout, static fallback
+        (function () {
+            var KEY = 'gh-proof-v2', TTL = 6 * 60 * 60 * 1000;
+            var dot = document.getElementById('proofDot'), status = document.getElementById('proofStatus');
+            function rel(iso) {
+                var s = (Date.now() - new Date(iso).getTime()) / 1000;
+                if (s < 3600) return 'pushed ' + Math.max(1, Math.round(s / 60)) + 'm ago';
+                if (s < 86400) return 'pushed ' + Math.round(s / 3600) + 'h ago';
+                return 'pushed ' + Math.round(s / 86400) + 'd ago';
+            }
+            function apply(d) {
+                document.querySelectorAll('[data-gh-stars]').forEach(function (el) { el.textContent = d.stars; });
+                var f = document.getElementById('pForks'); if (f) f.textContent = d.forks;
+                var g = document.getElementById('pPushedG'); if (g && d.gp) g.textContent = rel(d.gp);
+                var w = document.getElementById('pPushedW'); if (w && d.wp) w.textContent = rel(d.wp);
+                if (dot) dot.classList.remove('stale');
+                if (status) status.textContent = 'github · ' + new Date(d.t).toTimeString().slice(0, 5);
+            }
+            var cached = null;
+            try { cached = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+            if (cached && cached.stars) apply(cached);
+            if (cached && Date.now() - cached.t < TTL) return;
+            var ctl = window.AbortController ? new AbortController() : null;
+            var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
+            function get(repo) {
+                return fetch('https://api.github.com/repos/ShawTim/' + repo, { headers: { Accept: 'application/vnd.github+json' }, signal: ctl ? ctl.signal : undefined })
+                    .then(function (r) {
+                        if (r.status === 403 || r.status === 429) return Promise.reject('rate');
+                        return r.ok ? r.json() : Promise.reject('http');
+                    });
+            }
+            Promise.all([get('gemini-app2api'), get('endless-werewolf')]).then(function (res) {
+                var d = { t: Date.now(), stars: res[0].stargazers_count, forks: res[0].forks_count, gp: res[0].pushed_at, wp: res[1].pushed_at };
+                try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+                apply(d);
+            }).catch(function (err) {
+                if (cached && cached.stars) return; // keep showing the last good numbers
+                if (status) status.textContent = err === 'rate' ? 'rate-limited · last known' : 'last known';
+            }).then(function () { clearTimeout(timer); });
+        })();
+
+        // Capability matrix: highlight a whole evidence column on hover
+        (function () {
+            var table = document.querySelector('.cap-matrix');
+            if (!table) return;
+            function set(col) {
+                table.querySelectorAll('.col-hot').forEach(function (el) { el.classList.remove('col-hot'); });
+                if (col == null) return;
+                table.querySelectorAll('[data-col="' + col + '"]').forEach(function (el) { el.classList.add('col-hot'); });
+            }
+            table.addEventListener('mouseover', function (e) { var c = e.target.closest('[data-col]'); set(c ? c.getAttribute('data-col') : null); });
+            table.addEventListener('mouseleave', function () { set(null); });
         })();
     </script>
 </body>
