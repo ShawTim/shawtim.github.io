@@ -20,8 +20,8 @@
       "status": "OPEN SOURCE",
       "url": "https://github.com/ShawTim/gemini-app2api",
       "github": "https://github.com/ShawTim/gemini-app2api",
-      "stars": "180+",
-      "npmDownloads": "21k+",
+      "stars": "500+",
+      "npmDownloads": "40k+",
       "type": "Zero-Dependency HTTP/2 LLM Gateway & MCP Server",
       "summary": "Zero-dependency Node.js (>=22) native HTTP/2 gateway & dual-transport MCP server (POST /mcp + stdio) exposing OpenAI-compatible (/v1/chat/completions, /v1/responses) endpoints with multi-account pooling and pre-output failover.",
       "packages": [
@@ -48,17 +48,20 @@
       "status": "LIVE",
       "url": "https://shawt.im/endless-werewolf/",
       "github": "https://github.com/ShawTim/endless-werewolf",
-      "type": "Multi-Agent Harness & Pluggable Board Game Engine",
-      "summary": "Zero-dependency TypeScript multi-agent harness & pluggable hidden-information board game engine (Classic & One Night Werewolf, Liar's Dice) with spoiler-free 2D council reader and Three.js 3D stage.",
+      "npm": "https://www.npmjs.com/package/@endless-werewolf/core",
+      "version": "0.1.0",
+      "type": "Multi-Agent Harness for LLM Evaluation & Board Game Playtesting",
+      "summary": "Test AI with board games. Test board games with AI. Zero-dependency TypeScript harness for LLM evaluation & automated playtesting across 5 pluggable games (Classic & One Night Werewolf, Illustrated TRPG, Liar's Dice, Ember Market), with an AI Board Game Observatory and 2D/3D viewers.",
       "stack": [
         "TypeScript",
         "Multi-Agent Harness",
-        "Canary Leak Verification",
+        "LLM Eval & Playtesting",
+        "Canary Visibility Checks",
         "Event-Driven Live Clock",
         "Three.js",
         "Zero Runtime Dependencies"
       ],
-      "engineering": "Provable hand isolation (findLeaks canary suite), capability-scoped tools, schema-validated self-repair, virtual-clock live debate, byte-exact cassette replay, and Wilson CI / Brier evals (89 offline tests)."
+      "engineering": "BoardGame (sequential & sealed simultaneous turns) + Game APIs, canary seat-visibility checks (findLeaks), opt-in context compaction & checkpoints, virtual-clock live debate, byte-exact cassette replay, seeded playtest verification, and Wilson CI / Brier evals (135 offline tests)."
     },
     {
       "id": "agy-lazy-prompt",
