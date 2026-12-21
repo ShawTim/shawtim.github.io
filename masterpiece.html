@@ -102,13 +102,10 @@ body[data-theme="light"] .scanlines{opacity:.12}
 .boot.out{transform:translateY(-101%)}
 .boot-top{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;color:var(--mut)}
 .boot-lines{font-family:'JetBrains Mono',monospace;font-size:clamp(11px,1.2vw,13px);line-height:2.1;color:var(--mut);letter-spacing:.08em}
-.boot-lines span{display:block;opacity:0;animation:bootLine .4s var(--ease) forwards}
-.boot-lines span:nth-child(1){animation-delay:.06s}
-.boot-lines span:nth-child(2){animation-delay:.18s}
-.boot-lines span:nth-child(3){animation-delay:.30s}
-.boot-lines span:nth-child(4){animation-delay:.42s}
-.boot-lines span:nth-child(5){animation-delay:.54s}
-.boot-lines span:nth-child(6){animation-delay:.66s}
+.boot-lines span{display:block;opacity:0;animation:bootLine .4s var(--ease) forwards;animation-delay:calc(.06s + var(--i,0) * .12s)}
+@supports (animation-delay:calc((sibling-index() - 1) * .12s)){
+  .boot-lines span{animation-delay:calc(.06s + (sibling-index() - 1) * .12s)}
+}
 .boot-lines b{color:var(--acid-text);font-weight:400}
 @keyframes bootLine{to{opacity:1}}
 .boot-count{
@@ -452,12 +449,12 @@ footer{border-top:1px solid var(--line);padding-block:clamp(48px,6vw,80px) 32px}
 <div class="boot" id="boot" aria-hidden="true">
   <div class="boot-top"><span>SHAWT.IM — TTY1</span><span>LOGIN: GUEST — 2026</span></div>
   <div class="boot-lines">
-    <span>shawt.im login: <b>guest</b></span>
-    <span>&gt; loading human ...... <b>SHAWTIM — JUDGEMENT INCLUDED</b></span>
-    <span>&gt; type ............. <b>MONO — ONE FAMILY</b></span>
-    <span>&gt; motion ........... <b>HAND-ROLLED</b></span>
-    <span>&gt; images ........... <b>2 — BOTH EARNED</b></span>
-    <span>&gt; calibration ...... <b>60FPS — NON-NEGOTIABLE</b></span>
+    <span style="--i:0">shawt.im login: <b>guest</b></span>
+    <span style="--i:1">&gt; loading human ...... <b>SHAWTIM — JUDGEMENT INCLUDED</b></span>
+    <span style="--i:2">&gt; type ............. <b>MONO — ONE FAMILY</b></span>
+    <span style="--i:3">&gt; motion ........... <b>HAND-ROLLED</b></span>
+    <span style="--i:4">&gt; images ........... <b>2 — BOTH EARNED</b></span>
+    <span style="--i:5">&gt; calibration ...... <b>60FPS — NON-NEGOTIABLE</b></span>
   </div>
   <div class="boot-count" id="bootCount">000</div>
 </div>
