@@ -2,17 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://shawt.im/</loc>
-        <lastmod>2026-09-21</lastmod>
-        <priority>1.0</priority>
+        <lastmod>2026-12-25</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/endless-werewolf/</loc>
+        <lastmod>2026-12-25</lastmod>
     </url>
     <url>
         <loc>https://shawt.im/chess3d/</loc>
-        <lastmod>2026-09-21</lastmod>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://shawt.im/llms.txt</loc>
-        <lastmod>2026-09-21</lastmod>
-        <priority>0.7</priority>
+        <lastmod>2026-12-25</lastmod>
     </url>
 </urlset>

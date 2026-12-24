@@ -1,28 +1,54 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "ShawTim Portfolio & Systems",
   "url": "https://shawt.im/",
+  "updatedAt": "2026-12-25",
   "author": {
     "name": "ShawTim",
-    "role": "Senior AI Product Engineer / AI-Native Full-Stack",
+    "role": "Staff-Level AI Systems Engineer / Solo Builder",
     "studio": "Vildanden Studio",
     "github": "https://github.com/ShawTim",
     "email": "work@shawt.im",
-    "experience": "15+ years in production software: enterprise platforms, DeFi, and AI infrastructure"
+    "experience": "15+ years in production software: enterprise platforms, multi-chain DeFi, and AI infrastructure",
+    "privacyNote": "Pseudonymous in public; full CV, references, and private code walkthroughs shared on direct intro.",
+    "sameAs": [
+      "https://github.com/ShawTim",
+      "https://www.npmjs.com/package/pi-gemini-app",
+      "https://www.npmjs.com/package/openclaw-gemini-app",
+      "https://www.npmjs.com/package/opencode-gemini-app",
+      "https://www.npmjs.com/package/mcp-gemini-app",
+      "https://www.npmjs.com/package/gemini-app-cli",
+      "https://www.npmjs.com/package/@endless-werewolf/core"
+    ]
   },
-  "tagline": "AI-Native Systems, Shipped Solo",
+  "tagline": "Shipping Systems Where Correctness Carries Cost",
   "ethos": "Proof first. Claims annotate evidence.",
+  "metrics": {
+    "asOf": "2026-12-25",
+    "geminiApp2ApiStars": 588,
+    "geminiApp2ApiForks": 81,
+    "npmTotalDownloads": 50358,
+    "npmPackages": {
+      "pi-gemini-app": 13418,
+      "openclaw-gemini-app": 10679,
+      "mcp-gemini-app": 10594,
+      "opencode-gemini-app": 9957,
+      "gemini-app-cli": 5710
+    },
+    "werewolfOfflineTests": 135
+  },
   "projects": [
     {
       "id": "gemini-app2api",
       "category": "ai-open-source",
       "name": "Gemini App2API",
       "status": "OPEN SOURCE",
+      "license": "MIT",
       "url": "https://github.com/ShawTim/gemini-app2api",
       "github": "https://github.com/ShawTim/gemini-app2api",
-      "stars": "500+",
-      "npmDownloads": "40k+",
-      "type": "Zero-Dependency HTTP/2 LLM Gateway & MCP Server",
+      "stars": 588,
+      "forks": 81,
+      "npmDownloads": 50358,
+      "type": "Zero-Dependency HTTP/2 LLM Gateway & Dual-Transport MCP Server",
       "summary": "Zero-dependency Node.js (>=22) native HTTP/2 gateway & dual-transport MCP server (POST /mcp + stdio) exposing OpenAI-compatible (/v1/chat/completions, /v1/responses) endpoints with multi-account pooling and pre-output failover.",
       "packages": [
         "https://www.npmjs.com/package/pi-gemini-app",
@@ -46,6 +72,7 @@
       "category": "ai-open-source",
       "name": "Endless Werewolf · @endless-werewolf/core",
       "status": "LIVE",
+      "license": "MIT",
       "url": "https://shawt.im/endless-werewolf/",
       "github": "https://github.com/ShawTim/endless-werewolf",
       "npm": "https://www.npmjs.com/package/@endless-werewolf/core",
@@ -68,6 +95,7 @@
       "category": "ai-open-source",
       "name": "AGY Lazy Prompt",
       "status": "OPEN SOURCE",
+      "license": "MIT",
       "url": "https://github.com/ShawTim/agy-lazy-prompt",
       "github": "https://github.com/ShawTim/agy-lazy-prompt",
       "type": "MCP App & Headless Sidecar Plugin",
@@ -104,7 +132,7 @@
       "status": "SUNSET",
       "url": "https://chameow.com",
       "type": "Bilingual AI Portrait Studio",
-      "summary": "Bilingual EN/ZH paid-credit AI portrait studio architected on an append-only PostgreSQL credit ledger with effectively-once Stripe webhook fulfillment.",
+      "summary": "Bilingual EN/ZH paid-credit AI portrait studio architected on an append-only PostgreSQL credit ledger with effectively-once Stripe webhook fulfillment; deliberately sunset after unit-economics validation.",
       "stack": [
         "Next.js",
         "TypeScript",
@@ -136,7 +164,7 @@
       "id": "vexilborne",
       "category": "games",
       "name": "Vexilborne",
-      "status": "IN DEV",
+      "status": "IN DEV · SIDE STUDIO",
       "url": "https://vexilborne.com/",
       "type": "Classic Grid-Based Tactical RPG (Steam)",
       "summary": "Upcoming classic grid-based tactical RPG for Windows & macOS — prologue and 16 chapters across 17 painted battlefields with weapon-triangle matchups, class promotion, and pre-strike combat forecasting.",
@@ -155,6 +183,7 @@
       "tier": "also-built",
       "name": "Chess3D",
       "status": "LIVE",
+      "license": "MIT",
       "url": "https://shawt.im/chess3d/",
       "github": "https://github.com/ShawTim/chess3d",
       "type": "Zero-Backend 3D Chess & Client-Side Engine",
@@ -188,13 +217,24 @@
       ]
     },
     {
-      "title": "Interactive UI & Game Engines",
-      "description": "High-density real-time interfaces, complex state machines, Three.js / Web Workers, multi-locale i18n pipelines, and end-to-end browser & desktop game systems shipped with strict performance budgets.",
+      "title": "Deterministic Simulations & Game Engines",
+      "description": "High-density real-time interfaces, complex state machines, combat/search solvers, Three.js / Web Workers, multi-locale i18n pipelines, and end-to-end browser & desktop game systems shipped under strict performance budgets.",
       "evidence": [
         "https://1000pages.vildanden.studio/",
         "https://vexilborne.com/",
+        "https://shawt.im/chess3d/",
         "https://shawt.im/endless-werewolf/"
       ]
     }
-  ]
+  ],
+  "machineReadable": {
+    "llms": "https://shawt.im/llms.txt",
+    "llmsFull": "https://shawt.im/llms-full.txt",
+    "webMcpTools": [
+      "query_evidence",
+      "switch_skin",
+      "get_proof_metrics",
+      "get_contact_options"
+    ]
+  }
 }

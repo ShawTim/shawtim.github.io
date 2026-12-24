@@ -1,0 +1,109 @@
+# ShawTim — Full Technical Context (`llms-full.txt`)
+
+> Staff-Level AI Systems Engineer & Solo Builder · 15+ years shipping production software across enterprise platforms, multi-chain DeFi (EVM, Starknet, Solana), and AI infrastructure.
+> Core ethos: **Proof first. Claims annotate evidence.**
+> Canonical URL: https://shawt.im/ | GitHub: https://github.com/ShawTim | Contact: work@shawt.im | Updated: 2026-12-25
+> Privacy note: Pseudonymous in public under handle `ShawTim` (and side studio `Vildanden Studio`). Full resume, references, and private code walkthroughs are shared on direct introduction.
+
+---
+
+## 1. Snapshot Metrics (Verified 2026-12-25)
+
+| Metric | Value | Source |
+| :--- | :--- | :--- |
+| `gemini-app2api` GitHub Stars / Forks | `588 ★` / `81 forks` | https://github.com/ShawTim/gemini-app2api |
+| Cumulative npm Downloads (5 standalone packages) | `50,358` (`50.4k`) | https://api.npmjs.org |
+| `pi-gemini-app` downloads | `13,418` (`13.4k`) | https://www.npmjs.com/package/pi-gemini-app |
+| `openclaw-gemini-app` downloads | `10,679` (`10.7k`) | https://www.npmjs.com/package/openclaw-gemini-app |
+| `mcp-gemini-app` downloads | `10,594` (`10.6k`) | https://www.npmjs.com/package/mcp-gemini-app |
+| `opencode-gemini-app` downloads | `9,957` (`10.0k`) | https://www.npmjs.com/package/opencode-gemini-app |
+| `gemini-app-cli` downloads | `5,710` (`5.7k`) | https://www.npmjs.com/package/gemini-app-cli |
+| `@endless-werewolf/core` offline test suite | `135` tests across `5` pluggable games | https://github.com/ShawTim/endless-werewolf |
+| `Chess3D` client-side engine throughput | `90k–260k pos/sec` (`~2200+ ELO`) | https://github.com/ShawTim/chess3d |
+| Runtime npm dependencies (Gateway, Harness, AGY, Chess3D) | `0` | Verified in `package.json` |
+
+---
+
+## 2. Shipped Systems & Architecture Breakdown
+
+### 2.1 Gemini App2API (Flagship · Open Source · MIT)
+- **URL:** https://github.com/ShawTim/gemini-app2api
+- **Role:** Zero-dependency Node.js (`>=22`) native HTTP/2 LLM gateway and dual-transport MCP server (`POST /mcp` + local stdio) exposing OpenAI-compatible (`/v1/chat/completions`, `/v1/responses`) endpoints.
+- **Core Engineering:**
+  - Built purely on `node:http2` and `node:crypto` — zero third-party runtime dependencies.
+  - Multi-account OAuth pooling with PID+inode lockfiles preventing concurrent token refresh corruption.
+  - Pre-output failover: retries/rotates pooled accounts strictly before the first SSE token reaches the client, then fails closed mid-stream so two completions are never spliced together.
+  - Supports up to 256 tool schemas per request, parallel multimodal uploads, scrypt/SHA-256 hardened admin console, and multi-arch Docker builds.
+  - Packaged into 5 zero-server in-process npm packages (`pi-gemini-app`, `openclaw-gemini-app`, `mcp-gemini-app`, `opencode-gemini-app`, `gemini-app-cli`).
+
+### 2.2 Endless Werewolf · `@endless-werewolf/core` (Live · v0.1.0 on npm · MIT)
+- **URL:** https://shawt.im/endless-werewolf/ | **GitHub:** https://github.com/ShawTim/endless-werewolf | **npm:** https://www.npmjs.com/package/@endless-werewolf/core
+- **Role:** Zero-dependency TypeScript multi-agent harness for LLM evaluation and automated board game playtesting across 5 pluggable games: Classic Werewolf, One Night Werewolf, Illustrated TRPG, Liar's Dice, and Ember Market.
+- **Core Engineering:**
+  - `BoardGame` (sequential & sealed simultaneous turns) and `Game` plugin APIs.
+  - Every event carries explicit `visibility: "public" | "gm" | SeatId[]`. Generic `findLeaks()` canary regression test injects unique per-seat secrets (`CANARY-<hash>`) via `table.tell()` and verifies zero cross-seat leakage across any future plugin.
+  - Virtual-clock live debate (`runLive()`), opt-in context compaction & checkpoints, byte-exact `cassette.jsonl` replay, seeded playtest verification, and Wilson 95% CI / Brier evaluation metrics (135 offline tests).
+  - Ships a bilingual AI Board Game Observatory with 2D and 3D viewers.
+
+### 2.3 AGY Lazy Prompt (Open Source · MIT)
+- **URL:** https://github.com/ShawTim/agy-lazy-prompt
+- **Role:** Native Side Pane plugin for Google Antigravity combining MCP Apps SDK UI with a headless background sidecar for phase-aware reply suggestions and 1-click `{{input}}` variable prompts. Single-file UI, zero runtime deps, zero API keys.
+
+### 2.4 ZenCV.ai (Live · Commercial Product)
+- **URL:** https://zencv.ai
+- **Role:** Multimodal AI resume engine ingesting PDF (via `pdftoppm` to vision models) and DOCX (via `mammoth`) with per-task model routing across Anthropic, OpenAI, and DeepSeek, layered degradation, and SSE keep-alive.
+- **Core Engineering:**
+  - Deterministic PDF layout via CSS-only LLM output constrained inside a fixed, locked HTML shell (eliminates broken markup and XSS).
+  - OWASP LLM01 prompt-injection fences isolating untrusted document content.
+  - Zero-data-retention APIs (no server-side resume storage) and server-verified Stripe tokens.
+
+### 2.5 ChaMeow · 茶喵影館 (Shipped · Deliberately Sunset Postmortem)
+- **URL:** https://chameow.com
+- **Role:** Bilingual EN/ZH paid-credit AI portrait studio architected for zero runaway inference spend and zero double-charges; deliberately sunset after unit-economics validation.
+- **Core Engineering:**
+  - Append-only PostgreSQL credit ledger with composite uniqueness constraint `UNIQUE (user_id, type, reason, ref_id)` and `SECURITY DEFINER` stored procedures (no mutable balance column).
+  - Effectively-once Stripe webhook fulfillment, pre-dispatch debit, idempotent refunds, hung-job sweeps, runtime pause switch, and a pre-charge "Cat Gate" classifier rejecting non-cat uploads at $0 inference cost.
+
+### 2.6 Vildanden Studio — Deterministic Simulations & Games (Side Studio)
+- **Thousand-Page Fables · 千頁奇譚** (Live · Web TRPG · https://1000pages.vildanden.studio/): Paper-puppet tabletop fairytale roguelite (6 classes x 4 races, 7 companions, 6 bosses, daily challenges, endless labyrinth), 4-locale i18n (Traditional Chinese, Cantonese, Simplified Chinese, English), and Firebase cloud saves.
+- **Vexilborne** (In Dev · Steam Desktop · https://vexilborne.com/): Classic grid-based tactical RPG for Windows & macOS across 17 painted battlefields with pre-strike combat forecast solver (damage, hit, crit, weight-based follow-up), persistent campaign weapon durability & convoy economy, and 5-language localization (EN/繁/簡/JP/KR).
+- **Chess3D** (Live · Open Source · https://shawt.im/chess3d/): Zero-backend Three.js + Web Worker Negamax alpha-beta engine (1M-entry Zobrist transposition table, 90k–260k pos/sec, ~2200+ ELO, verified by 8 Node test suites including perft).
+
+---
+
+## 3. Capabilities × Evidence Matrix
+
+| Capability | Core Evidence | Supporting Evidence |
+| :--- | :--- | :--- |
+| LLM gateways & protocol bridging (HTTP/2, Responses API, MCP) | Gemini App2API | Endless Werewolf |
+| Tool calling & agent harnesses (schema tools, self-repair, evals) | Endless Werewolf | Gemini App2API |
+| Multi-provider routing & failover (account pooling, layered degradation) | Gemini App2API, ZenCV.ai | Endless Werewolf |
+| Fail-closed billing & spend control (append-only ledger, idempotent webhooks) | ChaMeow | ZenCV.ai |
+| Prompt-injection & data safety (OWASP LLM01, zero retention, untrusted input) | Endless Werewolf, ZenCV.ai | Gemini App2API, ChaMeow |
+| Deterministic testing & replay (offline E2E, cassette replay, canaries) | Endless Werewolf | Gemini App2API, Chess3D |
+| Interactive UI & deterministic game state engines (Three.js, solvers) | Thousand-Page Fables, Vexilborne, Chess3D | Endless Werewolf |
+| i18n & localisation (2–5 locales shipped per product) | Thousand-Page Fables, Vexilborne | Gemini App2API, Endless Werewolf, ChaMeow |
+
+---
+
+## 4. Engineering Invariants ("Judgement in the Loop")
+
+1. **Hand Isolation (`@endless-werewolf/core` — `packages/core/src/testing.ts`):**
+   - *Rejected:* Prompting the LLM *"Do not reveal other hands"* over shared context (fails under injection and silently regresses across plugins).
+   - *Shipped:* Explicit `visibility: "public" | "gm" | SeatId[]` on every event + 25-line generic `findLeaks()` canary test verifying zero cross-seat leakage across any plugin.
+2. **Pre-Output Failover (`gemini-app2api`):**
+   - *Rejected:* Catching upstream 429/5xx mid-stream and retrying on another account (silently splices two model completions into corrupted output).
+   - *Shipped:* Atomic PID+inode OAuth pool lock + account failover strictly before the first SSE byte flushes; once output starts, fail closed with explicit error framing.
+3. **Append-Only Credit Ledger (`ChaMeow`):**
+   - *Rejected:* Mutable `UPDATE users SET credits = credits - 1` + trusting Stripe webhooks to fire once (races under retries and concurrent tabs).
+   - *Shipped:* Append-only `credit_ledger` table with `UNIQUE (user_id, type, reason, ref_id)` behind `SECURITY DEFINER` RPCs; balance is strictly `SUM(delta)`.
+4. **Deterministic CSS-Only Layout & OWASP LLM01 Fence (`ZenCV.ai`):**
+   - *Rejected:* Asking an LLM to output raw HTML/CSS directly from untrusted user PDFs (XSS vector + broken print pagination).
+   - *Shipped:* Nonce-fenced untrusted resume extraction + fixed, audited HTML template where LLM controls strictly allowlisted CSS tokens only.
+
+---
+
+## 5. Self-Verifying Portfolio Craft (`shawt.im`)
+
+- Zero runtime JavaScript framework; prebuilt minified static CSS; single-class CSS Zen Garden architecture (`html.showroom` turns the exact same DOM into a monochrome phosphor Console TTY via circular View Transitions API morph, plus a hidden 3rd `@media print` Swiss CV skin).
+- Modern web platform primitives: native CSS `animation-timeline: scroll()`, `@container` queries, CSS `scroll-target-group: auto` scrollspy, `content-visibility: auto`, `AbortSignal.timeout()`, zero `innerHTML` sinks, WCAG AA contrast & 32×32px matrix targets, and feature-detected W3C WebMCP (`document.modelContext` / `navigator.modelContext`) tool registration.

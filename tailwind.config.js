@@ -5,8 +5,8 @@ module.exports = {
         extend: {
             colors: {
                 cyber: {
-                    dark: '#0b1020',
-                    card: '#121216',
+                    dark: '#09090b',
+                    card: '#111114',
                     primary: '#c026d3',
                     secondary: '#06b6d4',
                     accent: '#10b981',
