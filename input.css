@@ -130,6 +130,29 @@ html.showroom .skip-link {
 #mobileMenu nav a[aria-current="location"] { color: var(--accent); }
 html.showroom #mobileMenu nav a[aria-current="location"] { color: var(--sr-acid) !important; }
 
+.nav-note-count {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    padding: 0.14rem 0.38rem;
+    border-radius: 4px;
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    color: var(--accent);
+    line-height: 1;
+}
+html.showroom .nav-note-count {
+    border-radius: 0;
+    background: rgba(51, 255, 136, 0.08);
+    border-color: rgba(51, 255, 136, 0.35);
+    color: var(--sr-acid);
+}
+html.paper .nav-note-count {
+    border-radius: 3px;
+    background: rgba(180, 58, 36, 0.08);
+    border-color: rgba(180, 58, 36, 0.28);
+    color: var(--pp-red);
+}
+
 /* Defer offscreen layout & paint for below-the-fold sections */
 .defer-section {
     content-visibility: auto;
