@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>document.documentElement.classList.add('js');
+    try {
+        var m = localStorage.getItem('ui-mode');
+        if (m === 'showroom') document.documentElement.classList.add('showroom');
+        else if (m === 'paper') document.documentElement.classList.add('paper');
+    } catch (e) {}</script>
+    <title>Engineering Notes — ShawTim</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <meta name="description" content="Architecture teardowns, invariants, and postmortems by ShawTim: zero-dependency HTTP/2 LLM gateways, multi-agent eval harnesses, and fail-closed systems.">
+    <link rel="canonical" href="https://shawt.im/notes/">
+    <link rel="alternate" type="application/rss+xml" href="https://shawt.im/feed.xml" title="ShawTim Engineering Notes (RSS)">
+    <link rel="alternate" type="application/feed+json" href="https://shawt.im/feed.json" title="ShawTim Engineering Notes (JSON Feed)">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context Index">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ShawTim">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://shawt.im/notes/">
+    <meta property="og:title" content="Engineering Notes — ShawTim">
+    <meta property="og:description" content="Architecture teardowns, invariants, and postmortems by ShawTim: zero-dependency HTTP/2 LLM gateways, multi-agent eval harnesses, and fail-closed systems.">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Engineering Notes — ShawTim">
+    <meta name="twitter:description" content="Architecture teardowns, invariants, and postmortems by ShawTim: zero-dependency HTTP/2 LLM gateways, multi-agent eval harnesses, and fail-closed systems.">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226">
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","@id":"https://shawt.im/notes/#blog","name":"ShawTim Engineering Notes","description":"Deep-dive architecture notes, invariants, and postmortems from shipping zero-dependency AI infrastructure, multi-agent harnesses, and fail-closed products.","url":"https://shawt.im/notes/","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"blogPost":[{"@type":"TechArticle","headline":"Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift","url":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/","datePublished":"2026-12-26","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","url":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/","datePublished":"2026-12-25","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js","url":"https://shawt.im/notes/zero-dependency-http2-llm-gateway/","datePublished":"2026-12-24","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","url":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/","datePublished":"2026-12-23","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","url":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/","datePublished":"2026-12-22","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit","url":"https://shawt.im/notes/canary-testing-multi-agent-visibility/","datePublished":"2026-12-21","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026","url":"https://shawt.im/notes/same-dom-three-skins-zero-framework/","datePublished":"2026-12-20","dateModified":"2026-12-26"}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+</head>
+<body class="text-zinc-100 min-h-screen selection:bg-cyan-500 selection:text-black">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="scrollProgress" class="bg-cyan-400" aria-hidden="true"></div>
+
+    <div class="sr-noise" aria-hidden="true"></div>
+    <div class="sr-scan" aria-hidden="true"></div>
+    <aside class="sr-side sr-side-l" aria-hidden="true">SHOWROOM — ENGINEERING NOTES — SAME DOM, DIFFERENT CSS — 2026 ©</aside>
+    <aside class="sr-side sr-side-r" aria-hidden="true">SCROLL — <span id="srScrollPct">000%</span></aside>
+
+    <header class="border-b border-white/10 bg-black/70 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex items-center space-x-2.5 sm:space-x-3 shrink-0 group focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-lg">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/[0.03] p-[2px] flex items-center justify-center group-hover:border-cyan-400/50 transition-colors">
+                    <img src="/img/logo-256.webp" alt="ShawTim monogram logo" width="36" height="36" decoding="async" class="w-full h-full object-cover rounded-md">
+                </div>
+                <span class="font-mono font-bold text-lg sm:text-xl tracking-wider text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></span>
+            </a>
+            <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, 3 CSS skins">
+                    <button type="button" data-skin="dark" aria-pressed="true">Dark</button>
+                    <button type="button" data-skin="showroom" aria-pressed="false">Console</button>
+                    <button type="button" data-skin="paper" aria-pressed="false">Paper</button>
+                </div>
+                <button type="button" id="mobileMenuBtn" class="md:hidden p-2 -mr-2 text-zinc-400 hover:text-zinc-100 transition-colors pressable" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-black/95">
+            <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
+            <div class="sec-head mb-6">
+                <span class="sec-num" aria-hidden="true">00</span>
+                <div>
+                    <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-2">ENGINEERING NOTES &amp; POSTMORTEMS</p>
+                    <h1 class="sec-title text-3xl sm:text-4xl font-bold text-zinc-100">Invariants, tradeoffs, and production teardowns</h1>
+                </div>
+            </div>
+            <p class="text-sm sm:text-base text-zinc-400 max-w-2xl mb-10 leading-relaxed">
+                Long-form architecture write-ups grounded in live repositories and shipped systems. Every note publishes alongside a raw <code class="text-zinc-200 font-mono text-xs">.md</code> twin for agents and subscribable <a href="/feed.xml" class="text-cyan-400 hover:underline">RSS</a> / <a href="/feed.json" class="text-cyan-400 hover:underline">JSON</a> feeds.
+            </p>
+            <div class="notes-ledger">
+
+                <a href="/notes/prefix-caching-quota-control-and-upstream-drift/" class="note-row">
+                    <time class="nr-date" datetime="2026-12-26">2026-12-26</time>
+                    <div>
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">GEMINI APP2API · OPERATIONS</div>
+                        <div class="nr-title">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</div>
+                        <p class="nr-desc">How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.</p>
+                    </div>
+                    <span class="nr-meta">7 min read &rarr;</span>
+                </a>
+
+                <a href="/notes/streaming-tool-calls-and-four-protocol-translation/" class="note-row">
+                    <time class="nr-date" datetime="2026-12-25">2026-12-25</time>
+                    <div>
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">GEMINI APP2API · PROTOCOLS</div>
+                        <div class="nr-title">Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core</div>
+                        <p class="nr-desc">How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.</p>
+                    </div>
+                    <span class="nr-meta">7 min read &rarr;</span>
+                </a>
+
+                <a href="/notes/zero-dependency-http2-llm-gateway/" class="note-row">
+                    <time class="nr-date" datetime="2026-12-24">2026-12-24</time>
+                    <div>
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">GEMINI APP2API · ARCHITECTURE</div>
+                        <div class="nr-title">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</div>
+                        <p class="nr-desc">Why gemini-app2api uses zero runtime deps (node:http2, node:crypto), pre-output failover, PID+inode OAuth locks, and 5 in-process npm packages.</p>
+                    </div>
+                    <span class="nr-meta">10 min read &rarr;</span>
+                </a>
+
+                <a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="note-row">
+                    <time class="nr-date" datetime="2026-12-23">2026-12-23</time>
+                    <div>
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">ENDLESS WEREWOLF · LOCAL MLX PILOT</div>
+                        <div class="nr-title">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</div>
+                        <p class="nr-desc">Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.</p>
+                    </div>
+                    <span class="nr-meta">8 min read &rarr;</span>
+                </a>
+
+                <a href="/notes/event-driven-open-floor-multi-agent-debate/" class="note-row">
+                    <time class="nr-date" datetime="2026-12-22">2026-12-22</time>
+                    <div>
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</div>
+                        <div class="nr-title">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</div>
+                        <p class="nr-desc">How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.</p>
+                    </div>
+                    <span class="nr-meta">8 min read &rarr;</span>
+                </a>
+
+                <a href="/notes/canary-testing-multi-agent-visibility/" class="note-row">
+                    <time class="nr-date" datetime="2026-12-21">2026-12-21</time>
+                    <div>
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</div>
+                        <div class="nr-title">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</div>
+                        <p class="nr-desc">How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.</p>
+                    </div>
+                    <span class="nr-meta">8 min read &rarr;</span>
+                </a>
+
+                <a href="/notes/same-dom-three-skins-zero-framework/" class="note-row">
+                    <time class="nr-date" datetime="2026-12-20">2026-12-20</time>
+                    <div>
+                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">SHAWT.IM · COLOPHON</div>
+                        <div class="nr-title">Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026</div>
+                        <p class="nr-desc">How shawt.im morphs between an obsidian UI, monochrome TTY console, and Midori MD ruled notebook via one HTML class, View Transitions, and zero JS frameworks.</p>
+                    </div>
+                    <span class="nr-meta">4 min read &rarr;</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="defer-section py-12 border-t border-white/[0.06] bg-black/75 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-xs font-mono text-zinc-400">
+            <div>
+                <a href="/" class="font-bold text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></a>
+                <span class="ml-3">Proof first. Claims annotate evidence.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="/notes/" class="hover:text-cyan-400">All Notes</a>
+                <a href="/feed.xml" class="hover:text-cyan-400">RSS</a>
+                <a href="/feed.json" class="hover:text-cyan-400">JSON Feed</a>
+                <a href="/llms.txt" class="hover:text-cyan-400">llms.txt</a>
+                <a href="https://github.com/ShawTim" target="_blank" rel="me noopener noreferrer" class="hover:text-cyan-400">GitHub ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const docEl = document.documentElement;
+            const skinBtns = Array.from(document.querySelectorAll('.skin-seg button[data-skin]'));
+            const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+            const origIcons = iconLinks.map((l) => l.getAttribute('href'));
+            const SR_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060706'/><rect x='18' y='18' width='64' height='64' fill='%2333ff88'/></svg>";
+            const PP_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fafaf9'/><rect x='18' y='18' width='64' height='64' fill='%23111113'/></svg>";
+            const cur = () => docEl.classList.contains('showroom') ? 'showroom' : docEl.classList.contains('paper') ? 'paper' : 'dark';
+            function apply(mode) {
+                docEl.classList.toggle('showroom', mode === 'showroom');
+                docEl.classList.toggle('paper', mode === 'paper');
+                skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === mode)));
+                iconLinks.forEach((l, i) => l.setAttribute('href', mode === 'showroom' ? SR_ICON : mode === 'paper' ? PP_ICON : origIcons[i]));
+                try { localStorage.setItem('ui-mode', mode === 'dark' ? 'portfolio' : mode); } catch (e) {}
+            }
+            skinBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+                const next = btn.getAttribute('data-skin');
+                if (next === cur()) return;
+                if (!document.startViewTransition || prefersReduced) { apply(next); return; }
+                const x = e.clientX || window.innerWidth - 96, y = e.clientY || 40;
+                const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                const t = document.startViewTransition(() => apply(next));
+                t.ready.then(() => docEl.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+                )).catch(() => {});
+            }));
+            apply(cur());
+
+            // Scroll progress fallback + Showroom scroll %
+            const bar = document.getElementById('scrollProgress');
+            const pctEl = document.getElementById('srScrollPct');
+            const nativeTl = window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
+            window.addEventListener('scroll', () => {
+                const max = docEl.scrollHeight - window.innerHeight;
+                const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                if (bar && !nativeTl) bar.style.transform = `scaleX(${p})`;
+                if (pctEl && docEl.classList.contains('showroom')) pctEl.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+            }, { passive: true });
+
+            // Mobile menu
+            const btn = document.getElementById('mobileMenuBtn'), menu = document.getElementById('mobileMenu');
+            if (btn && menu) {
+                const close = (rf) => { if (menu.classList.contains('hidden')) return; menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); if (rf) btn.focus(); };
+                btn.addEventListener('click', () => { const h = menu.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!h)); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+            }
+
+            // Copy buttons on code blocks
+            document.querySelectorAll('[data-copy-code]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const code = b.closest('.code-block')?.querySelector('pre code')?.textContent;
+                    if (!code || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(code).then(() => {
+                        b.textContent = 'Copied ✓'; b.setAttribute('data-copied', 'true');
+                        setTimeout(() => { b.textContent = 'Copy'; b.removeAttribute('data-copied'); }, 1600);
+                    }).catch(() => {});
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

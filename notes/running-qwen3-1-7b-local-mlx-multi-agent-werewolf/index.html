@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>document.documentElement.classList.add('js');
+    try {
+        var m = localStorage.getItem('ui-mode');
+        if (m === 'showroom') document.documentElement.classList.add('showroom');
+        else if (m === 'paper') document.documentElement.classList.add('paper');
+    } catch (e) {}</script>
+    <title>0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed — ShawTim</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <meta name="description" content="Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.">
+    <link rel="canonical" href="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/">
+    <link rel="alternate" type="application/rss+xml" href="https://shawt.im/feed.xml" title="ShawTim Engineering Notes (RSS)">
+    <link rel="alternate" type="application/feed+json" href="https://shawt.im/feed.json" title="ShawTim Engineering Notes (JSON Feed)">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context Index">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/index.md" title="Markdown Source">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="ShawTim">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/">
+    <meta property="og:title" content="0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed — ShawTim">
+    <meta property="og:description" content="Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed — ShawTim">
+    <meta name="twitter:description" content="Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226">
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/#article","headline":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","description":"Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.","url":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/","datePublished":"2026-12-23","dateModified":"2026-12-26","inLanguage":"en","wordCount":1711,"keywords":"mlx, local-llm, apple-silicon, multi-agent, tool-calling, benchmarking","image":"https://shawt.im/img/og-image.png?v=20261226","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","item":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+</head>
+<body class="text-zinc-100 min-h-screen selection:bg-cyan-500 selection:text-black">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="scrollProgress" class="bg-cyan-400" aria-hidden="true"></div>
+
+    <div class="sr-noise" aria-hidden="true"></div>
+    <div class="sr-scan" aria-hidden="true"></div>
+    <aside class="sr-side sr-side-l" aria-hidden="true">SHOWROOM — ENGINEERING NOTES — SAME DOM, DIFFERENT CSS — 2026 ©</aside>
+    <aside class="sr-side sr-side-r" aria-hidden="true">SCROLL — <span id="srScrollPct">000%</span></aside>
+
+    <header class="border-b border-white/10 bg-black/70 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex items-center space-x-2.5 sm:space-x-3 shrink-0 group focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-lg">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/[0.03] p-[2px] flex items-center justify-center group-hover:border-cyan-400/50 transition-colors">
+                    <img src="/img/logo-256.webp" alt="ShawTim monogram logo" width="36" height="36" decoding="async" class="w-full h-full object-cover rounded-md">
+                </div>
+                <span class="font-mono font-bold text-lg sm:text-xl tracking-wider text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></span>
+            </a>
+            <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, 3 CSS skins">
+                    <button type="button" data-skin="dark" aria-pressed="true">Dark</button>
+                    <button type="button" data-skin="showroom" aria-pressed="false">Console</button>
+                    <button type="button" data-skin="paper" aria-pressed="false">Paper</button>
+                </div>
+                <button type="button" id="mobileMenuBtn" class="md:hidden p-2 -mr-2 text-zinc-400 hover:text-zinc-100 transition-colors pressable" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-black/95">
+            <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+            <div class="mb-8 font-mono text-xs text-zinc-400 flex flex-wrap items-center gap-2">
+                <a href="/notes/" class="hover:text-cyan-400">&larr; All Engineering Notes</a>
+                <span aria-hidden="true">·</span>
+                <time datetime="2026-12-23">2026-12-23</time>
+                <span aria-hidden="true">·</span>
+                <span>8 min read</span>
+                <span aria-hidden="true">·</span>
+                <a href="./index.md" class="hover:text-cyan-400">.md</a>
+                <span aria-hidden="true">·</span><a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">Source repo ↗</a>
+            </div>
+
+            <header class="max-w-3xl mb-12 pb-8 border-b border-white/10">
+                <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">ENDLESS WEREWOLF · LOCAL MLX PILOT</p>
+                <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</h1>
+                <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">mlx</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">local-llm</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">apple-silicon</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">multi-agent</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">tool-calling</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">benchmarking</span></div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
+                <div class="prose-note">
+<p>Before spending a single Google Colab Compute Unit fine-tuning a dedicated local Werewolf model, I ran an unglamorous baseline: deploy an unmodified <strong>Qwen3-1.7B-4bit</strong> (<code>984 MB</code> on disk) on an Apple M4 Mac with 24 GiB unified memory via <code>mlx-lm 0.32.2</code>, connect six independent agents to <a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer"><code>@endless-werewolf/core</code></a>, and measure what actually breaks.</p>
+<p>The raw hardware numbers looked encouraging—<code>0.39s</code> cached model load and <code>135.2</code> aggregate tokens/s across six concurrent streaming clients. Then I ran the real game suite.</p>
+<p>On <strong>Ember Market</strong>, Qwen3-1.7B completed <strong>10/10</strong> decisions with zero fallbacks. On <strong>One Night Ultimate Werewolf</strong>, native tool calling scored <strong>0/32</strong>—thirty-two fallbacks out of thirty-two acts across 140 model requests, with <strong>zero</strong> public speeches aired. Yet the game exited cleanly with status <code>0</code> because the harness&#39;s fallback mechanism quietly filled in every failed turn. And when I tested the <em>exact same 1.7B model</em> inside the simplified local human UI (<code>apps/play/</code>), it held a 25-second Cantonese/Traditional Chinese discussion and voted without melting down.</p>
+<p>What broke was not just &quot;1.7B is too dumb for Werewolf.&quot; Measuring memory, prefill latency, tool-call recovery, and schema density exposed three concrete engineering lessons that apply to anyone running small local models inside multi-agent loops.</p>
+<h2 id="why-archived-token-telemetry-mattered-before-choosing-context-sizes">Why Archived Token Telemetry Mattered Before Choosing Context Sizes</h2>
+<p>Before touching MLX, I measured actual usage across the 28 real frontier-model games already archived in <code>data/games/</code>:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Archived Game</th><th scope="col">Sample</th><th scope="col">Avg Input Tokens</th><th scope="col">Avg Output Tokens</th><th scope="col">Avg Model Calls</th></tr></thead><tbody><tr><td>One Night Werewolf</td><td>9 games</td><td>177,954</td><td>21,982</td><td>41</td></tr><tr><td>Classic Werewolf</td><td>16 games</td><td>235,639</td><td>15,213</td><td>57</td></tr><tr><td>Illustrated TRPG</td><td>3 games</td><td>209,246</td><td>14,210</td><td>34</td></tr></tbody></table></div>
+<p>Looking at individual request lengths across 1,290 historical Werewolf calls immediately killed my initial assumption that a 4K context window would suffice:</p>
+<ul><li><strong>Classic Werewolf:</strong> <strong>47.8%</strong> of historical requests exceeded 4K tokens; only <strong>4.8%</strong> exceeded 8K.</li><li><strong>One Night Werewolf:</strong> <strong>64.7%</strong> of historical requests exceeded 4K tokens; only <strong>1.3%</strong> exceeded 8K.</li></ul>
+<p>An 8K window fit almost every turn, so the next question was cost and memory math. At DeepSeek Flash API rates ($0.15–$0.30/M uncached input, $0.60–$1.20/M output), those archived games cost roughly $0.04–$0.09 each—cheap enough that a $5/month Vercel Token Pass ($50 equivalent Flash cap with a <code>Restrict to Token Pass only</code> hard-limit key) behind Cloudflare Workers and Durable Objects could host hundreds of public games without surprise billing. Still, hosting a public game service creates ongoing operations and abuse-mitigation overhead, so we logged that path in <code>TODO.md</code> and prioritized zero-cost local inference on Apple Silicon first.</p>
+<p>On local hardware, six to eight seats share one copy of the 4-bit weights (<code>~1.1 GB</code>), <strong>not</strong> six copies—but each seat maintains an independent KV cache. Checking Qwen3&#39;s actual model configs revealed a useful surprise: both Qwen3-0.6B and Qwen3-1.7B consume the exact same theoretical FP16 KV cache (<code>448 MiB</code> per seat at 4K context, <code>896 MiB</code> per seat at 8K context) because KV size is governed by layer count, KV attention heads, and head dimension rather than total parameter count.</p>
+<h2 id="the-15-gb-ram-shock-and-hardening-mlx-lm-0322">The 15 GB RAM Shock (and Hardening <code>mlx-lm 0.32.2</code>)</h2>
+<p>Even with that KV math in mind, the first macOS memory measurement was a surprise. Running the generic MLX server defaults (6 decode slots, 2 concurrent prompt prefill slots) on a <strong>984 MB</strong> 4-bit model pushed macOS process footprint to <strong>~15 GB</strong> under multi-agent load.</p>
+<p>To make six concurrent agents safe on a 24 GiB M4 laptop—and keep the loopback server from becoming a local arbitrary-model-loading hole—I wrote a pinned launcher in <code>scripts/serve_mlx.py</code> with five deliberate constraints:</p>
+<ol><li><strong>Bounded concurrency and cache ceilings:</strong> reduced <code>decode_concurrency=3</code>, <code>prompt_concurrency=1</code>, <code>prefill_step_size=512</code>, <code>prompt_cache_size=6</code>, <code>prompt_cache_bytes=768 MiB</code>, and <code>mx.set_cache_limit(256 MiB)</code>. Peak process footprint dropped from <strong>~15 GB</strong> down to <strong>~7.4 GB</strong> through the human UI session (<code>6.72 GiB</code> MLX peak) and <strong>~10 GB</strong> on the heavier full CLI One Night JSON run.</li><li><strong>Pinned weights with SHA-256 verification:</strong> pinned Hugging Face revision <code>3b1b1768f8f8cf8351c712464f906e86c2b8269e</code> and verified <code>model.safetensors</code> against its expected SHA-256 before serving, supporting clean offline restarts via <code>UV_OFFLINE=1 HF_HUB_OFFLINE=1 npm run model:serve</code>.</li><li><strong>Loopback-only request hardening:</strong> bound strictly to <code>127.0.0.1:8081</code>, rejected any <code>Origin</code> header or non-loopback <code>Host</code> header, capped <code>Content-Length</code> at <code>512 KB</code>, disabled template overrides, rejected non-text messages, and locked requests to the single pinned model ID.</li><li><strong>Zero cloud fallback:</strong> <code>scripts/local-mlx.ts</code> and <code>npm run play:local</code> never consult <code>.env</code> and disable remote profiles completely, so a local failure can never silently route to a paid cloud API.</li><li><strong>Working around an <code>mlx-lm 0.32.2</code> server bug:</strong> <code>server.run()</code> accepted a <code>handler_class</code> parameter but did not forward it internally—so <code>scripts/serve_mlx.py</code> instantiates <code>ResponseGenerator</code> and calls <code>server._run_http_server(..., handler_class=LocalHandler)</code> directly.</li></ol>
+<div class="code-block"><div class="code-head"><span>python · scripts/serve_mlx.py</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="python · scripts/serve_mlx.py code block"><code>options = argparse.Namespace(
+    model=model_path, adapter_path=None, draft_model=None, num_draft_tokens=0,
+    trust_remote_code=False, pipeline=False, allowed_origins=[],
+    chat_template=&#39;&#39;, use_default_chat_template=False, chat_template_args={&#39;enable_thinking&#39;: False},
+    temp=0.35, top_p=1.0, top_k=0, min_p=0.0, max_tokens=384,
+    decode_concurrency=3, prompt_concurrency=1, prefill_step_size=512,
+    prompt_cache_size=6, prompt_cache_bytes=768 * 2**20,
+    kv_bits=None, kv_group_size=64, quantized_kv_start=0,
+)
+# mlx-lm 0.32.2 run() accepts handler_class but does not forward it.
+generator = server.ResponseGenerator(LocalModel(options), server.LRUPromptCache(options.prompt_cache_size))
+server._run_http_server(HOST, PORT, generator, handler_class=LocalHandler)</code></pre></div>
+<h3 id="measured-throughput-vs-prefill-latency">Measured Throughput vs. Prefill Latency</h3>
+<p>Warm short streaming probes (short prompt, up to 64 output tokens, thinking disabled) confirmed that M4 Metal handles six logical agents comfortably:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Simultaneous Clients</th><th scope="col">Median TTFT (First Content)</th><th scope="col">Aggregate Throughput</th></tr></thead><tbody><tr><td>1</td><td>125 ms</td><td>61.0 tok/s</td></tr><tr><td>2</td><td>183 ms</td><td>104.8 tok/s</td></tr><tr><td>4</td><td>316 ms</td><td>106.3 tok/s</td></tr><tr><td>6</td><td>941 ms</td><td>135.2 tok/s</td></tr></tbody></table></div>
+<p>Longer prompts tell the real latency story. In a synthetic recall check placing a private note at the start of a long transcript, Qwen3-1.7B retrieved the exact token at both <strong>3,526 input tokens (<code>4.25s</code>)</strong> and <strong>7,126 input tokens (<code>9.99s</code>)</strong>. On a laptop GPU, <strong>prompt prefill dominates turn latency</strong> far more than decode tokens/s—making compact observations a latency win even before considering reasoning quality.</p>
+<h2 id="why-native-tool-calling-scored-032-on-werewolf-and-1010-on-ember-market">Why Native Tool Calling Scored 0/32 on Werewolf (and 10/10 on Ember Market)</h2>
+<p>With the server tuned, I ran single-seed smoke tests (<code>seed 42</code>, thinking off, <code>temperature: 0.35</code>, <code>maxTokens: 384</code>, One Night capped at 3 live acts/seat with <code>fixedThinkMs: 3000</code>) across three games of escalating schema complexity (<code>logs/bench/BASELINE.md</code>):</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Game</th><th scope="col">Transport</th><th scope="col">Completed Acts</th><th scope="col">Fallbacks</th><th scope="col">Model Requests</th><th scope="col">Public Lines</th></tr></thead><tbody><tr><td>Ember Market</td><td><code>native</code></td><td><strong>10/10 (100%)</strong></td><td>0</td><td>10</td><td>0</td></tr><tr><td>Liar&#39;s Dice</td><td><code>native</code></td><td>12/22 (54.5%)</td><td>10</td><td>48</td><td>12</td></tr><tr><td>One Night Werewolf</td><td><code>native</code></td><td><strong>0/32 (0.0%)</strong></td><td><strong>32</strong></td><td>140</td><td>0</td></tr><tr><td>Ember Market</td><td><code>auto</code></td><td><strong>10/10 (100%)</strong></td><td>0</td><td>10</td><td>0</td></tr><tr><td>Liar&#39;s Dice</td><td><code>auto</code></td><td><strong>18/21 (85.7%)</strong></td><td>3</td><td>36</td><td>18</td></tr><tr><td>One Night Werewolf</td><td><code>auto</code></td><td><strong>19/32 (59.4%)</strong></td><td>13</td><td>100</td><td>0</td></tr><tr><td>One Night Werewolf</td><td><code>json</code></td><td>9/32 (28.1%)</td><td>23</td><td>124</td><td>1</td></tr></tbody></table></div>
+<blockquote><span class="callout-title">NOTE</span><p><strong>Methodological caveat:</strong> These are single-seed (<code>seed 42</code>) smoke runs across slightly different concurrency/cache settings as the launcher was tuned—not controlled win-rate estimates or proof of model intelligence. Always compare <code>completed</code> against <code>acts</code> and <code>fallbacks</code>: a harness with safe fallbacks will exit <code>0</code> even when the model fails every single decision.</p></blockquote>
+<p>Inspecting the raw failures immediately exposed two distinct root causes.</p>
+<h3 id="root-cause-1-plain-text-tool-envelopes">Root Cause 1: Plain-Text Tool Envelopes</h3>
+<p>Even with native function calling enabled, Qwen3-1.7B frequently emitted a completely valid tool call as raw assistant text instead of populating <code>message.tool_calls</code>:</p>
+<div class="code-block"><div class="code-head"><span>json · Raw assistant content emitted by Qwen3-1.7B</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="json · Raw assistant content emitted by Qwen3-1.7B code block"><code>{&quot;name&quot;: &quot;bid&quot;, &quot;arguments&quot;: {&quot;quantity&quot;: 3, &quot;face&quot;: 5}}</code></pre></div>
+<p>Instead of writing a fragile regex scraper that guesses missing fields or executes hallucinated tools, I added a strict <code>localEnvelope()</code> recovery check in <code>scripts/local-mlx.ts</code> (<code>mode: &quot;auto&quot;</code>). It accepts a plain-text reply <strong>only</strong> when the entire response parses as a single 2-key <code>{ name, arguments }</code> object matching an offered tool and passing full JSON schema validation (<code>validate()</code>):</p>
+<div class="code-block"><div class="code-head"><span>ts · scripts/local-mlx.ts</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · scripts/local-mlx.ts code block"><code>// Qwen sometimes writes a complete native function envelope as plain content.
+// Never extract embedded snippets, execute unknown tools or guess missing values.
+export function localEnvelope(text: string, tools: ToolSchema[]) {
+  let v;
+  try {
+    v = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!v || typeof v.name !== &#39;string&#39; || Object.keys(v).length !== 2 || !v.arguments) return null;
+  const spec = tools.find((t) =&gt; t.function.name === v.name);
+  if (!spec || validate(v.arguments, spec.function.parameters).length) return null;
+  return { name: v.name as string, arguments: v.arguments as Record&lt;string, unknown&gt; };
+}</code></pre></div>
+<p>That 11-line strict parser recovered 12 calls in Liar&#39;s Dice (<code>12/22</code> → <code>18/21</code>, 85.7%) and 13 calls in One Night (<code>0/32</code> → <code>19/32</code>, 59.4%) without weakening any game rule validation—illegal moves still bounced back via <code>ToolRejected</code>.</p>
+<h3 id="root-cause-2-schema-overload-not-just-game-complexity">Root Cause 2: Schema Overload, Not Just Game Complexity</h3>
+<p>Look closely at the bottom rows of that benchmark table. Even in <code>auto</code> mode, CLI One Night still failed 13/32 acts and aired <strong>0</strong> public speeches (nearly every succeeded act was <code>listen</code> or a simple ballot/night action), and pure JSON mode dropped to 9/32 with 1 public line across 124 requests.</p>
+<p>Yet when browser automation took the human seat in <code>apps/play/</code> (<code>npm run play:local</code>) using the <strong>exact same Qwen3-1.7B-4bit model</strong>, sent a Cantonese question, and played a full round to ballot and reveal, three local AI seats replied in Traditional Chinese and finished the table in <strong>25 seconds</strong> (with repetitive phrasing and at least one fallback, validating the integration rather than strategic depth).</p>
+<p>Why did the same 1.7B weights fail to speak once in CLI One Night yet hold a multi-turn discussion in the human UI? Compare the two <code>speak</code> tool contracts:</p>
+<div class="code-block"><div class="code-head"><span>diff · CLI One Night speak schema vs. Local UI speak schema</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="diff · CLI One Night speak schema vs. Local UI speak schema code block"><code><span class="diff-del">- // games/werewolf/src/game.ts (designed for frontier models + Brier evaluation)</span>
+<span class="diff-del">- speak({</span>
+<span class="diff-del">-   speech, target, reply_to, stance,</span>
+<span class="diff-del">-   claimed_role, suspicions: Record&lt;PeerName, 0..100&gt;, thought</span>
+<span class="diff-del">- })</span>
+<span class="diff-add">+ // apps/play/floor.ts (single-concern interactive schema)</span>
+<span class="diff-add">+ speak({ text }) // max 120 chars</span>
+<span class="diff-add">+ listen()</span></code></pre></div>
+<p>Asking a 1.7B quantized model to simultaneously compose a persuasive tabletop utterance, pick a <code>target</code> and <code>reply_to</code>, classify a <code>stance</code> enum, track <code>claimed_role</code>, output a calibrated <code>0..100</code> suspicion dictionary across five peers, write a private <code>thought</code>, and close every JSON brace inside 384 output tokens is <strong>schema overload</strong>. On Ember Market (<code>offer({ coins })</code>), the same model hit <strong>10/10 (100%)</strong>.</p>
+<h2 id="measure-the-harness-before-burning-fine-tuning-compute">Measure the Harness Before Burning Fine-Tuning Compute</h2>
+<p>It is tempting to see <code>0/32</code> on a small model and immediately launch a LoRA run on Google Colab. Running a disciplined offline baseline first saved weeks of misdirected training:</p>
+<ol><li><strong>Never judge a multi-agent run by exit code alone.</strong> Track <code>completed / acts</code> and <code>fallbacks</code> separately from game completion; safe fallback handlers mask 100% model failure if you only check whether the game finished.</li><li><strong>Budget multi-agent RAM for KV caches and prefill buffers, not weight size.</strong> A <code>984 MB</code> 4-bit checkpoint spiked to <code>~15 GB</code> under default MLX concurrency before bounding <code>decode_concurrency</code>, <code>prompt_concurrency</code>, and prompt-cache bytes cut peak footprint in half.</li><li><strong>Strip harness-induced schema bloat before fine-tuning.</strong> Before spending GPU hours teaching a 1.7B model to juggle seven coupled JSON fields in one tool call, test compact prompts and single-concern schemas—then benchmark a 4B baseline (<code>Qwen3-4B-4bit</code>, <code>2.28 GB</code>) on the same seed matrix so fine-tuning targets genuine social reasoning instead of avoidable JSON formatting friction.</li></ol>
+<p><em>Part of the Endless Werewolf engineering series — see also <a href="/notes/canary-testing-multi-agent-visibility/">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</a> and <a href="/notes/event-driven-open-floor-multi-agent-debate/">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</a>.</em></p>
+                    <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+            <div><a href="/notes/event-driven-open-floor-multi-agent-debate/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</span></a></div>
+            <div class="sm:text-right"><a href="/notes/zero-dependency-http2-llm-gateway/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</span></a></div>
+        </nav>
+                </div>
+                <aside class="hidden lg:block sticky top-28 self-start">
+            <p class="text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-3">On this page</p>
+            <nav aria-label="Table of contents" class="note-toc">
+                <a href="#why-archived-token-telemetry-mattered-before-choosing-context-sizes" class="">Why Archived Token Telemetry Mattered Before Choosing Context Sizes</a>
+                <a href="#the-15-gb-ram-shock-and-hardening-mlx-lm-0322" class="">The 15 GB RAM Shock (and Hardening mlx-lm 0.32.2)</a>
+                <a href="#measured-throughput-vs-prefill-latency" class="toc-sub">Measured Throughput vs. Prefill Latency</a>
+                <a href="#why-native-tool-calling-scored-032-on-werewolf-and-1010-on-ember-market" class="">Why Native Tool Calling Scored 0/32 on Werewolf (and 10/10 on Ember Market)</a>
+                <a href="#root-cause-1-plain-text-tool-envelopes" class="toc-sub">Root Cause 1: Plain-Text Tool Envelopes</a>
+                <a href="#root-cause-2-schema-overload-not-just-game-complexity" class="toc-sub">Root Cause 2: Schema Overload, Not Just Game Complexity</a>
+                <a href="#measure-the-harness-before-burning-fine-tuning-compute" class="">Measure the Harness Before Burning Fine-Tuning Compute</a>
+            </nav>
+            <div class="mt-6 pt-5 border-t border-white/[0.08] font-mono text-[11px] space-y-2 text-zinc-400">
+                <div><a href="./index.md" class="hover:text-cyan-400">View raw Markdown (.md) ↗</a></div>
+                <div><a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400">Inspect source repo ↗</a></div>
+            </div>
+        </aside>
+            </div>
+        </article>
+    </main>
+
+    <footer class="defer-section py-12 border-t border-white/[0.06] bg-black/75 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-xs font-mono text-zinc-400">
+            <div>
+                <a href="/" class="font-bold text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></a>
+                <span class="ml-3">Proof first. Claims annotate evidence.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="/notes/" class="hover:text-cyan-400">All Notes</a>
+                <a href="/feed.xml" class="hover:text-cyan-400">RSS</a>
+                <a href="/feed.json" class="hover:text-cyan-400">JSON Feed</a>
+                <a href="/llms.txt" class="hover:text-cyan-400">llms.txt</a>
+                <a href="https://github.com/ShawTim" target="_blank" rel="me noopener noreferrer" class="hover:text-cyan-400">GitHub ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const docEl = document.documentElement;
+            const skinBtns = Array.from(document.querySelectorAll('.skin-seg button[data-skin]'));
+            const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+            const origIcons = iconLinks.map((l) => l.getAttribute('href'));
+            const SR_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060706'/><rect x='18' y='18' width='64' height='64' fill='%2333ff88'/></svg>";
+            const PP_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fafaf9'/><rect x='18' y='18' width='64' height='64' fill='%23111113'/></svg>";
+            const cur = () => docEl.classList.contains('showroom') ? 'showroom' : docEl.classList.contains('paper') ? 'paper' : 'dark';
+            function apply(mode) {
+                docEl.classList.toggle('showroom', mode === 'showroom');
+                docEl.classList.toggle('paper', mode === 'paper');
+                skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === mode)));
+                iconLinks.forEach((l, i) => l.setAttribute('href', mode === 'showroom' ? SR_ICON : mode === 'paper' ? PP_ICON : origIcons[i]));
+                try { localStorage.setItem('ui-mode', mode === 'dark' ? 'portfolio' : mode); } catch (e) {}
+            }
+            skinBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+                const next = btn.getAttribute('data-skin');
+                if (next === cur()) return;
+                if (!document.startViewTransition || prefersReduced) { apply(next); return; }
+                const x = e.clientX || window.innerWidth - 96, y = e.clientY || 40;
+                const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                const t = document.startViewTransition(() => apply(next));
+                t.ready.then(() => docEl.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+                )).catch(() => {});
+            }));
+            apply(cur());
+
+            // Scroll progress fallback + Showroom scroll %
+            const bar = document.getElementById('scrollProgress');
+            const pctEl = document.getElementById('srScrollPct');
+            const nativeTl = window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
+            window.addEventListener('scroll', () => {
+                const max = docEl.scrollHeight - window.innerHeight;
+                const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                if (bar && !nativeTl) bar.style.transform = `scaleX(${p})`;
+                if (pctEl && docEl.classList.contains('showroom')) pctEl.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+            }, { passive: true });
+
+            // Mobile menu
+            const btn = document.getElementById('mobileMenuBtn'), menu = document.getElementById('mobileMenu');
+            if (btn && menu) {
+                const close = (rf) => { if (menu.classList.contains('hidden')) return; menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); if (rf) btn.focus(); };
+                btn.addEventListener('click', () => { const h = menu.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!h)); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+            }
+
+            // Copy buttons on code blocks
+            document.querySelectorAll('[data-copy-code]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const code = b.closest('.code-block')?.querySelector('pre code')?.textContent;
+                    if (!code || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(code).then(() => {
+                        b.textContent = 'Copied ✓'; b.setAttribute('data-copied', 'true');
+                        setTimeout(() => { b.textContent = 'Copy'; b.removeAttribute('data-copied'); }, 1600);
+                    }).catch(() => {});
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

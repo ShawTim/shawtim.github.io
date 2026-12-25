@@ -51,6 +51,8 @@
     <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context Index (llms.txt)">
     <link rel="alternate" type="text/markdown" href="https://shawt.im/llms-full.txt" title="LLM Full Technical Context (llms-full.txt)">
     <link rel="alternate" type="application/json" href="https://shawt.im/api.json" title="Machine-Readable Profile API">
+    <link rel="alternate" type="application/rss+xml" href="https://shawt.im/feed.xml" title="ShawTim Engineering Notes (RSS)">
+    <link rel="alternate" type="application/feed+json" href="https://shawt.im/feed.json" title="ShawTim Engineering Notes (JSON Feed)">
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -227,7 +229,7 @@
 
     <!-- Single prebuilt stylesheet (Tailwind utilities + custom dual-skin & print CSS).
          Rebuild after edits: npx -y tailwindcss@3 -c tailwind.config.js -i input.css -o styles.css --minify -->
-    <link rel="stylesheet" href="./styles.css?v=20261225d">
+    <link rel="stylesheet" href="./styles.css?v=20261226">
     <!-- Variable Inter + JetBrains Mono (+ Newsreader & Caveat lazy-loaded by browser only in Paper notebook skin) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -719,9 +721,12 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="sec-head mb-6 reveal">
                 <span class="sec-num" aria-hidden="true">03</span>
-                <div>
-                    <p class="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-2">JUDGEMENT IN THE LOOP · 4 DESIGN REVIEWS</p>
-                    <h2 class="sec-title text-3xl sm:text-4xl font-bold text-zinc-100">Enforce invariants in code, never in prompts</h2>
+                <div class="flex-1 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-2">JUDGEMENT IN THE LOOP · 4 DESIGN REVIEWS</p>
+                        <h2 class="sec-title text-3xl sm:text-4xl font-bold text-zinc-100">Enforce invariants in code, never in prompts</h2>
+                    </div>
+                    <a href="/notes/" class="text-xs font-mono text-cyan-400 hover:underline whitespace-nowrap">Long-form notes (/notes/) &rarr;</a>
                 </div>
             </div>
             <p class="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-2xl mb-8 reveal">
@@ -872,6 +877,43 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Deep-Dive Engineering Notes Ledger Preview -->
+            <div class="mt-14 pt-10 border-t border-white/10 reveal">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-1">LONG-FORM ENGINEERING NOTES · 7 PUBLISHED</p>
+                        <h3 class="text-xl font-bold text-zinc-100">Deep-dive architecture teardowns &amp; benchmarks</h3>
+                    </div>
+                    <a href="/notes/" class="text-xs font-mono text-cyan-400 hover:underline whitespace-nowrap">Browse all 7 notes + RSS &rarr;</a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 font-mono text-xs">
+                    <a href="/notes/zero-dependency-http2-llm-gateway/" class="surface-card pressable rounded-xl p-4 block">
+                        <span class="text-[10px] uppercase tracking-widest text-cyan-400 block mb-1">GEMINI APP2API · ARCHITECTURE</span>
+                        <span class="text-sm font-sans font-semibold text-zinc-100 block leading-snug">Building a Zero-Dependency HTTP/2 LLM Gateway &amp; Dual-Transport MCP Server</span>
+                    </a>
+                    <a href="/notes/streaming-tool-calls-and-four-protocol-translation/" class="surface-card pressable rounded-xl p-4 block">
+                        <span class="text-[10px] uppercase tracking-widest text-cyan-400 block mb-1">GEMINI APP2API · PROTOCOLS</span>
+                        <span class="text-sm font-sans font-semibold text-zinc-100 block leading-snug">Streaming Tool Calls, Mid-Turn Snapshot Revisions &amp; Four Wire Protocols</span>
+                    </a>
+                    <a href="/notes/prefix-caching-quota-control-and-upstream-drift/" class="surface-card pressable rounded-xl p-4 block">
+                        <span class="text-[10px] uppercase tracking-widest text-cyan-400 block mb-1">GEMINI APP2API · OPERATIONS</span>
+                        <span class="text-sm font-sans font-semibold text-zinc-100 block leading-snug">Stateless Prefix Caching, Quota Control &amp; Surviving Silent Upstream Drift</span>
+                    </a>
+                    <a href="/notes/canary-testing-multi-agent-visibility/" class="surface-card pressable rounded-xl p-4 block">
+                        <span class="text-[10px] uppercase tracking-widest text-emerald-400 block mb-1">ENDLESS WEREWOLF · ISOLATION</span>
+                        <span class="text-sm font-sans font-semibold text-zinc-100 block leading-snug">Enforcing LLM Hand Isolation: Canary Leak Testing &amp; v0.1.0 Release Audit</span>
+                    </a>
+                    <a href="/notes/event-driven-open-floor-multi-agent-debate/" class="surface-card pressable rounded-xl p-4 block">
+                        <span class="text-[10px] uppercase tracking-widest text-emerald-400 block mb-1">ENDLESS WEREWOLF · SCHEDULING</span>
+                        <span class="text-sm font-sans font-semibold text-zinc-100 block leading-snug">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion &amp; Silence</span>
+                    </a>
+                    <a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="surface-card pressable rounded-xl p-4 block">
+                        <span class="text-[10px] uppercase tracking-widest text-emerald-400 block mb-1">ENDLESS WEREWOLF · LOCAL MLX</span>
+                        <span class="text-sm font-sans font-semibold text-zinc-100 block leading-snug">0% to 59.4% on Apple M4: Running 6 Concurrent Qwen3-1.7B Agents Locally</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -984,6 +1026,7 @@
                         <span>LCP</span>            <span id="stat-lcp" class="text-zinc-200">measuring…</span>
                         <span>DOM elements</span>   <span id="stat-dom" class="text-zinc-200">—</span>
                         <span>Skin DOM diff</span>  <span class="text-emerald-400">0 nodes (1 class)</span>
+                        <span>Notes &amp; Feeds</span>  <span><a href="/notes/" class="text-cyan-400 hover:underline">/notes/</a> · <a href="/feed.xml" class="text-cyan-400 hover:underline">rss</a> · <a href="/feed.json" class="text-cyan-400 hover:underline">json</a></span>
                         <span>LLM Feeds</span>      <span><a href="/llms.txt" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">llms.txt</a> · <a href="/llms-full.txt" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">full</a> · <a href="/api.json" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">api.json</a></span>
                         <span>Source</span>         <a href="https://github.com/ShawTim/shawtim.github.io" target="_blank" rel="me noopener noreferrer" class="text-cyan-400 hover:underline">github ↗</a>
                     </div>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>document.documentElement.classList.add('js');
+    try {
+        var m = localStorage.getItem('ui-mode');
+        if (m === 'showroom') document.documentElement.classList.add('showroom');
+        else if (m === 'paper') document.documentElement.classList.add('paper');
+    } catch (e) {}</script>
+    <title>No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs — ShawTim</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <meta name="description" content="How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.">
+    <link rel="canonical" href="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/">
+    <link rel="alternate" type="application/rss+xml" href="https://shawt.im/feed.xml" title="ShawTim Engineering Notes (RSS)">
+    <link rel="alternate" type="application/feed+json" href="https://shawt.im/feed.json" title="ShawTim Engineering Notes (JSON Feed)">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context Index">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/index.md" title="Markdown Source">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="ShawTim">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/">
+    <meta property="og:title" content="No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs — ShawTim">
+    <meta property="og:description" content="How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs — ShawTim">
+    <meta name="twitter:description" content="How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226">
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/#article","headline":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","description":"How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.","url":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/","datePublished":"2026-12-22","dateModified":"2026-12-26","inLanguage":"en","wordCount":1838,"keywords":"multi-agent, llm, discrete-event, typescript, architecture, websockets","image":"https://shawt.im/img/og-image.png?v=20261226","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","item":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+</head>
+<body class="text-zinc-100 min-h-screen selection:bg-cyan-500 selection:text-black">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="scrollProgress" class="bg-cyan-400" aria-hidden="true"></div>
+
+    <div class="sr-noise" aria-hidden="true"></div>
+    <div class="sr-scan" aria-hidden="true"></div>
+    <aside class="sr-side sr-side-l" aria-hidden="true">SHOWROOM — ENGINEERING NOTES — SAME DOM, DIFFERENT CSS — 2026 ©</aside>
+    <aside class="sr-side sr-side-r" aria-hidden="true">SCROLL — <span id="srScrollPct">000%</span></aside>
+
+    <header class="border-b border-white/10 bg-black/70 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex items-center space-x-2.5 sm:space-x-3 shrink-0 group focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-lg">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/[0.03] p-[2px] flex items-center justify-center group-hover:border-cyan-400/50 transition-colors">
+                    <img src="/img/logo-256.webp" alt="ShawTim monogram logo" width="36" height="36" decoding="async" class="w-full h-full object-cover rounded-md">
+                </div>
+                <span class="font-mono font-bold text-lg sm:text-xl tracking-wider text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></span>
+            </a>
+            <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, 3 CSS skins">
+                    <button type="button" data-skin="dark" aria-pressed="true">Dark</button>
+                    <button type="button" data-skin="showroom" aria-pressed="false">Console</button>
+                    <button type="button" data-skin="paper" aria-pressed="false">Paper</button>
+                </div>
+                <button type="button" id="mobileMenuBtn" class="md:hidden p-2 -mr-2 text-zinc-400 hover:text-zinc-100 transition-colors pressable" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-black/95">
+            <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+            <div class="mb-8 font-mono text-xs text-zinc-400 flex flex-wrap items-center gap-2">
+                <a href="/notes/" class="hover:text-cyan-400">&larr; All Engineering Notes</a>
+                <span aria-hidden="true">·</span>
+                <time datetime="2026-12-22">2026-12-22</time>
+                <span aria-hidden="true">·</span>
+                <span>8 min read</span>
+                <span aria-hidden="true">·</span>
+                <a href="./index.md" class="hover:text-cyan-400">.md</a>
+                <span aria-hidden="true">·</span><a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">Source repo ↗</a>
+            </div>
+
+            <header class="max-w-3xl mb-12 pb-8 border-b border-white/10">
+                <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</p>
+                <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</h1>
+                <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">multi-agent</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">llm</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">discrete-event</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">typescript</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">architecture</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">websockets</span></div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
+                <div class="prose-note">
+<p>Most multi-agent frameworks treat conversation like a relay race:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="text code block"><code>Agent A -&gt; Agent B -&gt; Agent C -&gt; Agent D -&gt; Agent A</code></pre></div>
+<p>Either a loop polls seats in fixed order, or a supervisor agent points at whoever must talk next. Both designs hide one of the hardest questions in multi-agent engineering: <strong>when should an agent decide to speak—and when should it stay silent?</strong></p>
+<p>In <code>classic_000016</code>, an archived eight-seat Classic Werewolf run on <a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer"><code>@endless-werewolf/core</code></a>, something happened that a round-robin loop could never produce naturally. On Day 1, five agents spoke while the 110-second virtual discussion clock ran down. The Musician drafted a point, queued for the floor, and got cut off when time expired. Nobody heard him try. On Day 2, with five survivors left, the Teacher turned straight to him:</p>
+<blockquote><p><strong>The Teacher:</strong> <em>&quot;yesterday The Musician and The Engineer each voted to expel The Innkeeper, and neither of them said one word all day. A silent ballot is not proof of guilt, but a quiet seat is exactly where a wolf likes to sit.&quot;</em></p><p><strong>The Musician:</strong> <em>&quot;Fair question, Teacher—I actually tried to speak yesterday, just got cut off before I could even tune my strings.&quot;</em></p></blockquote>
+<p>Nowhere in <code>games/classic-werewolf/src/index.ts</code> is there a rule resembling <code>if (player.failedToSpeak) increaseSuspicion()</code>. That social beat emerged strictly from four mechanics interacting: private memory, asymmetric visibility (only the Musician received the private cutoff notice), a finite discussion clock, and autonomous wake loops.</p>
+<p>This note explains how <code>runLive()</code> models open-floor debate deterministically on a virtual clock, why letting a real human join the table broke that virtual clock and forced a second wall-clock scheduler (<code>apps/play/floor.ts</code>), and where we drew the hard architectural line between core harness and 3D presentation.</p>
+<h2 id="why-round-robin-hides-real-multi-agent-dynamics">Why Round-Robin Hides Real Multi-Agent Dynamics</h2>
+<p>When a harness forces every agent to speak once per round, silence stops carrying information, overlapping assumptions disappear, and slower models get artificially shielded from conversation pacing. Conversely, if you replace round-robin with real <code>setTimeout()</code> calls across live LLM APIs, every network jitter changes who spoke first—making replay and paired ablations impossible.</p>
+<p><code>runLive()</code> (<code>packages/core/src/live.ts</code>) resolves both constraints by turning open discussion into a <strong>discrete-event simulation on a virtual clock</strong> driven by measured model latency (<code>res.latencyMs</code>, or an explicit <code>--fixed-think-ms</code> override when isolating reasoning from endpoint speed).</p>
+<p>Every seat runs its own wake cycle over three ordered queue event types (<code>air</code>, <code>land</code>, <code>wake</code>):</p>
+<div class="code-block"><div class="code-head"><span>ts · packages/core/src/live.ts</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · packages/core/src/live.ts code block"><code>const KIND_ORDER = { air: 0, land: 1, wake: 2 } as const;
+
+const push = (it: Item) =&gt; {
+  queue.push(it);
+  queue.sort((a, b) =&gt;
+    a.t - b.t
+    || KIND_ORDER[a.kind] - KIND_ORDER[b.kind]
+    // FIFO for speeches waiting on the floor so lower seat numbers cannot starve higher seats.
+    || (a.kind === &quot;air&quot; &amp;&amp; b.kind === &quot;air&quot; ? a.readyAt - b.readyAt : 0)
+    || order.get(a.seat)! - order.get(b.seat)!);
+};</code></pre></div>
+<p>At every wake-up, an agent is never forced to talk. Its offered terminal tools always include <code>listen({ until: &quot;any_speech&quot; | &quot;addressed&quot; | &quot;seconds&quot;, seconds?, thought? })</code> alongside the game&#39;s speaking tool. Concurrency remains deterministic because the main loop refuses to advance the virtual clock past any in-flight call that could still land earlier:</p>
+<div class="code-block"><div class="code-head"><span>ts · packages/core/src/live.ts</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · packages/core/src/live.ts code block"><code>while (queue.length || inflight.size) {
+  const next = queue[0];
+  // Safe to process `next` only if no in-flight call could still land before it.
+  const blocked = !next || [...inflight.values()].some((f) =&gt; f.startedAt + minThink &lt;= next.t);
+  if (blocked) {
+    await Promise.race([...inflight.values()].map((f) =&gt; f.done));
+    continue;
+  }
+  queue.shift();
+  now = next.t;
+  // ...
+}</code></pre></div>
+<h3 id="queued-draft-review-and-staleness">Queued Draft Review and Staleness</h3>
+<p>Speaking takes virtual airtime proportional to word count (<code>wordsPerMinute</code>, default 220 WPM). If Agent B finishes thinking while Agent A is still talking, Agent B queues FIFO for the floor (<code>waitingForFloor</code>). By the time the floor clears, the conversation may have moved on.</p>
+<p>When <code>reviewDrafts</code> is enabled (on by default, toggleable via <code>--no-draft-review</code> for paired ablations), <code>runLive()</code> checks whether any speech aired since Agent B started thinking either addressed Agent B or came from the target Agent B was replying to. If so, Agent B wakes <strong>at most once</strong> with <code>reason: &quot;draft_review&quot;</code>, releases its floor hold so other queued speakers are not blocked, and chooses among three actions:</p>
+<ul><li><code>keep_draft</code> — air the queued text unchanged.</li><li><code>speak</code> — replace the draft with a new line reflecting what just happened.</li><li><code>listen</code> — withdraw the stale draft silently so nobody ever knows it existed.</li></ul>
+<p>Every aired utterance also records <code>stale</code> (how many other seats&#39; speeches aired while it was being composed). And because <code>cassette.jsonl</code> stores each call&#39;s exact <code>latencyMs</code>, replaying a live discussion reproduces the exact same virtual timestamps, speech ordering, draft reviews, and cutoffs offline.</p>
+<h3 id="what-a-real-open-floor-trace-looks-like">What a Real Open-Floor Trace Looks Like</h3>
+<p>Reconstructing the actual virtual-clock event log of <code>onenight_000009</code> (six AI players across three models, 38 total model calls) shows how far this diverges from turn-taking:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Virtual Clock</th><th scope="col">Observed Table State (<code>onenight_000009</code>)</th></tr></thead><tbody><tr><td><code>00:12</code></td><td>All six agents independently call <code>listen</code>; complete table silence</td></tr><tr><td><code>00:28</code></td><td>Before a single word has aired, three agents wake concurrently to think</td></tr><tr><td><code>00:29</code></td><td>The Inquisitor breaks the silence first</td></tr><tr><td><code>00:57</code></td><td>One speaking on air, two queued FIFO for the floor, three still listening</td></tr><tr><td><code>01:58</code></td><td>One speaking on air while three queued seats enter <code>draft_review</code> simultaneously</td></tr><tr><td>End of day</td><td>Eight aired speeches, four draft revisions, zero moderator turn assignments</td></tr></tbody></table></div>
+<p>In <code>classic_000016</code> (eight seats, three days), Day 1 hit an even sharper interaction: six of seven living seats wanted to speak, one chose to listen, five entered concurrent draft review, and the Musician&#39;s queued speech was cut off at the 110-second bell—feeding directly into Day 2&#39;s suspicion. Importantly, a single-game observation cannot distinguish whether the Musician stayed quiet by strategy, endpoint latency, or floor contention—which is why <code>runLive()</code> exposes <code>--fixed-think-ms</code>, <code>--event-only</code> (<code>idleWakeMs: null</code>), and <code>--no-draft-review</code> to isolate each variable across matched seeds.</p>
+<h2 id="the-two-clocks-problem-what-broke-when-a-human-joined-the-table">The Two-Clocks Problem: What Broke When a Human Joined the Table</h2>
+<p>When I built the local playable prototype (<code>npm run play</code>, <code>apps/play/</code>, <code>127.0.0.1:8220</code>) where one human takes a seat against five independent AI players in One Night Werewolf, I initially wondered whether <code>runLive()</code> could drive it directly.</p>
+<p>It could not. A discrete-event virtual clock breaks the moment a real human enters the loop:</p>
+<ol><li><strong>You cannot fast-forward virtual time past an open browser session.</strong> If all five AI seats sleep for 15 seconds until <code>timer</code>, <code>runLive()</code> jumps <code>now += 15_000</code> instantly. A human reading the last speech gets steamrolled before they can touch the keyboard.</li><li><strong>You cannot freeze the room waiting for a human turn.</strong> If the human chooses to lurk and listen—just as an AI seat can—the five AI seats still need to wake, argue, revise drafts, and react in real wall time.</li><li><strong>Human typing needs explicit floor courtesy without abusable stalls.</strong> If an AI airs two speeches while a human is halfway through typing a rebuttal, the human feels ignored; if typing indefinitely resets the clock, a user can stall the room forever.</li></ol>
+<p>So <code>apps/play/floor.ts</code> implements a dedicated <strong>wall-clock <code>Floor</code> scheduler</strong> on top of the exact same <code>Table</code>, <code>EventLog</code>, and <code>SeatWorkspace</code> primitives:</p>
+<div class="code-block"><div class="code-head"><span>ts · packages/core/src/live.ts vs. apps/play/floor.ts</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · packages/core/src/live.ts vs. apps/play/floor.ts code block"><code>// Virtual clock (packages/core/src/live.ts): deterministic AI experiments &amp; replay
+const blocked = !next || [...inflight.values()].some((f) =&gt; f.startedAt + minThink &lt;= next.t);
+
+// Wall clock (apps/play/floor.ts): human + 5 AI live table over WebSocket
+export const speeds: Record&lt;string, Pace&gt; = {
+  normal: { duration: 180000, grace: 8500, think: 4200, gap: 4600, idle: 19000 },
+  quick:  { duration:  75000, grace: 3200, think: 2000, gap: 2200, idle: 10500 },
+};</code></pre></div>
+<p>Look closely at the pacing numbers in <code>Floor</code> (<code>apps/play/floor.ts</code>):</p>
+<ul><li><strong>Opening grace (<code>8.5s</code> normal / <code>3.2s</code> quick):</strong> holds the floor briefly at dawn so the human can read their private night memory before the first AI blurts out an accusation.</li><li><strong>Reading gap (<code>gap: 4.6s</code> scaled by message length up to 100 chars):</strong> enforces breathing room between aired speeches so chat doesn&#39;t scroll faster than human reading speed.</li><li><strong>Rate-limited typing grace (<code>typing()</code>):</strong> when the browser signals typing, <code>Floor</code> pauses AI airing for <code>5,000 ms</code>, guarded by a <code>16,000 ms</code> cooldown (<code>typingAllowed</code>) so holding down a key cannot permanently silence the table.</li><li><strong>Human-priority draft review:</strong> if the human speaks—or mentions an AI&#39;s name—while an AI has a queued draft waiting for <code>nextSpeech</code>, that AI triggers one <code>review</code> act (<code>maxSteps: 2</code>) to rewrite, keep, or withdraw its draft before going on air.</li></ul>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Dimension</th><th scope="col"><code>runLive()</code> (<code>packages/core/src/live.ts</code>)</th><th scope="col"><code>Floor</code> (<code>apps/play/floor.ts</code>)</th></tr></thead><tbody><tr><td>Clock source</td><td>Virtual clock (<code>table.log.setClock()</code>)</td><td>Real wall clock (<code>Date.now()</code> + 250ms tick)</td></tr><tr><td>Primary goal</td><td>Deterministic AI experiments &amp; cassette replay</td><td>Playable human + 5 AI pacing over WebSocket</td></tr><tr><td>Speech schema</td><td>Full plugin schema (stance, claims, <code>0..100</code> suspicions)</td><td>Simplified <code>{ text }</code> (max 120 chars) or <code>listen()</code></td></tr><tr><td>Human typing protection</td><td>None (AI-only simulation)</td><td>5s typing buffer with 16s cooldown + 8.5s opening grace</td></tr><tr><td>Silence behavior</td><td>Autonomous `listen(any_speech</td><td>addressed</td><td>seconds)`</td><td>Autonomous <code>listen()</code> + <code>idle</code> wake; table continues if human stays silent</td></tr></tbody></table></div>
+<p>Both schedulers share the same core visibility boundary: the local WebSocket host (<code>apps/play/server.ts</code>) binds strictly to <code>127.0.0.1</code>, validates WebSocket origin, binds a random ticket to the human seat, keeps API keys strictly server-side, caps each LLM seat at 14 completions, and never writes private human runs into the public Observatory archive.</p>
+<h2 id="drawing-the-boundary-core-vs-presentation-vs-external-consumers">Drawing the Boundary: Core vs. Presentation vs. External Consumers</h2>
+<p>During the same build cycle, I upgraded the Three.js stage (<code>docs/atelier.js</code>, <code>docs/valley.js</code>, <code>docs/portrait-lens.js</code>, <code>docs/performance-cues.js</code>, <code>docs/soundstage.js</code>) with procedural tabletop miniatures, depth-of-field speaker portraits, accusation shot/reverse-shot cuts driven strictly by recorded public <code>target</code>/<code>stance</code> metadata, and two static looping soundtracks generated offline during development (<em>Beneath the Star Chart</em> and <em>Dialogue at the Steeple</em>, opt-in muted by default).</p>
+<p>Right after that, a tempting scope-creep question surfaced: <em>should we wire live TTS voice acting and lip sync into the harness?</em></p>
+<p>We drew a hard line and said <strong>no</strong>.</p>
+<blockquote class="callout-important"><span class="callout-title">IMPORTANT</span><p><strong>The boundary test:</strong> <em>&quot;If you removed Werewolf and the 3D viewer, would this feature still help another board-game developer?&quot;</em> Event-driven scheduling, visibility isolation, and spectator projections belong in <code>@endless-werewolf/core</code>. Static 3D viewers and BGM stay in <code>docs/</code> with zero runtime generation calls. Live TTS, streaming overlays, and video pipelines belong outside as external consumers subscribing to <code>EventLog</code>.</p></blockquote>
+<p>To validate that presentation really was decoupled from core rules, I wired <strong>8-seat Classic Werewolf</strong> onto the <em>same</em> Three.js stage (<code>docs/classic-stage.js</code>, <code>docs/classic-figures.js</code>, <code>docs/classic-replay.js</code>) without changing a line of <code>@endless-werewolf/core</code> or game logic—while keeping two deliberately opposite visibility contracts:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Contract</th><th scope="col">One Night 3D (<code>3d.html</code>)</th><th scope="col">Classic 3D (<code>3d.html?mode=classic</code>)</th></tr></thead><tbody><tr><td>Seats &amp; structure</td><td>6 seats, single night + vote</td><td>8 seats, multi-day eliminations + unlit lanterns on empty seats</td></tr><tr><td>Viewer visibility</td><td>Explicitly full-reveal (final role flip + private trace)</td><td>Strictly spoiler-free public council</td></tr><tr><td>Files fetched by browser</td><td>Full-reveal archive record</td><td>Only <code>data/index.json</code>, <code>classic_cast.json</code>, <code>public_report.json</code></td></tr><tr><td>Verified corpus</td><td>9 games</td><td>16 games, 291 public steps, 38 ballots, 4 ties</td></tr></tbody></table></div>
+<p>In Classic 3D, even opening a character&#39;s portrait mid-replay only shows speeches and ballots up to the current cursor—and automated browser tests assert that no night logs or hidden roles are ever fetched over the network.</p>
+<h2 id="takeaways-for-multi-agent-orchestration">Takeaways for Multi-Agent Orchestration</h2>
+<ol><li><strong>Treat <code>listen</code> (choosing not to act) as a first-class terminal tool.</strong> Without an explicit abstention action and a shared clock, agents cannot exhibit realistic coordination, voluntary restraint, or emergent social cues from silence.</li><li><strong>Separate your deterministic research clock from your interactive human clock.</strong> Virtual-clock discrete-event scheduling makes multi-agent timing reproducible via cassettes; human-in-the-loop sessions need wall-clock pacing, reading gaps, and rate-limited typing buffers over the exact same <code>Table</code> visibility layer.</li><li><strong>Keep core event logs consumer-agnostic.</strong> Once <code>EventLog</code> and <code>spectatorEvent()</code> define a clean public projection, a CLI, a 2D reader, a spoiler-free 8-seat 3D stage, and an omniscient 6-seat stage can all share one timeline without dragging media dependencies into the runtime.</li></ol>
+<p><em>Part of the Endless Werewolf engineering series — see also <a href="/notes/canary-testing-multi-agent-visibility/">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</a> and <a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</a>.</em></p>
+                    <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+            <div><a href="/notes/canary-testing-multi-agent-visibility/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</span></a></div>
+            <div class="sm:text-right"><a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</span></a></div>
+        </nav>
+                </div>
+                <aside class="hidden lg:block sticky top-28 self-start">
+            <p class="text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-3">On this page</p>
+            <nav aria-label="Table of contents" class="note-toc">
+                <a href="#why-round-robin-hides-real-multi-agent-dynamics" class="">Why Round-Robin Hides Real Multi-Agent Dynamics</a>
+                <a href="#queued-draft-review-and-staleness" class="toc-sub">Queued Draft Review and Staleness</a>
+                <a href="#what-a-real-open-floor-trace-looks-like" class="toc-sub">What a Real Open-Floor Trace Looks Like</a>
+                <a href="#the-two-clocks-problem-what-broke-when-a-human-joined-the-table" class="">The Two-Clocks Problem: What Broke When a Human Joined the Table</a>
+                <a href="#drawing-the-boundary-core-vs-presentation-vs-external-consumers" class="">Drawing the Boundary: Core vs. Presentation vs. External Consumers</a>
+                <a href="#takeaways-for-multi-agent-orchestration" class="">Takeaways for Multi-Agent Orchestration</a>
+            </nav>
+            <div class="mt-6 pt-5 border-t border-white/[0.08] font-mono text-[11px] space-y-2 text-zinc-400">
+                <div><a href="./index.md" class="hover:text-cyan-400">View raw Markdown (.md) ↗</a></div>
+                <div><a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400">Inspect source repo ↗</a></div>
+            </div>
+        </aside>
+            </div>
+        </article>
+    </main>
+
+    <footer class="defer-section py-12 border-t border-white/[0.06] bg-black/75 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-xs font-mono text-zinc-400">
+            <div>
+                <a href="/" class="font-bold text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></a>
+                <span class="ml-3">Proof first. Claims annotate evidence.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="/notes/" class="hover:text-cyan-400">All Notes</a>
+                <a href="/feed.xml" class="hover:text-cyan-400">RSS</a>
+                <a href="/feed.json" class="hover:text-cyan-400">JSON Feed</a>
+                <a href="/llms.txt" class="hover:text-cyan-400">llms.txt</a>
+                <a href="https://github.com/ShawTim" target="_blank" rel="me noopener noreferrer" class="hover:text-cyan-400">GitHub ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const docEl = document.documentElement;
+            const skinBtns = Array.from(document.querySelectorAll('.skin-seg button[data-skin]'));
+            const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+            const origIcons = iconLinks.map((l) => l.getAttribute('href'));
+            const SR_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060706'/><rect x='18' y='18' width='64' height='64' fill='%2333ff88'/></svg>";
+            const PP_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fafaf9'/><rect x='18' y='18' width='64' height='64' fill='%23111113'/></svg>";
+            const cur = () => docEl.classList.contains('showroom') ? 'showroom' : docEl.classList.contains('paper') ? 'paper' : 'dark';
+            function apply(mode) {
+                docEl.classList.toggle('showroom', mode === 'showroom');
+                docEl.classList.toggle('paper', mode === 'paper');
+                skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === mode)));
+                iconLinks.forEach((l, i) => l.setAttribute('href', mode === 'showroom' ? SR_ICON : mode === 'paper' ? PP_ICON : origIcons[i]));
+                try { localStorage.setItem('ui-mode', mode === 'dark' ? 'portfolio' : mode); } catch (e) {}
+            }
+            skinBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+                const next = btn.getAttribute('data-skin');
+                if (next === cur()) return;
+                if (!document.startViewTransition || prefersReduced) { apply(next); return; }
+                const x = e.clientX || window.innerWidth - 96, y = e.clientY || 40;
+                const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                const t = document.startViewTransition(() => apply(next));
+                t.ready.then(() => docEl.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+                )).catch(() => {});
+            }));
+            apply(cur());
+
+            // Scroll progress fallback + Showroom scroll %
+            const bar = document.getElementById('scrollProgress');
+            const pctEl = document.getElementById('srScrollPct');
+            const nativeTl = window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
+            window.addEventListener('scroll', () => {
+                const max = docEl.scrollHeight - window.innerHeight;
+                const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                if (bar && !nativeTl) bar.style.transform = `scaleX(${p})`;
+                if (pctEl && docEl.classList.contains('showroom')) pctEl.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+            }, { passive: true });
+
+            // Mobile menu
+            const btn = document.getElementById('mobileMenuBtn'), menu = document.getElementById('mobileMenu');
+            if (btn && menu) {
+                const close = (rf) => { if (menu.classList.contains('hidden')) return; menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); if (rf) btn.focus(); };
+                btn.addEventListener('click', () => { const h = menu.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!h)); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+            }
+
+            // Copy buttons on code blocks
+            document.querySelectorAll('[data-copy-code]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const code = b.closest('.code-block')?.querySelector('pre code')?.textContent;
+                    if (!code || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(code).then(() => {
+                        b.textContent = 'Copied ✓'; b.setAttribute('data-copied', 'true');
+                        setTimeout(() => { b.textContent = 'Copy'; b.removeAttribute('data-copied'); }, 1600);
+                    }).catch(() => {});
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

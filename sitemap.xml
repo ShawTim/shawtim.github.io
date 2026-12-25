@@ -2,7 +2,39 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://shawt.im/</loc>
-        <lastmod>2026-12-25</lastmod>
+        <lastmod>2026-12-26</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/notes/</loc>
+        <lastmod>2026-12-26</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/</loc>
+        <lastmod>2026-12-26</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/</loc>
+        <lastmod>2026-12-26</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/notes/zero-dependency-http2-llm-gateway/</loc>
+        <lastmod>2026-12-26</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/</loc>
+        <lastmod>2026-12-26</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/</loc>
+        <lastmod>2026-12-26</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/notes/canary-testing-multi-agent-visibility/</loc>
+        <lastmod>2026-12-26</lastmod>
+    </url>
+    <url>
+        <loc>https://shawt.im/notes/same-dom-three-skins-zero-framework/</loc>
+        <lastmod>2026-12-26</lastmod>
     </url>
     <url>
         <loc>https://shawt.im/endless-werewolf/</loc>

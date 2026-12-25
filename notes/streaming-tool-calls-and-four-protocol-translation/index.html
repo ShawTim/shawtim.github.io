@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>document.documentElement.classList.add('js');
+    try {
+        var m = localStorage.getItem('ui-mode');
+        if (m === 'showroom') document.documentElement.classList.add('showroom');
+        else if (m === 'paper') document.documentElement.classList.add('paper');
+    } catch (e) {}</script>
+    <title>Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core — ShawTim</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <meta name="description" content="How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.">
+    <link rel="canonical" href="https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/">
+    <link rel="alternate" type="application/rss+xml" href="https://shawt.im/feed.xml" title="ShawTim Engineering Notes (RSS)">
+    <link rel="alternate" type="application/feed+json" href="https://shawt.im/feed.json" title="ShawTim Engineering Notes (JSON Feed)">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context Index">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/index.md" title="Markdown Source">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="ShawTim">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/">
+    <meta property="og:title" content="Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core — ShawTim">
+    <meta property="og:description" content="How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core — ShawTim">
+    <meta name="twitter:description" content="How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226">
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/#article","headline":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","description":"How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.","url":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/","datePublished":"2026-12-25","dateModified":"2026-12-26","inLanguage":"en","wordCount":1542,"keywords":"streaming, llm-gateway, tool-calling, sse, protocols, nodejs","image":"https://shawt.im/img/og-image.png?v=20261226","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","item":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+</head>
+<body class="text-zinc-100 min-h-screen selection:bg-cyan-500 selection:text-black">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="scrollProgress" class="bg-cyan-400" aria-hidden="true"></div>
+
+    <div class="sr-noise" aria-hidden="true"></div>
+    <div class="sr-scan" aria-hidden="true"></div>
+    <aside class="sr-side sr-side-l" aria-hidden="true">SHOWROOM — ENGINEERING NOTES — SAME DOM, DIFFERENT CSS — 2026 ©</aside>
+    <aside class="sr-side sr-side-r" aria-hidden="true">SCROLL — <span id="srScrollPct">000%</span></aside>
+
+    <header class="border-b border-white/10 bg-black/70 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex items-center space-x-2.5 sm:space-x-3 shrink-0 group focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-lg">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/[0.03] p-[2px] flex items-center justify-center group-hover:border-cyan-400/50 transition-colors">
+                    <img src="/img/logo-256.webp" alt="ShawTim monogram logo" width="36" height="36" decoding="async" class="w-full h-full object-cover rounded-md">
+                </div>
+                <span class="font-mono font-bold text-lg sm:text-xl tracking-wider text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></span>
+            </a>
+            <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, 3 CSS skins">
+                    <button type="button" data-skin="dark" aria-pressed="true">Dark</button>
+                    <button type="button" data-skin="showroom" aria-pressed="false">Console</button>
+                    <button type="button" data-skin="paper" aria-pressed="false">Paper</button>
+                </div>
+                <button type="button" id="mobileMenuBtn" class="md:hidden p-2 -mr-2 text-zinc-400 hover:text-zinc-100 transition-colors pressable" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-black/95">
+            <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+            <div class="mb-8 font-mono text-xs text-zinc-400 flex flex-wrap items-center gap-2">
+                <a href="/notes/" class="hover:text-cyan-400">&larr; All Engineering Notes</a>
+                <span aria-hidden="true">·</span>
+                <time datetime="2026-12-25">2026-12-25</time>
+                <span aria-hidden="true">·</span>
+                <span>7 min read</span>
+                <span aria-hidden="true">·</span>
+                <a href="./index.md" class="hover:text-cyan-400">.md</a>
+                <span aria-hidden="true">·</span><a href="https://github.com/ShawTim/gemini-app2api" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">Source repo ↗</a>
+            </div>
+
+            <header class="max-w-3xl mb-12 pb-8 border-b border-white/10">
+                <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">GEMINI APP2API · PROTOCOLS</p>
+                <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core</h1>
+                <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">streaming</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">llm-gateway</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">tool-calling</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">sse</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">protocols</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">nodejs</span></div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
+                <div class="prose-note">
+<p>Streaming plain text from an LLM proxy is easy: read chunk, wrap in SSE, flush. Streaming <strong>validated tool calls</strong> across four incompatible wire protocols—while upstream models revise already-closed snapshots mid-turn, echo synthetic transcript markers, or emit malformed parallel batches—is where gateways silently corrupt coding-agent sessions.</p>
+<p>This note documents the real streaming and protocol-translation bugs we hit in <a href="https://github.com/ShawTim/gemini-app2api" target="_blank" rel="noopener noreferrer"><code>gemini-app2api</code></a> across <code>v1.8</code> through <code>v1.21</code> (Issues <code>#10</code>, <code>#11</code>, <code>#67</code>, <code>#68</code>, <code>#72</code>, and <code>#81</code>), the naive fixes we rejected, and the invariants that held up in production.</p>
+<h2 id="mid-turn-same-id-snapshot-revisions-issue-11">Mid-Turn Same-ID Snapshot Revisions (Issue #11)</h2>
+<p>Most SSE proxy code assumes upstream text snapshots are strictly append-only: frame <code>N+1</code> always starts with frame <code>N</code>. In live <code>gemini-neon</code> streams, that assumption breaks.</p>
+<p>Upstream periodically revises an in-flight snapshot <strong>under the exact same response ID</strong>—rewriting both trailing text after a parsed tool call and JSON arguments inside an already-closed draft <code>tool_call</code> fence (for example, turning a draft no-op <code>edit</code> into a real <code>edit</code> milliseconds later). If a gateway emits each <code>tool_call</code> block the moment its closing fence arrives, two failure modes follow immediately:</p>
+<ol><li><strong>Non-monotonic crash:</strong> The next upstream frame no longer starts with the already-flushed prefix, tripping <code>NON_MONOTONIC_NATIVE_RESPONSE</code> and killing a healthy turn.</li><li><strong>Draft-call execution:</strong> The coding agent receives and executes a stale draft call that the model itself already corrected before finishing the turn.</li></ol>
+<p>The fix in <code>src/gateway/native-stream-buffer.mjs</code> (commits <code>e70e303</code>, <code>708d7a9</code>) combines two rules: <strong>defer tool-call publication (<code>deferToolCalls: true</code>) until validated completion or bounded stall</strong>, and allow same-ID live rebasing (<code>tryRebaseLive</code>) <em>strictly</em> when replaying the revised snapshot reproduces every byte of visible text and every tool call already delivered to the caller.</p>
+<div class="code-block"><div class="code-head"><span>js · src/gateway/native-stream-buffer.mjs</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="js · src/gateway/native-stream-buffer.mjs code block"><code>// Same-id revision after output was committed: accept it only if replaying the new
+// snapshot reproduces everything already delivered (visible text prefix + identical calls).
+// A recoverable TOOL_ERRORS failure in an unpublished tail is deferred so a subsequent
+// same-id revision can still repair the draft without leaking old held calls.
+const tryRebaseLive = nextText =&gt; {
+  let splitter = makeSplitter();
+  let items;
+  let rebaseToolError = null;
+  try {
+    items = splitter.push(nextText);
+  } catch (splitError) {
+    if (!TOOL_ERRORS.has(splitError?.code)) return false;
+    // Replay line-by-line so a transient mid-revision syntax error in the
+    // unpublished tail is deferred rather than failing a self-repairing draft.
+    const replay = makeSplitter();
+    items = [];
+    for (let pos = 0; pos &lt; nextText.length;) {
+      const nl = nextText.indexOf(&#39;\n&#39;, pos);
+      const end = nl &lt; 0 ? nextText.length : nl + 1;
+      try { items.push(...replay.push(nextText.slice(pos, end))); }
+      catch (lineErr) {
+        if (!TOOL_ERRORS.has(lineErr?.code)) return false;
+        rebaseToolError = lineErr;
+        break;
+      }
+      pos = end;
+    }
+    if (!rebaseToolError) return false;
+    splitter = replay;
+  }
+  // ... reject if any published call changed or publishedContent is no longer a prefix
+};</code></pre></div>
+<p>If upstream rewrites text the caller has <em>already</em> seen—or sends a wrong/mismatched response ID—<code>tryRebaseLive()</code> returns <code>false</code> and the stream fails closed with <code>NON_MONOTONIC_NATIVE_RESPONSE</code>. Held draft tool calls stay private inside the buffer until the turn validates cleanly, eliminating both false aborts and draft execution without weakening monotonicity guarantees.</p>
+<h2 id="inline-backticks-on-cursors-and-rejecting-scope-creep-issue-10">Inline Backticks, O(n) Cursors, and Rejecting Scope Creep (Issue #10)</h2>
+<p>When a model streams prompt-formatted <code>tool_call</code> code fences, the splitter cannot flush a trailing line that might be the opening of a fence. Our first implementation of <code>safePendingPreview()</code> in <code>src/tool-protocol.mjs</code> took the conservative shortcut: on any incomplete line without <code>\n</code>, slice off everything starting at the first backtick character.</p>
+<p>That shortcut caused two production regressions:</p>
+<ul><li><strong>45-second UI freezes:</strong> Ordinary prose containing inline code like <code>12</code> wrapped in backticks on a trailing line froze completely until the next newline or <code>postOutputToolIdleMs</code> timeout.</li><li><strong>Quadratic CPU spikes:</strong> Re-scanning the entire pending line from index <code>0</code> on every arriving chunk turned long single-line outputs into <code>O(n²)</code> work.</li></ul>
+<p>Commits <code>d3027cc</code> and <code>267ba20</code> replaced the prefix cut with an incremental <code>O(n)</code> preview cursor (<code>pIdx</code>, <code>pTicks</code>, <code>pRunStart</code>, <code>pHoldOut</code>) in <code>safePendingPreview()</code>. Ordinary 1- or 2-backtick inline code spans stream immediately; only 3+-backtick runs that can legitimately open a <code>tool_call</code> fence hold back output. On a 64 KiB single-line streaming stress benchmark, wall time dropped from <strong><code>174–230 ms</code> to <code>3.5–5.6 ms</code></strong>.</p>
+<blockquote class="callout-important"><span class="callout-title">IMPORTANT</span><p><strong>Drawing the boundary against scope creep:</strong> During review, the tempting suggestion was to replace the streaming splitter with a full cross-line CommonMark AST parser to handle obscure nested blockquote/heading edge cases. We explicitly rejected it. <code>src/tool-protocol.mjs</code> is a bounded, line-level wire-protocol splitter—not a Markdown renderer. Keeping state local to one line preserves deterministic memory bounds and <code>O(n)</code> latency across 163 test suites.</p></blockquote>
+<h2 id="hallucinated-wire-blocks-and-sse-tool-batch-atomicity">Hallucinated Wire Blocks and SSE Tool-Batch Atomicity</h2>
+<p>Two subtler protocol failures only appear under real multi-turn agent workloads: <strong>hallucinated caller results</strong> and <strong>partial tool-batch salvage</strong>.</p>
+<h3 id="catching-zero-call-caller-tool-result-echoes">Catching Zero-Call <code>[Caller tool result]</code> Echoes</h3>
+<p>Models occasionally mimic the prompt&#39;s own tool-result framing and emit <code>[Caller tool result] {&quot;tool_call_id&quot;:...}</code> with zero preceding <code>tool_call</code> blocks, leaking synthetic transcript lines and wedging the agent loop. Commit <code>7790dfd</code> centralized detection in <code>classifyCallerResultWire()</code> (<code>src/tool-protocol.mjs</code>), returning a strict three-state classification:</p>
+<ul><li><code>&#39;match&#39;</code>: confirmed synthetic wire block—abort upstream immediately and trigger targeted <code>MALFORMED_TOOL_CALL</code> (<code>hallucinated_caller_result</code>) pre-output recovery.</li><li><code>&#39;pending&#39;</code>: valid prefix that could still become a match—hold output until more bytes disambiguate.</li><li><code>&#39;none&#39;</code>: ordinary text—stream immediately.</li></ul>
+<h3 id="closing-the-opencode-sse-staged-tool-call-leak-issues-67-68-81">Closing the OpenCode SSE Staged Tool-Call Leak (Issues #67, #68, #81)</h3>
+<p>Even with pre-output prefix holding (<code>2,048</code> bytes), streaming mixed text-plus-tool batches hides a nasty atomicity trap. Suppose a model emits 3 KB of valid text (committing the SSE stream), then opens a batch of two tool calls: Call A parses cleanly and stages in <code>pendingToolCalls</code>, while Call B fails validation with <code>UNDECLARED_TOOL</code> or <code>INVALID_TOOL_JSON</code>.</p>
+<p>In our earlier OpenCode SSE path (<code>extensions/opencode/fetch-sse.js</code>), the catch block checked whether staged calls existed and salvaged them when the turn failed. That leaked unpublished calls from a failed mixed batch—and violated <code>parallel_tool_calls: false</code> when an interrupted turn had queued multiple calls.</p>
+<p>Commits <code>f65bae2</code>, <code>4b88729</code>, and <code>be66290</code> closed this across three invariants shared with <code>src/gateway/output-recovery.mjs</code>:</p>
+<ol><li><strong>Unconditional <code>salvageToolErrors: false</code> in OpenCode SSE (#81):</strong> Validation errors (<code>TOOL_ERRORS</code>) never flush unpublished staged tool calls—pre-commit returns a clean HTTP <code>502</code> JSON error matching non-streaming mode, and post-commit emits an explicit SSE error frame.</li><li><strong>Parallel-call salvage guard (#68):</strong> <code>rejectParallelCallSalvage: true</code> refuses to salvage partial multi-call batches when <code>parallel_tool_calls: false</code>.</li><li><strong><code>unverifiedOutput</code> terminal precedence (<code>v1.9.0</code> F1):</strong> In <code>canCompleteInterruptedOutput()</code>, <code>if (aborted || error?.unverifiedOutput === true) return false;</code> strictly overrides byte/call thresholds so a mid-stream refusal or silent model downgrade never masquerades as a completed turn.</li></ol>
+<div class="code-block"><div class="code-head"><span>diff · extensions/opencode/fetch-sse.js</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="diff · extensions/opencode/fetch-sse.js code block"><code> const canSalvage = canCompleteInterruptedOutput({
+   error: err,
+   publishedBytes: publishedBytes + pendingTextBytes,
+   callCount: toolCallCount + salvagedCalls.length,
+   hasVisibleText: publishedBytes &gt; 0 || pendingTextChunks.some((c) =&gt; c.trim().length &gt; 0),
+   prefixBytes: prefixBufferBytes,
+   aborted: isClientAborted,
+   allowPrefixPartialOnTransport: false,
+<span class="diff-add">+  salvageToolErrors: false,</span>
+ });</code></pre></div>
+<h2 id="serving-four-wire-protocols-from-one-canonical-core">Serving Four Wire Protocols From One Canonical Core</h2>
+<p>By <code>v1.21.0</code> (commits <code>ab8a46e</code>, <code>58d32c6</code>, <code>99e8e70</code>, <code>e1b03dc</code>), users wanted to point Claude Code (<code>ANTHROPIC_BASE_URL</code>), <code>gemini</code> CLI / <code>@google/genai</code> (<code>GOOGLE_GEMINI_BASE_URL</code>), Codex (<code>/v1/responses</code>), OpenAI SDKs (<code>/v1/chat/completions</code>), and MCP clients (<code>POST /mcp</code>) at the exact same gateway without installing client-side plugins.</p>
+<p>The naive approach writes four independent proxy pipelines. Instead, every ingress parses and validates into one canonical internal chat structure via <code>normalizeChatRequest()</code> and runs through one <code>createChatExecutor().execute()</code> loop—so failover, <code>2,048</code>-byte pre-output prefix holding, <code>1014</code> continuation caching, and account pooling work identically everywhere:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Wire Protocol</th><th scope="col">Ingress Contract</th><th scope="col">Auth &amp; Secret Hygiene</th><th scope="col">Hard Protocol-Specific Edge Cases Solved</th></tr></thead><tbody><tr><td><strong>OpenAI Chat &amp; Responses</strong></td><td><code>src/openai-contract.mjs</code></td><td><code>Authorization: Bearer</code></td><td>Preserves <code>{ namespace, name }</code> tool identities (<code>responses-tool-namespaces.mjs</code>); <code>stream_options.include_usage</code> emits <code>usage: null</code> mid-stream, non-null only on final <code>choices: []</code> chunk</td></tr><tr><td><strong>Anthropic Messages</strong> (<code>/v1/messages</code>, <code>count_tokens</code>)</td><td><code>src/anthropic-contract.mjs</code></td><td><code>x-api-key</code> or <code>Bearer</code> (rejects mismatch via <code>timingSafeEqual</code>)</td><td>Route-scoped <code>claude-*haiku*</code> / <code>sonnet</code> / <code>opus</code> aliases; ordered multi-<code>tool_result</code> expansion; <code>thinking_delta</code> + <code>signature_delta</code>; hashed <code>metadata.user_id</code> sticky affinity; fail-closed <code>400</code> on unsupported server tools</td></tr><tr><td><strong>Google Gemini Native REST</strong> (<code>/v1beta/models/*</code>)</td><td><code>src/gemini-api-contract.mjs</code></td><td><code>x-goog-api-key</code>, <code>Bearer</code>, or <code>?key=</code> (redacted from logs &amp; diagnostics)</td><td>Recursive uppercase <code>Schema</code> conversion (<code>OBJECT</code>, <code>STRING</code>), combinator-safe <code>nullable: true</code>, protobuf int64 string bounds, ID-less <code>functionCall</code> ↔ <code>functionResponse</code> pairing, dual <code>?alt=sse</code> and chunked JSON-array streaming</td></tr><tr><td><strong>MCP Streamable HTTP &amp; Stdio</strong></td><td><code>src/gateway/mcp-core.mjs</code></td><td><code>Bearer</code> + DNS-rebinding <code>Origin</code> check (HTTP)</td><td>Unkeyed ephemeral session (<code>source: &quot;mcp&quot;</code>) so stateless RPCs never pollute sticky chat sessions; <code>32 MiB</code> bounded stdio NDJSON lines</td></tr></tbody></table></div>
+<p>One subtle bug caught in <code>e1b03dc</code> illustrates why route-scoped aliasing must be isolated end-to-end: <code>RequestResumption</code> caches in-flight detached turns by request hash. Because <code>/v1/messages</code> maps <code>claude-sonnet-*</code> → <code>gemini-neon</code> and <code>/v1beta/models/*</code> maps <code>gemini-*-pro*</code> → <code>gemini-neon</code>, resumption keys had to stay alias-scoped and target paths had to block dot-segments and redact <code>?key=</code> before hitting request logs or redacted diagnostics bundles.</p>
+<h2 id="hot-path-framing-gzip-bombs-and-the-3-cjk-usage-skew">Hot-Path Framing, Gzip Bombs, and the 3× CJK Usage Skew</h2>
+<p>Three low-level byte-handling fixes round out the wire layer:</p>
+<h3 id="on-grpc-frame-assembly-and-per-push-gzip-budgets">O(n) gRPC Frame Assembly and Per-Push Gzip Budgets</h3>
+<p>Earlier versions of <code>GrpcMessageReader</code> (<code>native-wire/robin-current.mjs</code>) called <code>Buffer.concat</code> on every arriving HTTP/2 <code>DATA</code> chunk—causing quadratic copying on large frames. Moving to reader-owned chunk arrays (<code>payloadChunks.push(Buffer.from(slice))</code>) with a single final <code>Buffer.concat</code> dropped 1 MiB assembly across 64×16 KiB chunks to <strong><code>~2.2 ms</code></strong> with zero buffer aliasing against caller scratch memory (<code>v1.9.0</code> F7).</p>
+<p>When compressed gRPC frames (<code>flag === 1</code>) were added (<code>2026-12-18</code>), review caught a classic amplification vector: a tiny compressed frame can inflate into a multi-hundred-megabyte gzip bomb. Passing <code>{ maxOutputLength: remainingBytes }</code> directly into <code>zlib.gunzipSync</code> and deducting every inflated frame from a per-<code>push()</code> <code>maxDecodedBytes</code> budget closes the vector in five lines:</p>
+<div class="code-block"><div class="code-head"><span>js · native-wire/robin-current.mjs</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="js · native-wire/robin-current.mjs code block"><code>/** gzip-compressed gRPC message payloads stay bounded per frame and per push() output budget. */
+#decodeFrame(payload, remainingBytes) {
+  if (!this.expectedCompressed) return payload;
+  if (payload.length === 0) throw new Error(&#39;Compressed gRPC frame is empty&#39;);
+  if (remainingBytes &lt; 1) throw new RangeError(&#39;gRPC decoded frame budget exceeded&#39;);
+  return zlib.gunzipSync(payload, { maxOutputLength: remainingBytes });
+}</code></pre></div>
+<h3 id="the-utf-16-length-vs-utf-8-byte-3-cjk-usage-skew-issue-72">The UTF-16 <code>.length</code> vs. UTF-8 Byte 3× CJK Usage Skew (Issue #72)</h3>
+<p>Because ordinary upstream turns do not return token counts, <code>src/openai-usage.mjs</code> emits explicitly labeled estimates (<code>estimated: true</code>, <code>X-Gemini-Usage: estimated</code>) using <code>CHARS_PER_TOKEN = 3.5</code> and <code>TOKENS_PER_IMAGE = 258</code>.</p>
+<p>Until <code>be66290</code> (Issue <code>#72</code>), input prompts were measured with JavaScript <code>.length</code> (UTF-16 code units) while completion outputs and prefix-cache deltas were measured with <code>Buffer.byteLength(..., &#39;utf8&#39;)</code>. On Chinese, Japanese, or Korean text, each character is 1 UTF-16 code unit but 3 UTF-8 bytes—creating a <strong>3× asymmetry</strong> between identical prompts and replies, and allowing <code>cached_tokens</code> to exceed <code>prompt_tokens</code> (clamping uncached input to <code>0</code>).</p>
+<p>Unifying every estimator across core, OpenCode, and Pi onto <code>Buffer.byteLength(..., &#39;utf8&#39;)</code> and clamping <code>cachedTokens = Math.min(prompt, rawCachedTokens)</code> restored parity across ASCII and CJK turns—verified immediately when <code>scripts/verify-prompt-byte-limit.mjs</code> caught the one remaining <code>.length</code> test assertion (<code>81b19ce</code>).</p>
+<blockquote><span class="callout-title">NOTE</span><p><strong>The unifying pattern across all six fixes:</strong> Never trust that an upstream LLM stream is append-only, well-formed, or UTF-16-aligned. Hold uncommitted transitions behind bounded byte/state gates (<code>PREFIX_BYTES</code>, <code>deferToolCalls</code>, <code>classifyCallerResultWire</code>, <code>maxDecodedBytes</code>), keep every wire protocol feeding one canonical core, and fail closed the instant invariants break.</p></blockquote>
+<p><em>Part of the Gemini App2API engineering series — see also <a href="/notes/zero-dependency-http2-llm-gateway/">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</a> and <a href="/notes/prefix-caching-quota-control-and-upstream-drift/">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</a>.</em></p>
+                    <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+            <div><a href="/notes/zero-dependency-http2-llm-gateway/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</span></a></div>
+            <div class="sm:text-right"><a href="/notes/prefix-caching-quota-control-and-upstream-drift/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</span></a></div>
+        </nav>
+                </div>
+                <aside class="hidden lg:block sticky top-28 self-start">
+            <p class="text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-3">On this page</p>
+            <nav aria-label="Table of contents" class="note-toc">
+                <a href="#mid-turn-same-id-snapshot-revisions-issue-11" class="">Mid-Turn Same-ID Snapshot Revisions (Issue #11)</a>
+                <a href="#inline-backticks-on-cursors-and-rejecting-scope-creep-issue-10" class="">Inline Backticks, O(n) Cursors, and Rejecting Scope Creep (Issue #10)</a>
+                <a href="#hallucinated-wire-blocks-and-sse-tool-batch-atomicity" class="">Hallucinated Wire Blocks and SSE Tool-Batch Atomicity</a>
+                <a href="#catching-zero-call-caller-tool-result-echoes" class="toc-sub">Catching Zero-Call [Caller tool result] Echoes</a>
+                <a href="#closing-the-opencode-sse-staged-tool-call-leak-issues-67-68-81" class="toc-sub">Closing the OpenCode SSE Staged Tool-Call Leak (Issues #67, #68, #81)</a>
+                <a href="#serving-four-wire-protocols-from-one-canonical-core" class="">Serving Four Wire Protocols From One Canonical Core</a>
+                <a href="#hot-path-framing-gzip-bombs-and-the-3-cjk-usage-skew" class="">Hot-Path Framing, Gzip Bombs, and the 3× CJK Usage Skew</a>
+                <a href="#on-grpc-frame-assembly-and-per-push-gzip-budgets" class="toc-sub">O(n) gRPC Frame Assembly and Per-Push Gzip Budgets</a>
+                <a href="#the-utf-16-length-vs-utf-8-byte-3-cjk-usage-skew-issue-72" class="toc-sub">The UTF-16 .length vs. UTF-8 Byte 3× CJK Usage Skew (Issue #72)</a>
+            </nav>
+            <div class="mt-6 pt-5 border-t border-white/[0.08] font-mono text-[11px] space-y-2 text-zinc-400">
+                <div><a href="./index.md" class="hover:text-cyan-400">View raw Markdown (.md) ↗</a></div>
+                <div><a href="https://github.com/ShawTim/gemini-app2api" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400">Inspect source repo ↗</a></div>
+            </div>
+        </aside>
+            </div>
+        </article>
+    </main>
+
+    <footer class="defer-section py-12 border-t border-white/[0.06] bg-black/75 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-xs font-mono text-zinc-400">
+            <div>
+                <a href="/" class="font-bold text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></a>
+                <span class="ml-3">Proof first. Claims annotate evidence.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="/notes/" class="hover:text-cyan-400">All Notes</a>
+                <a href="/feed.xml" class="hover:text-cyan-400">RSS</a>
+                <a href="/feed.json" class="hover:text-cyan-400">JSON Feed</a>
+                <a href="/llms.txt" class="hover:text-cyan-400">llms.txt</a>
+                <a href="https://github.com/ShawTim" target="_blank" rel="me noopener noreferrer" class="hover:text-cyan-400">GitHub ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const docEl = document.documentElement;
+            const skinBtns = Array.from(document.querySelectorAll('.skin-seg button[data-skin]'));
+            const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+            const origIcons = iconLinks.map((l) => l.getAttribute('href'));
+            const SR_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060706'/><rect x='18' y='18' width='64' height='64' fill='%2333ff88'/></svg>";
+            const PP_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fafaf9'/><rect x='18' y='18' width='64' height='64' fill='%23111113'/></svg>";
+            const cur = () => docEl.classList.contains('showroom') ? 'showroom' : docEl.classList.contains('paper') ? 'paper' : 'dark';
+            function apply(mode) {
+                docEl.classList.toggle('showroom', mode === 'showroom');
+                docEl.classList.toggle('paper', mode === 'paper');
+                skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === mode)));
+                iconLinks.forEach((l, i) => l.setAttribute('href', mode === 'showroom' ? SR_ICON : mode === 'paper' ? PP_ICON : origIcons[i]));
+                try { localStorage.setItem('ui-mode', mode === 'dark' ? 'portfolio' : mode); } catch (e) {}
+            }
+            skinBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+                const next = btn.getAttribute('data-skin');
+                if (next === cur()) return;
+                if (!document.startViewTransition || prefersReduced) { apply(next); return; }
+                const x = e.clientX || window.innerWidth - 96, y = e.clientY || 40;
+                const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                const t = document.startViewTransition(() => apply(next));
+                t.ready.then(() => docEl.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+                )).catch(() => {});
+            }));
+            apply(cur());
+
+            // Scroll progress fallback + Showroom scroll %
+            const bar = document.getElementById('scrollProgress');
+            const pctEl = document.getElementById('srScrollPct');
+            const nativeTl = window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
+            window.addEventListener('scroll', () => {
+                const max = docEl.scrollHeight - window.innerHeight;
+                const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                if (bar && !nativeTl) bar.style.transform = `scaleX(${p})`;
+                if (pctEl && docEl.classList.contains('showroom')) pctEl.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+            }, { passive: true });
+
+            // Mobile menu
+            const btn = document.getElementById('mobileMenuBtn'), menu = document.getElementById('mobileMenu');
+            if (btn && menu) {
+                const close = (rf) => { if (menu.classList.contains('hidden')) return; menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); if (rf) btn.focus(); };
+                btn.addEventListener('click', () => { const h = menu.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!h)); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+            }
+
+            // Copy buttons on code blocks
+            document.querySelectorAll('[data-copy-code]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const code = b.closest('.code-block')?.querySelector('pre code')?.textContent;
+                    if (!code || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(code).then(() => {
+                        b.textContent = 'Copied ✓'; b.setAttribute('data-copied', 'true');
+                        setTimeout(() => { b.textContent = 'Copy'; b.removeAttribute('data-copied'); }, 1600);
+                    }).catch(() => {});
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

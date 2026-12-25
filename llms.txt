@@ -27,6 +27,19 @@
 - [Structured Profile API (api.json)](https://shawt.im/api.json): Typed JSON profile, live snapshot metrics, and capability-to-evidence links.
 - [WebMCP Browser Tools](https://shawt.im/): Exposes feature-detected W3C WebMCP tools (`query_evidence`, `switch_skin`, `get_proof_metrics`, `get_contact_options`) and a `window.shawt` DevTools console API.
 
+<!-- NOTES:START -->
+## Engineering Notes (Long-Form Write-Ups + Markdown Twins)
+
+- [All Engineering Notes](https://shawt.im/notes/) ([RSS](https://shawt.im/feed.xml) · [JSON Feed](https://shawt.im/feed.json))
+- [Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift](https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/) ([raw .md](https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/index.md)): How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.
+- [Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core](https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/) ([raw .md](https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/index.md)): How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.
+- [Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js](https://shawt.im/notes/zero-dependency-http2-llm-gateway/) ([raw .md](https://shawt.im/notes/zero-dependency-http2-llm-gateway/index.md)): Why gemini-app2api uses zero runtime deps (node:http2, node:crypto), pre-output failover, PID+inode OAuth locks, and 5 in-process npm packages.
+- [0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed](https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/) ([raw .md](https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/index.md)): Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.
+- [No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs](https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/) ([raw .md](https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/index.md)): How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.
+- [Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit](https://shawt.im/notes/canary-testing-multi-agent-visibility/) ([raw .md](https://shawt.im/notes/canary-testing-multi-agent-visibility/index.md)): How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.
+- [Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026](https://shawt.im/notes/same-dom-three-skins-zero-framework/) ([raw .md](https://shawt.im/notes/same-dom-three-skins-zero-framework/index.md)): How shawt.im morphs between an obsidian UI, monochrome TTY console, and Midori MD ruled notebook via one HTML class, View Transitions, and zero JS frameworks.
+<!-- NOTES:END -->
+
 ## Optional
 
 - [GitHub Profile](https://github.com/ShawTim): Public source repositories and commit history.

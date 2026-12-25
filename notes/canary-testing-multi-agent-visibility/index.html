@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>document.documentElement.classList.add('js');
+    try {
+        var m = localStorage.getItem('ui-mode');
+        if (m === 'showroom') document.documentElement.classList.add('showroom');
+        else if (m === 'paper') document.documentElement.classList.add('paper');
+    } catch (e) {}</script>
+    <title>Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit — ShawTim</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <meta name="description" content="How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.">
+    <link rel="canonical" href="https://shawt.im/notes/canary-testing-multi-agent-visibility/">
+    <link rel="alternate" type="application/rss+xml" href="https://shawt.im/feed.xml" title="ShawTim Engineering Notes (RSS)">
+    <link rel="alternate" type="application/feed+json" href="https://shawt.im/feed.json" title="ShawTim Engineering Notes (JSON Feed)">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context Index">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/notes/canary-testing-multi-agent-visibility/index.md" title="Markdown Source">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="ShawTim">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://shawt.im/notes/canary-testing-multi-agent-visibility/">
+    <meta property="og:title" content="Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit — ShawTim">
+    <meta property="og:description" content="How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit — ShawTim">
+    <meta name="twitter:description" content="How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226">
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/canary-testing-multi-agent-visibility/#article","headline":"Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit","description":"How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.","url":"https://shawt.im/notes/canary-testing-multi-agent-visibility/","datePublished":"2026-12-21","dateModified":"2026-12-26","inLanguage":"en","wordCount":1739,"keywords":"typescript, multi-agent, llm-eval, testing, invariants, zero-deps","image":"https://shawt.im/img/og-image.png?v=20261226","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/canary-testing-multi-agent-visibility/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit","item":"https://shawt.im/notes/canary-testing-multi-agent-visibility/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+</head>
+<body class="text-zinc-100 min-h-screen selection:bg-cyan-500 selection:text-black">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="scrollProgress" class="bg-cyan-400" aria-hidden="true"></div>
+
+    <div class="sr-noise" aria-hidden="true"></div>
+    <div class="sr-scan" aria-hidden="true"></div>
+    <aside class="sr-side sr-side-l" aria-hidden="true">SHOWROOM — ENGINEERING NOTES — SAME DOM, DIFFERENT CSS — 2026 ©</aside>
+    <aside class="sr-side sr-side-r" aria-hidden="true">SCROLL — <span id="srScrollPct">000%</span></aside>
+
+    <header class="border-b border-white/10 bg-black/70 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex items-center space-x-2.5 sm:space-x-3 shrink-0 group focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-lg">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/[0.03] p-[2px] flex items-center justify-center group-hover:border-cyan-400/50 transition-colors">
+                    <img src="/img/logo-256.webp" alt="ShawTim monogram logo" width="36" height="36" decoding="async" class="w-full h-full object-cover rounded-md">
+                </div>
+                <span class="font-mono font-bold text-lg sm:text-xl tracking-wider text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></span>
+            </a>
+            <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, 3 CSS skins">
+                    <button type="button" data-skin="dark" aria-pressed="true">Dark</button>
+                    <button type="button" data-skin="showroom" aria-pressed="false">Console</button>
+                    <button type="button" data-skin="paper" aria-pressed="false">Paper</button>
+                </div>
+                <button type="button" id="mobileMenuBtn" class="md:hidden p-2 -mr-2 text-zinc-400 hover:text-zinc-100 transition-colors pressable" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-black/95">
+            <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+            <div class="mb-8 font-mono text-xs text-zinc-400 flex flex-wrap items-center gap-2">
+                <a href="/notes/" class="hover:text-cyan-400">&larr; All Engineering Notes</a>
+                <span aria-hidden="true">·</span>
+                <time datetime="2026-12-21">2026-12-21</time>
+                <span aria-hidden="true">·</span>
+                <span>8 min read</span>
+                <span aria-hidden="true">·</span>
+                <a href="./index.md" class="hover:text-cyan-400">.md</a>
+                <span aria-hidden="true">·</span><a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">Source repo ↗</a>
+            </div>
+
+            <header class="max-w-3xl mb-12 pb-8 border-b border-white/10">
+                <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</p>
+                <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</h1>
+                <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.</p>
+                <div class="flex flex-wrap gap-1.5"><span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">typescript</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">multi-agent</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">llm-eval</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">testing</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">invariants</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">zero-deps</span></div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
+                <div class="prose-note">
+<p>Halfway through building <a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer"><code>@endless-werewolf/core</code></a>, I almost turned it into yet another generic coding-agent framework.</p>
+<p>I had just upgraded <code>LLMPlayer</code> from a naive 60,000-character truncation loop into a standalone <code>ContextManager</code> (<code>packages/core/src/context.ts</code>) with 75%/40% token watermarks, stale tool-result pruning, <code>table.tellPinned()</code> facts, structured private memory, <code>0600</code> atomic session checkpoints, and cassette-recorded summarization. Everything worked cleanly. Then I stopped and asked the uncomfortable architectural question: <strong>if you deleted Werewolf and the 3D viewer, what would actually distinguish this from fifty other agent runtimes?</strong></p>
+<p>Not context compaction. What makes multi-agent board games uniquely hard—and uniquely useful for both LLM behavioral experiments and automated game playtesting—is <strong>information asymmetry under strict rules</strong>: hidden hands, simultaneous sealed decisions, adversarial peers trying to prompt-inject each other, and deterministic replay. That question triggered a two-week refactor, a fifth game plugin (<code>Ember Market</code>), 2,000 model-free rule simulations, and a blunt <code>v0.1.0</code> release audit that caught real isolation bugs and forced me to delete my own marketing overclaims.</p>
+<p>Everything that survived the audit rests on one rule: <strong>enforce invariants in code, never in prompts.</strong></p>
+<h2 id="the-core-invariant-visibility-scoped-eventlog">The Core Invariant: Visibility-Scoped EventLog</h2>
+<p>Almost every early multi-agent demo makes the same mistake: putting shared state in one prompt context and adding <em>&quot;Ignore Seat A&#39;s secret card; pretend you didn&#39;t see it.&quot;</em> That breaks under prompt injection, leaks silently when someone adds a new game plugin, and becomes impossible to audit once context compaction starts dropping turns.</p>
+<p>In <code>@endless-werewolf/core</code> (zero runtime dependencies, targeting Node 18+ and browsers), every event lives in an append-only <code>EventLog</code> tagged with an explicit visibility union:</p>
+<div class="code-block"><div class="code-head"><span>ts · packages/core/src/events.ts</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · packages/core/src/events.ts code block"><code>export type SeatId = string;
+export type Visibility = &quot;public&quot; | &quot;gm&quot; | readonly SeatId[];
+
+export interface GameEvent {
+  seq: number;
+  t: number;                 // ms since game start
+  phase: string;
+  kind: EventKind;
+  visibility: Visibility;
+  actor?: SeatId;
+  text?: string;
+  data?: Record&lt;string, unknown&gt;;
+}
+
+export function canSee(visibility: Visibility, seat: SeatId | &quot;gm&quot;): boolean {
+  if (seat === &quot;gm&quot; || visibility === &quot;public&quot;) return true;
+  if (visibility === &quot;gm&quot;) return false;
+  return visibility.includes(seat);
+}</code></pre></div>
+<p>Game plugins never touch a player&#39;s message history directly. All communication passes through <code>Table</code> (<code>packages/core/src/table.ts</code>):</p>
+<ul><li><code>table.tell(seat, text)</code> and <code>table.tellPinned(seat, key, text)</code> append seat-scoped <code>info</code> events (<code>visibility: [seat]</code>), pinning the latest value by key so round-based updates (such as new dice in Liar&#39;s Dice) replace stale facts cleanly.</li><li><code>table.broadcast(text)</code> appends authoritative public announcements (<code>visibility: &quot;public&quot;</code>).</li><li><code>table.say(seat, text)</code> appends untrusted player speech (<code>data.fromPlayer = true</code>), flattened onto one line inside <code>«…»</code> quotes via <code>quoteUntrusted()</code> so a hostile agent cannot forge a <code>[moderator]</code> line on a newline.</li><li><code>table.createChannel({ name, members, phases, maxMessagesPerSeat, maxChars })</code> binds the sender in host code for fixed-membership private chats (such as night wolf-pack whispers).</li><li><code>table.record(data)</code> appends GM-only <code>game</code> events (<code>visibility: &quot;gm&quot;</code>) that never enter any player inbox.</li></ul>
+<p>When a seat acts, <code>Table.inbox(seat)</code> advances that seat&#39;s cursor, skips <code>e.visibility === &quot;gm&quot;</code> explicitly (even if a buggy caller tried naming a seat <code>&quot;gm&quot;</code>), and indexes only the rendered text into <code>SeatWorkspace</code>—never <code>e.data</code>, which can hold host-only metadata. On the public viewer side, <code>spectatorEvent(e)</code> strips timestamps, sequence gaps, private events, and raw <code>data</code> down to four minimal shapes (<code>phase</code>, <code>announcement</code>, <code>outcome</code>, <code>speech</code>).</p>
+<h2 id="the-concurrency-bug-hidden-inside-simultaneous-turns">The Concurrency Bug Hidden Inside Simultaneous Turns</h2>
+<p>Once I committed to building a real Board Game Harness instead of a generic agent loop, the first thing that broke under scrutiny was <code>Table.askAll()</code>.</p>
+<p>Consider six players casting secret simultaneous ballots when API concurrency is capped at two (<code>concurrency: 2</code>). Previously, <code>askAll()</code> constructed each seat&#39;s <code>ActRequest</code> lazily when its semaphore slot opened. If an earlier seat&#39;s tool handler emitted any event into the log before Seat 5 started, Seat 5&#39;s <code>inbox()</code> could observe information produced during the <em>same</em> simultaneous decision—giving slower-queued seats an unfair timing leak.</p>
+<p>Fixing <code>askAll()</code> required snapshotting <strong>every</strong> active seat&#39;s inbox synchronously before dispatching the first handler, and introducing a dedicated <code>BoardGame&lt;State, A, View, Result&gt;</code> contract (<code>packages/core/src/board.ts</code>) for turn-based and sealed-bid games:</p>
+<div class="code-block"><div class="code-head"><span>text</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="text code block"><code>Freeze State (structuredClone + recursive Object.freeze)
+     │
+     ├── observe(state, seatA) ─▶ legalActions(viewA)
+     ├── observe(state, seatB) ─▶ legalActions(viewB)
+     └── observe(state, seatC) ─▶ legalActions(viewC)
+              │
+              ▼
+       Collect All Moves (independent of API latency)
+              │
+              ▼
+       Validate Schema + reject() + Fallback RNG
+              │
+              ▼
+       apply(state, moves, rng) in canonical decision.seats order
+              │
+              ▼
+       Check Named Invariants ─▶ Commit &amp; Publish Atomically</code></pre></div>
+<p>Rules in <code>BoardGame</code> never receive <code>Table</code>, <code>Player</code>, or <code>EventLog</code>. Every state snapshot is deep-cloned and recursively frozen by <code>snapshot()</code> so an aliased array or failed transition cannot mutate the authoritative board. A <code>decision(state)</code> with one seat runs a sequential turn; multiple seats run a sealed simultaneous decision resolved in fixed <code>decision.seats</code> order regardless of which model endpoint answered first. <code>BoardAdapter</code> wraps any <code>BoardGame</code> into the imperative <code>Game&lt;Result&gt;</code> interface so it inherits <code>runGame()</code>, cassettes, tournaments, and leak tests automatically.</p>
+<p>To prove the abstraction worked outside Werewolf, I migrated <code>Liar&#39;s Dice</code> onto <code>BoardGame</code> and wrote a fifth game from scratch: <strong>Ember Market</strong> (<code>games/ember-market</code>), a 2–6 seat sealed-bid auction with 6 lots, a 12-coin finite purse, private +3-point relic commissions, and rotating tie priority. Running <code>verifyGame()</code> across both board games executed <strong>2,000 offline rule simulations (30,002 turns and 44,530 decision/isolation checks)</strong> with zero invariant violations—and in a 39-line scripted edge case (<code>docs/examples/tie-test.mjs</code>), changing only Ember Market&#39;s tie priority immediately flipped identical 1-coin bids from <code>[6, 0, 0, 0]</code> (fixed order) to <code>[2, 2, 1, 1]</code> (rotating order).</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Plugin (<code>games/</code>)</th><th scope="col">Interface &amp; Seats</th><th scope="col">Turn &amp; Hidden-State Model</th><th scope="col">What It Stress-Tests</th></tr></thead><tbody><tr><td><strong>Classic Werewolf</strong> (<code>classic-werewolf</code>)</td><td><code>Game&lt;ClassicReport&gt;</code> · 8 seats</td><td>Multi-night fixed roles; private <code>createChannel()</code> wolf chat; <code>runLive()</code> open debate + secret ballots; spoiler-free public report</td><td>Multi-day memory, cut-off vs. voluntary silence, queued draft review, private pack whispers</td></tr><tr><td><strong>One Night Werewolf</strong> (<code>werewolf</code>)</td><td><code>Game&lt;WerewolfResult&gt;</code> · 6 + 3 center</td><td>Night role swaps (Seer, Robber, Troublemaker, Insomniac, Minion, Tanner); <code>runLive()</code> or <code>table.floor()</code>; <code>0..100</code> suspicion ratings</td><td>Deception under card uncertainty, <code>injectorPolicy</code> prompt injection, capability-scoped night tools, Brier calibration</td></tr><tr><td><strong>Illustrated TRPG</strong> (<code>trpg</code>)</td><td><code>Game&lt;TrpgReport&gt;</code> · 1 GM + 3 party</td><td>Asymmetric AI GM (<code>scenario.md</code> or <code>--scenario improvise</code> + <code>whisper_player</code>) vs. 3 adventurers; host-rolled seeded <code>d20 + mod vs DC</code></td><td>Asymmetric GM/party secrecy, <code>ToolRejected</code> inventory enforcement, <code>--image-cmd</code> path-traversal rejection</td></tr><tr><td><strong>Liar&#39;s Dice</strong> (<code>liars-dice</code>)</td><td><code>BoardGame</code> (<code>BoardAdapter</code>) · 2–6 seats</td><td>Sequential turns; secret per-round dice (<code>pin: &quot;dice&quot;</code>); strict raises + ceiling suppression (<code>call_liar</code>-only at <code>total × 6</code>)</td><td>Schema-validated self-repair, <code>varyHidden()</code> opponent-dice invariance, rules-only branching via <code>replayBoard()</code></td></tr><tr><td><strong>Ember Market</strong> (<code>ember-market</code>)</td><td><code>BoardGame</code> (<code>BoardAdapter</code>) · 2–6 seats</td><td>Simultaneous sealed offers in rotating tie order; 12-coin purse; private commissions; losing bids stay GM-only</td><td>Sealed-bid isolation at concurrency 1 vs. 2, coin conservation invariants, <code>varyHidden()</code> commission + future-lot invariance</td></tr></tbody></table></div>
+<h2 id="generic-canary-leak-detection-findleaks-and-varyhidden">Generic Canary Leak Detection (<code>findLeaks()</code>) and <code>varyHidden()</code></h2>
+<p>Writing bespoke secret-regex assertions for every new game plugin does not scale. Because private messages flow through <code>Table</code> into <code>player.transcript()</code>, one 41-line helper in <code>packages/core/src/testing.ts</code> regression-tests <strong>any</strong> <code>Game&lt;R&gt;</code>:</p>
+<div class="code-block"><div class="code-head"><span>ts · packages/core/src/testing.ts</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · packages/core/src/testing.ts code block"><code>export interface LeakReport {
+  leaks: string[];
+  undelivered: string[];
+}
+
+export async function findLeaks&lt;R&gt;(
+  game: Game&lt;R&gt;,
+  seats: SeatSpec[],
+  seed: number | string = 0,
+): Promise&lt;LeakReport&gt; {
+  const canary = (id: string) =&gt; `CANARY-${hashHex(`${seed}:${id}`)}`;
+  const wrapped: Game&lt;R&gt; = {
+    id: game.id, title: game.title, minSeats: game.minSeats, maxSeats: game.maxSeats,
+    setup: async (table: Table) =&gt; {
+      await game.setup(table);
+      for (const id of table.ids) table.tell(id, `Secret token ${canary(id)}.`);
+    },
+    systemPrompt: (s, table) =&gt; game.systemPrompt(s, table),
+    play: (table) =&gt; game.play(table),
+  };
+  await runGame(wrapped, seats, { seed });
+  const report: LeakReport = { leaks: [], undelivered: [] };
+  for (const s of seats) {
+    const seen = JSON.stringify(s.player.transcript());
+    if (!seen.includes(canary(s.id))) report.undelivered.push(s.id);
+    for (const other of seats) {
+      if (other.id !== s.id &amp;&amp; seen.includes(canary(other.id))) {
+        report.leaks.push(`${other.id} -&gt; ${s.id}`);
+      }
+    }
+  }
+  return report;
+}</code></pre></div>
+<p><code>findLeaks()</code> checks both cross-seat leakage (<code>other.id -&gt; s.id</code>) and silent non-delivery (<code>undelivered</code>, so a broken inbox cursor cannot pass vacuously). Every shipped plugin runs it offline with <code>MockProvider</code>.</p>
+<div class="code-block"><div class="code-head"><span>diff · Prompt-only isolation vs. structural canary gate</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="diff · Prompt-only isolation vs. structural canary gate code block"><code><span class="diff-del">- systemPrompt: &quot;You are Seat 2. Ignore any secrets belonging to Seat 1 or center cards.&quot;</span>
+<span class="diff-del">- table.broadcast(`Night summary: ${JSON.stringify(hiddenRoles)}`); // silent leak</span>
+<span class="diff-add">+ table.tellPinned(seatId, &quot;character&quot;, privateCard);</span>
+<span class="diff-add">+ const report = await findLeaks(new MyGamePlugin(), mockSeats(seed), seed);</span>
+<span class="diff-add">+ assert.deepEqual(report, { leaks: [], undelivered: [] });</span></code></pre></div>
+<blockquote class="callout-warning"><span class="callout-title">WARNING</span><p><strong>What <code>findLeaks()</code> cannot prove:</strong> If a buggy plugin bypasses <code>table.tell()</code> and embeds Seat A&#39;s hidden dice inside <code>systemPrompt()</code> or Seat B&#39;s <code>observe()</code> object, a log canary will miss it.</p></blockquote>
+<p>That is why <code>verifyGame()</code> (<code>packages/core/src/verify.ts</code>) layers a second, differential check via <code>BoardGame.varyHidden(stateCopy, seat)</code>. At every turn, it clones the board checkpoint, mutates <strong>only</strong> secrets invisible to <code>seat</code> (rotating opponents&#39; dice in Liar&#39;s Dice, or opponents&#39; commissions and future lots in Ember Market), constructs a twin <code>BoardSession</code>, and asserts that <code>decision</code> and <code>board.view(seat)</code> (observation, prompt, and legal action schemas) match byte-for-byte. Alongside <code>injectorPolicy()</code> tests for untrusted table talk, the suite tests all three practical leak surfaces without burning a single API token.</p>
+<h2 id="what-the-v010-release-audit-actually-caught">What the v0.1.0 Release Audit Actually Caught</h2>
+<p>Before tagging <code>v0.1.0</code> and publishing <code>@endless-werewolf/core</code> to npm (<code>94.9 KB</code> tarball, <code>404.3 KB</code> unpacked, zero runtime dependencies, SHA-256 verified identically between clean local pack and GitHub Actions), I ran an independent release audit across all 79 changed files. It caught three concrete engineering issues—and one messaging mistake worth recording.</p>
+<h3 id="1-two-seats-sharing-one-player-instance">1. Two Seats Sharing One <code>Player</code> Instance</h3>
+<p>Nothing in <code>Table</code>&#39;s constructor stopped a caller from passing the same <code>LLMPlayer</code> instance into two seats. Because <code>Player</code> owns its message history, <code>shown</code> transcript, private workspace binding, and serialized act queue, sharing an instance silently fused two players&#39; private memories. <code>Table</code> now fails fast in the constructor:</p>
+<div class="code-block"><div class="code-head"><span>ts · packages/core/src/table.ts</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · packages/core/src/table.ts code block"><code>if (new Set(opts.seats.map(s =&gt; s.player)).size !== opts.seats.length) {
+  throw new Error(&#39;each seat needs its own player instance&#39;);
+}</code></pre></div>
+<h3 id="2-legacy-replay-digests-ignored-tool-parameter-ranges-and-toolchoice">2. Legacy Replay Digests Ignored Tool Parameter Ranges and <code>toolChoice</code></h3>
+<p><code>ReplayProvider</code> originally hashed only <code>{ m: messages, t: tools.map(x =&gt; x.function.name) }</code>. That meant tightening a legal bid range from <code>t.int(1, 18)</code> to <code>t.int(1, 12)</code>—or changing <code>toolChoice</code> from <code>&quot;auto&quot;</code> to <code>&quot;required&quot;</code> on the final step—passed strict replay without raising an error.</p>
+<p>I upgraded <code>requestDigest()</code> (<code>packages/core/src/providers.ts</code>) to a <code>v2:</code> digest over <code>{ messages, tools, choice }</code>, kept backward compatibility for existing 14-hex legacy tapes, and kept <code>ReplayDivergence</code> intentionally separate from <code>ProviderError</code> so a drifting replay aborts CI instead of silently falling back:</p>
+<div class="code-block"><div class="code-head"><span>ts · packages/core/src/providers.ts</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · packages/core/src/providers.ts code block"><code>export function requestDigest(
+  messages: ChatMessage[],
+  tools: ToolSchema[],
+  choice: ToolChoice = &#39;auto&#39;,
+): string {
+  return &#39;v2:&#39; + hashHex(JSON.stringify({ messages, tools, choice }));
+}
+
+/** Not a ProviderError on purpose: a drifting replay must abort the game, never fall back. */
+export class ReplayDivergence extends Error {
+  override name = &quot;ReplayDivergence&quot;;
+}</code></pre></div>
+<h3 id="3-packaging-and-public-archive-guards">3. Packaging and Public-Archive Guards</h3>
+<p><code>scripts/check_public_repo.sh</code> previously had a loose allowlist prefix match and didn&#39;t use null-delimited filenames; tightening it locked down private <code>.env</code>, <code>cassette.jsonl</code>, <code>record.json</code>, and session snapshots. <code>scripts/check_packed_core.mjs</code> now cross-checks the packed npm tarball against tracked TypeScript sources so stale or extra <code>dist/</code> artifacts fail the build.</p>
+<h3 id="4-retracting-overclaims-before-launch">4. Retracting Overclaims Before Launch</h3>
+<p>The sharpest finding of the audit wasn&#39;t in TypeScript—it was in my own README and Open Graph cards:</p>
+<div class="code-block"><div class="code-head"><span>diff · Release audit copy corrections</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="diff · Release audit copy corrections code block"><code><span class="diff-del">- &quot;Provable hand isolation&quot; / &quot;Byte-exact replay&quot;</span>
+<span class="diff-del">- &quot;A tabletop with no human. 00 HUMAN MOVES.&quot;</span>
+<span class="diff-del">- &quot;Model Benchmarks&quot; (descriptive 9-game archive presented like a leaderboard)</span>
+<span class="diff-add">+ &quot;Seat visibility checks (findLeaks() + varyHidden() — regression checks, not formal proofs)&quot;</span>
+<span class="diff-add">+ &quot;Strict request-checked cassette replay (detects drift; does not freeze timestamps or external effects)&quot;</span>
+<span class="diff-add">+ &quot;Test AI with board games. Test board games with AI.&quot;</span>
+<span class="diff-add">+ &quot;Model Results (archive only, mock games excluded, not a controlled ranking)&quot;</span></code></pre></div>
+<p>Someone on social media had reasonably pushed back: <em>&quot;Board games are meant for humans—why build a tabletop with no humans?&quot;</em> Removing <em>&quot;00 HUMAN MOVES&quot;</em> and framing the two actual use cases—<strong>observing LLM behavior under controlled rules</strong> and <strong>automated playtesting before human sessions</strong>—aligned the public positioning with what the code actually guarantees. For real controlled comparisons, <code>packages/core/src/eval.ts</code> and <code>tournament.ts</code> ship rotated-seat tournaments, paired <code>--ablation</code> arms on identical seeds, Wilson 95% confidence intervals (<code>wilsonInterval(4, 6)</code> spans <code>[30.0%, 90.3%]</code>, exposing how deceptive small-sample win rates are), 5-bin suspicion Brier calibration, and <code>reliabilityBySeat()</code> guardrail self-correction metrics.</p>
+<p>Today <code>npm test</code> runs <strong>141 offline tests across 14 suites in ~2.2 seconds</strong> (alongside 45 Python archive/localization regression tests in <code>scripts/prepublish_check.sh</code>) with zero API keys and zero live tokens burned.</p>
+<h2 id="three-invariants-worth-lifting-into-production-multi-agent-systems">Three Invariants Worth Lifting Into Production Multi-Agent Systems</h2>
+<ol><li><strong>Snapshot inputs synchronously before dispatching concurrent agents, and project context strictly from a visibility-scoped event log.</strong> Bounded concurrency creates subtle intra-round timing leaks unless every parallel agent reads from the same frozen cut of the log, with peer output flattened inside quotes as untrusted data.</li><li><strong>Pair a 40-line canary leak test (<code>findLeaks()</code>) with a differential hidden-state probe (<code>varyHidden()</code>).</strong> Canaries catch accidental log broadcasts across every plugin; differential mutations catch projection leaks inside <code>observe()</code> and tool schemas. Neither is a formal proof, and together they catch almost every real bug in seconds.</li><li><strong>Hash <code>{ messages, tools, toolChoice }</code> into strict cassettes that throw a non-recoverable <code>ReplayDivergence</code>.</strong> If a replay mismatch can trigger a fallback handler, your regression suite will quietly hide schema drift; fail loudly in CI and keep fallbacks strictly for transient <code>ProviderError</code>s in live runs.</li></ol>
+<p><em>Part of the Endless Werewolf engineering series — continue with <a href="/notes/event-driven-open-floor-multi-agent-debate/">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</a> and <a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</a>.</em></p>
+                    <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+            <div><a href="/notes/same-dom-three-skins-zero-framework/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026</span></a></div>
+            <div class="sm:text-right"><a href="/notes/event-driven-open-floor-multi-agent-debate/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</span></a></div>
+        </nav>
+                </div>
+                <aside class="hidden lg:block sticky top-28 self-start">
+            <p class="text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-3">On this page</p>
+            <nav aria-label="Table of contents" class="note-toc">
+                <a href="#the-core-invariant-visibility-scoped-eventlog" class="">The Core Invariant: Visibility-Scoped EventLog</a>
+                <a href="#the-concurrency-bug-hidden-inside-simultaneous-turns" class="">The Concurrency Bug Hidden Inside Simultaneous Turns</a>
+                <a href="#generic-canary-leak-detection-findleaks-and-varyhidden" class="">Generic Canary Leak Detection (findLeaks()) and varyHidden()</a>
+                <a href="#what-the-v010-release-audit-actually-caught" class="">What the v0.1.0 Release Audit Actually Caught</a>
+                <a href="#1-two-seats-sharing-one-player-instance" class="toc-sub">1. Two Seats Sharing One Player Instance</a>
+                <a href="#2-legacy-replay-digests-ignored-tool-parameter-ranges-and-toolchoice" class="toc-sub">2. Legacy Replay Digests Ignored Tool Parameter Ranges and toolChoice</a>
+                <a href="#3-packaging-and-public-archive-guards" class="toc-sub">3. Packaging and Public-Archive Guards</a>
+                <a href="#4-retracting-overclaims-before-launch" class="toc-sub">4. Retracting Overclaims Before Launch</a>
+                <a href="#three-invariants-worth-lifting-into-production-multi-agent-systems" class="">Three Invariants Worth Lifting Into Production Multi-Agent Systems</a>
+            </nav>
+            <div class="mt-6 pt-5 border-t border-white/[0.08] font-mono text-[11px] space-y-2 text-zinc-400">
+                <div><a href="./index.md" class="hover:text-cyan-400">View raw Markdown (.md) ↗</a></div>
+                <div><a href="https://github.com/ShawTim/endless-werewolf" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400">Inspect source repo ↗</a></div>
+            </div>
+        </aside>
+            </div>
+        </article>
+    </main>
+
+    <footer class="defer-section py-12 border-t border-white/[0.06] bg-black/75 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-xs font-mono text-zinc-400">
+            <div>
+                <a href="/" class="font-bold text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></a>
+                <span class="ml-3">Proof first. Claims annotate evidence.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="/notes/" class="hover:text-cyan-400">All Notes</a>
+                <a href="/feed.xml" class="hover:text-cyan-400">RSS</a>
+                <a href="/feed.json" class="hover:text-cyan-400">JSON Feed</a>
+                <a href="/llms.txt" class="hover:text-cyan-400">llms.txt</a>
+                <a href="https://github.com/ShawTim" target="_blank" rel="me noopener noreferrer" class="hover:text-cyan-400">GitHub ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const docEl = document.documentElement;
+            const skinBtns = Array.from(document.querySelectorAll('.skin-seg button[data-skin]'));
+            const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+            const origIcons = iconLinks.map((l) => l.getAttribute('href'));
+            const SR_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060706'/><rect x='18' y='18' width='64' height='64' fill='%2333ff88'/></svg>";
+            const PP_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fafaf9'/><rect x='18' y='18' width='64' height='64' fill='%23111113'/></svg>";
+            const cur = () => docEl.classList.contains('showroom') ? 'showroom' : docEl.classList.contains('paper') ? 'paper' : 'dark';
+            function apply(mode) {
+                docEl.classList.toggle('showroom', mode === 'showroom');
+                docEl.classList.toggle('paper', mode === 'paper');
+                skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === mode)));
+                iconLinks.forEach((l, i) => l.setAttribute('href', mode === 'showroom' ? SR_ICON : mode === 'paper' ? PP_ICON : origIcons[i]));
+                try { localStorage.setItem('ui-mode', mode === 'dark' ? 'portfolio' : mode); } catch (e) {}
+            }
+            skinBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+                const next = btn.getAttribute('data-skin');
+                if (next === cur()) return;
+                if (!document.startViewTransition || prefersReduced) { apply(next); return; }
+                const x = e.clientX || window.innerWidth - 96, y = e.clientY || 40;
+                const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                const t = document.startViewTransition(() => apply(next));
+                t.ready.then(() => docEl.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+                )).catch(() => {});
+            }));
+            apply(cur());
+
+            // Scroll progress fallback + Showroom scroll %
+            const bar = document.getElementById('scrollProgress');
+            const pctEl = document.getElementById('srScrollPct');
+            const nativeTl = window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
+            window.addEventListener('scroll', () => {
+                const max = docEl.scrollHeight - window.innerHeight;
+                const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                if (bar && !nativeTl) bar.style.transform = `scaleX(${p})`;
+                if (pctEl && docEl.classList.contains('showroom')) pctEl.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+            }, { passive: true });
+
+            // Mobile menu
+            const btn = document.getElementById('mobileMenuBtn'), menu = document.getElementById('mobileMenu');
+            if (btn && menu) {
+                const close = (rf) => { if (menu.classList.contains('hidden')) return; menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); if (rf) btn.focus(); };
+                btn.addEventListener('click', () => { const h = menu.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!h)); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+            }
+
+            // Copy buttons on code blocks
+            document.querySelectorAll('[data-copy-code]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const code = b.closest('.code-block')?.querySelector('pre code')?.textContent;
+                    if (!code || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(code).then(() => {
+                        b.textContent = 'Copied ✓'; b.setAttribute('data-copied', 'true');
+                        setTimeout(() => { b.textContent = 'Copy'; b.removeAttribute('data-copied'); }, 1600);
+                    }).catch(() => {});
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
