@@ -2,7 +2,7 @@
 <!--
   SHAWT.IM — Proof first. Claims annotate evidence.
   Architecture: 0 runtime JS frameworks · single prebuilt CSS · 1-class Zen Garden
-  (Identity | Console via View Transitions API + @media print 3rd CV skin).
+  (Dark | Console | Paper via View Transitions API + @media print CV).
   Inspect: open DevTools Console for `window.shawt`, or fetch /llms.txt, /llms-full.txt, /api.json.
 -->
 <html lang="en">
@@ -13,7 +13,11 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>/* Mark JS-enabled for progressive reveal & apply persisted skin before first paint */
     document.documentElement.classList.add('js');
-    try { if (localStorage.getItem('ui-mode') === 'showroom') document.documentElement.classList.add('showroom'); } catch (e) {}</script>
+    try {
+        var m = localStorage.getItem('ui-mode');
+        if (m === 'showroom') document.documentElement.classList.add('showroom');
+        else if (m === 'paper') document.documentElement.classList.add('paper');
+    } catch (e) {}</script>
     <title>ShawTim — Staff-Level AI Systems Engineer</title>
 
     <!-- Favicon -->
@@ -223,11 +227,11 @@
 
     <!-- Single prebuilt stylesheet (Tailwind utilities + custom dual-skin & print CSS).
          Rebuild after edits: npx -y tailwindcss@3 -c tailwind.config.js -i input.css -o styles.css --minify -->
-    <link rel="stylesheet" href="./styles.css?v=20261225">
-    <!-- Variable Inter + JetBrains Mono -->
+    <link rel="stylesheet" href="./styles.css?v=20261225d">
+    <!-- Variable Inter + JetBrains Mono (+ Newsreader & Caveat lazy-loaded by browser only in Paper notebook skin) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
 </head>
 <body class="text-zinc-100 min-h-screen selection:bg-cyan-500 selection:text-black">
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -256,10 +260,11 @@
                 <a href="#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
-            <div class="flex items-center gap-3">
-                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, different CSS" title="Same DOM, different CSS (View Transitions)">
-                    <button type="button" id="skinIdentity" aria-pressed="true">Identity</button>
-                    <button type="button" id="skinConsole" aria-pressed="false">Console</button>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, 3 CSS skins" title="Same DOM, 3 different CSS skins (View Transitions)">
+                    <button type="button" id="skinDark" data-skin="dark" aria-pressed="true">Dark</button>
+                    <button type="button" id="skinConsole" data-skin="showroom" aria-pressed="false">Console</button>
+                    <button type="button" id="skinPaper" data-skin="paper" aria-pressed="false">Paper</button>
                 </div>
                 <button type="button" id="mobileMenuBtn" class="md:hidden p-2 -mr-2 text-zinc-400 hover:text-zinc-100 transition-colors pressable" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
                     <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -970,7 +975,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                 <div>
                     <span class="font-mono font-bold text-lg text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></span>
-                    <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Proof first. Claims annotate evidence.<span class="no-print"><br>The page itself is part of the portfolio — press <kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-zinc-200 font-mono text-[10px]">&#8984;P</kbd> for the 3rd skin (print CV).</span></p>
+                    <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Proof first. Claims annotate evidence.<span class="no-print"><br>1 DOM, 3 live skins (<span class="font-mono">Dark · Console · Paper</span>) + <kbd class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-zinc-200 font-mono text-[10px]">&#8984;P</kbd> print CV.</span></p>
                 </div>
                 <div class="md:text-right">
                     <p class="text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">// PAGE TELEMETRY</p>
@@ -1157,14 +1162,17 @@
             }
         })();
 
-        // Dual-Skin Zen Garden Controller (View Transitions circular iris morph + Showroom HUD)
+        // 3-Skin Zen Garden Controller (Dark | Console | Paper via View Transitions circular iris morph)
         const skinController = (function () {
             const docEl = document.documentElement;
-            const btnId = document.getElementById('skinIdentity');
-            const btnSr = document.getElementById('skinConsole');
+            const skinBtns = Array.from(document.querySelectorAll('.skin-seg button[data-skin]'));
             const KEY = 'ui-mode';
             const saveMode = (v) => { try { localStorage.setItem(KEY, v); } catch (e) {} };
-            const isOn = () => docEl.classList.contains('showroom');
+            const currentSkin = () => (
+                docEl.classList.contains('showroom') ? 'showroom' :
+                docEl.classList.contains('paper') ? 'paper' : 'dark'
+            );
+            const isOn = () => currentSkin() === 'showroom';
 
             // Showroom instruments (strictly paused when inactive or tab hidden)
             const statusTime = document.getElementById('srStatusTime');
@@ -1268,28 +1276,41 @@
             const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
             const origIcons = iconLinks.map((l) => l.getAttribute('href'));
             const SR_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060706'/><rect x='18' y='18' width='64' height='64' fill='%2333ff88'/></svg>";
+            const PP_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fafaf9'/><rect x='18' y='18' width='64' height='64' fill='%23111113'/></svg>";
 
-            function setMode(on) {
-                docEl.classList.toggle('showroom', on);
-                if (btnId) btnId.setAttribute('aria-pressed', String(!on));
-                if (btnSr) btnSr.setAttribute('aria-pressed', String(on));
-                document.title = on ? 'SHAWT.IM — guest console · same DOM, different CSS' : origTitle;
-                iconLinks.forEach((l, i) => l.setAttribute('href', on ? SR_ICON : origIcons[i]));
-                saveMode(on ? 'showroom' : 'portfolio');
-                if (on && !document.hidden) { gridOn(); fpsOn(); clockOn(); setVp(); }
+            function normalizeSkin(s) {
+                if (s === true || s === 'console' || s === 'showroom') return 'showroom';
+                if (s === 'paper' || s === 'light') return 'paper';
+                return 'dark';
+            }
+
+            function setMode(skin) {
+                const mode = normalizeSkin(skin);
+                docEl.classList.toggle('showroom', mode === 'showroom');
+                docEl.classList.toggle('paper', mode === 'paper');
+                skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === mode)));
+                document.title = mode === 'showroom'
+                    ? 'SHAWT.IM — guest console · same DOM, different CSS'
+                    : mode === 'paper'
+                        ? 'ShawTim — Paper Edition · same DOM, different CSS'
+                        : origTitle;
+                iconLinks.forEach((l, i) => l.setAttribute('href', mode === 'showroom' ? SR_ICON : mode === 'paper' ? PP_ICON : origIcons[i]));
+                saveMode(mode === 'dark' ? 'portfolio' : mode);
+                if (mode === 'showroom' && !document.hidden) { gridOn(); fpsOn(); clockOn(); setVp(); }
                 else { gridOff(); fpsOff(); clockOff(); }
             }
 
-            function switchSkin(on, originEvent) {
-                if (on === isOn()) return;
+            function switchSkin(skin, originEvent) {
+                const mode = normalizeSkin(skin);
+                if (mode === currentSkin()) return;
                 if (!document.startViewTransition || prefersReducedMotion) {
-                    setMode(on);
+                    setMode(mode);
                     return;
                 }
                 const x = originEvent && originEvent.clientX ? originEvent.clientX : window.innerWidth - 96;
                 const y = originEvent && originEvent.clientY ? originEvent.clientY : 40;
                 const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-                const transition = document.startViewTransition(() => setMode(on));
+                const transition = document.startViewTransition(() => setMode(mode));
                 transition.ready.then(() => {
                     docEl.animate(
                         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`] },
@@ -1298,15 +1319,14 @@
                 }).catch(() => {});
             }
 
-            if (btnId) btnId.addEventListener('click', (e) => switchSkin(false, e));
-            if (btnSr) btnSr.addEventListener('click', (e) => switchSkin(true, e));
+            skinBtns.forEach((btn) => btn.addEventListener('click', (e) => switchSkin(btn.getAttribute('data-skin'), e)));
             document.addEventListener('visibilitychange', () => {
                 if (!isOn()) return;
                 if (document.hidden) { gridOff(); fpsOff(); clockOff(); }
                 else { gridOn(); fpsOn(); clockOn(); setVp(); }
             });
-            if (isOn()) setMode(true);
-            return { switchSkin, isOn };
+            setMode(currentSkin());
+            return { switchSkin, isOn, currentSkin };
         })();
 
         // Live proof: GitHub API (6h cache, AbortSignal.timeout)
@@ -1455,7 +1475,7 @@
                     geminiApp2ApiStars: stars,
                     geminiApp2ApiForks: forks,
                     npmDownloads: npm,
-                    activeSkin: skinController.isOn() ? 'console' : 'identity',
+                    activeSkin: skinController.currentSkin() === 'showroom' ? 'console' : skinController.currentSkin(),
                     domNodes: document.querySelectorAll('*').length,
                     feeds: { llms: 'https://shawt.im/llms.txt', llmsFull: 'https://shawt.im/llms-full.txt', api: 'https://shawt.im/api.json' }
                 };
@@ -1482,9 +1502,9 @@
                     },
                     {
                         name: 'switch_skin',
-                        description: 'Switch the shawt.im Zen Garden skin between "identity" (dark editorial) and "console" (monochrome terminal) with zero DOM changes.',
-                        inputSchema: { type: 'object', properties: { skin: { type: 'string', enum: ['identity', 'console'] } }, required: ['skin'] },
-                        execute: ({ skin }) => { skinController.switchSkin(skin === 'console'); return { activeSkin: skin }; }
+                        description: 'Switch the shawt.im Zen Garden skin between "dark", "console", and "paper" with zero DOM changes.',
+                        inputSchema: { type: 'object', properties: { skin: { type: 'string', enum: ['dark', 'console', 'paper'] } }, required: ['skin'] },
+                        execute: ({ skin }) => { skinController.switchSkin(skin); return { activeSkin: skin }; }
                     },
                     {
                         name: 'get_proof_metrics',
@@ -1507,17 +1527,19 @@
                 proof: () => { const m = getProofMetrics(); console.table(m); return m; },
                 evidence: (kw) => { const r = queryEvidence(kw); console.table(r, ['name', 'proof', 'url']); return r; },
                 skin: (mode) => {
-                    const next = mode ? mode === 'console' || mode === 'showroom' : !skinController.isOn();
-                    skinController.switchSkin(next);
-                    return 'skin -> ' + (next ? 'console' : 'identity');
+                    const order = ['dark', 'showroom', 'paper'];
+                    const target = mode || order[(order.indexOf(skinController.currentSkin()) + 1) % order.length];
+                    skinController.switchSkin(target);
+                    return 'skin -> ' + (skinController.currentSkin() === 'showroom' ? 'console' : skinController.currentSkin());
                 },
                 contact: () => { const c = getContactOptions(); console.table(c); return c; }
             });
 
             if (window.console && typeof console.log === 'function') {
-                const accent = skinController.isOn() ? '#33ff88' : '#22d3ee';
+                const cur = skinController.currentSkin();
+                const accent = cur === 'showroom' ? '#33ff88' : cur === 'paper' ? '#0e7490' : '#22d3ee';
                 console.log(
-                    '%cSHAWT.IM%c  Proof first. Claims annotate evidence.\n%cTry: shawt.proof() · shawt.evidence("mcp") · shawt.skin("console") · shawt.contact()',
+                    '%cSHAWT.IM%c  Proof first. Claims annotate evidence.\n%cTry: shawt.proof() · shawt.evidence("mcp") · shawt.skin("paper"|"console"|"dark") · shawt.contact()',
                     `background:${accent};color:#041007;font-weight:700;padding:2px 6px;border-radius:3px;font-family:monospace`,
                     'color:#d4d4d8;font-family:monospace',
                     'color:#9ca3af;font-family:monospace'

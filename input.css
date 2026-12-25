@@ -710,7 +710,7 @@ html.showroom .tilt-card::before { content: none; }
 html.showroom #scrollProgress { background: var(--sr-acid); }
 html.showroom .card-media { border-color: var(--sr-line); background: var(--sr-bg); }
 html.showroom .card-media-inner { border-color: var(--sr-line); }
-html.showroom #shipped .card-media img { filter: saturate(0.28) brightness(0.84) contrast(1.06); }
+html.showroom #shipped .card-media img { filter: grayscale(1) brightness(0.78) contrast(1.08); }
 html.showroom #shipped .surface-card:hover .card-media img { filter: none; }
 html.showroom #shipped .stack-tag { background: transparent !important; border-color: var(--sr-line2) !important; color: var(--sr-mut) !important; }
 
@@ -863,6 +863,389 @@ html.showroom .cli-copy { border-color: var(--sr-line2); color: var(--sr-mut); }
 html.showroom .cli-copy:hover { border-color: var(--sr-acid); color: var(--sr-acid); }
 html.showroom footer span.font-mono.font-bold::after { content: "®"; font-size: 0.55em; vertical-align: super; color: var(--sr-acid); margin-left: 1px; }
 
+/* ============ PAPER MODE — Midori MD Ruled Engineering Notebook ============
+   3rd live skin on the exact same DOM (subtraction-first):
+   90% crisp print monograph (Newsreader + Inter + JetBrains Mono on warm
+   archival ruled paper) + 10% restrained fountain-pen / red-stamp margin notes. */
+html.paper {
+    color-scheme: light;
+    --pp-bg: #f7f4ec;
+    --pp-surface: rgba(255, 253, 248, 0.88);
+    --pp-ledger: #fbf9f2;
+    --pp-note-bg: #faf4e1;
+    --pp-ink: #1c2430;
+    --pp-ink-2: #334155;
+    --pp-mut: #5c6672;
+    --pp-rule: rgba(100, 116, 139, 0.13);
+    --pp-margin: rgba(184, 58, 45, 0.24);
+    --pp-line: rgba(28, 36, 48, 0.13);
+    --pp-line2: rgba(28, 36, 48, 0.24);
+    --pp-pen: #244c6e;
+    --pp-red: #b83a2d;
+    --pp-green: #236b47;
+    --pp-amber: #9a5b13;
+    --pp-hl: rgba(244, 208, 92, 0.34);
+    --pp-serif: 'Newsreader', 'Songti TC', 'Noto Serif TC', Georgia, serif;
+    --pp-hand: 'Caveat', 'Kaiti TC', 'STKaiti', cursive;
+}
+
+/* Whisper-soft ruled notebook paper + subtle archival margin rule */
+html.paper body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--pp-bg);
+    background-image:
+        repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 27px,
+            var(--pp-rule) 27px,
+            var(--pp-rule) 28px
+        );
+    background-attachment: local;
+    color: var(--pp-ink);
+}
+
+@media (min-width: 1120px) {
+    html.paper body {
+        background-image:
+            linear-gradient(
+                to right,
+                transparent 0,
+                transparent 60px,
+                var(--pp-margin) 60px,
+                var(--pp-margin) 61px,
+                transparent 61px,
+                transparent 65px,
+                var(--pp-margin) 65px,
+                var(--pp-margin) 66px,
+                transparent 66px
+            ),
+            repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 27px,
+                var(--pp-rule) 27px,
+                var(--pp-rule) 28px
+            );
+    }
+    html.paper body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 56px;
+        pointer-events: none;
+        z-index: 40;
+        background-image:
+            radial-gradient(circle 8px at 28px 18vh, rgba(28, 36, 48, 0.06) 0 7px, rgba(28, 36, 48, 0.14) 7px 8.2px, transparent 9px),
+            radial-gradient(circle 8px at 28px 50vh, rgba(28, 36, 48, 0.06) 0 7px, rgba(28, 36, 48, 0.14) 7px 8.2px, transparent 9px),
+            radial-gradient(circle 8px at 28px 82vh, rgba(28, 36, 48, 0.06) 0 7px, rgba(28, 36, 48, 0.14) 7px 8.2px, transparent 9px);
+    }
+}
+@media (max-width: 1119px) {
+    html.paper body {
+        background-image:
+            linear-gradient(
+                to right,
+                transparent 0,
+                transparent 10px,
+                rgba(184, 58, 45, 0.18) 10px,
+                rgba(184, 58, 45, 0.18) 11px,
+                transparent 11px
+            ),
+            repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 27px,
+                var(--pp-rule) 27px,
+                var(--pp-rule) 28px
+            );
+    }
+}
+
+html.paper ::selection { background: var(--pp-hl); color: var(--pp-ink); }
+html.paper #scrollProgress { background: var(--pp-ink); height: 2px; }
+html.paper .skip-link { background: var(--pp-ink); color: var(--pp-bg); }
+
+/* Quiet archival header */
+html.paper header {
+    background: rgba(247, 244, 236, 0.90) !important;
+    border-bottom: 1px solid var(--pp-line) !important;
+}
+html.paper #mobileMenu {
+    background: rgba(247, 244, 236, 0.98) !important;
+    border-color: var(--pp-line) !important;
+}
+html.paper .skin-seg {
+    background: rgba(28, 36, 48, 0.05);
+    box-shadow: 0 0 0 1px var(--pp-line);
+}
+html.paper .skin-seg button { color: var(--pp-mut); }
+html.paper .skin-seg button:hover { color: var(--pp-ink); }
+html.paper .skin-seg button[aria-pressed="true"] {
+    background: #fffdf8;
+    color: var(--pp-ink);
+    box-shadow: 0 1px 2px rgba(28, 36, 48, 0.08), 0 0 0 1px var(--pp-line2);
+    font-weight: 600;
+}
+
+/* Let the ruled notebook lines breathe through sections */
+html.paper .hero-bg-grid { display: none !important; }
+html.paper section.hero-sec,
+html.paper main > section,
+html.paper footer {
+    background: transparent !important;
+    border-color: rgba(28, 36, 48, 0.11) !important;
+}
+
+/* Editorial Monograph Typography (Newsreader Serif) + 10% Handwritten Margin Notes */
+html.paper h1 {
+    font-family: var(--pp-serif);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.04 !important;
+}
+html.paper h1 .hero-muted { color: var(--pp-mut) !important; font-weight: 400; }
+html.paper h1 .hero-strong {
+    color: var(--pp-ink) !important;
+    font-style: italic;
+    font-weight: 500;
+    display: inline;
+    background: linear-gradient(to bottom, transparent 58%, var(--pp-hl) 58%, var(--pp-hl) 92%, transparent 92%);
+    padding: 0 5px 1px 1px;
+}
+html.paper .hero-eyebrow {
+    font-family: var(--pp-hand);
+    font-size: 1.15rem !important;
+    letter-spacing: 0.02em;
+    text-transform: none !important;
+    color: var(--pp-red) !important;
+}
+html.paper .hero-eyebrow::before { content: "✎ Field notes — "; }
+
+/* Circled vermilion-red ink section stamps (the quiet handwritten signature) */
+html.paper .sec-num {
+    font-family: var(--pp-hand);
+    font-size: clamp(1.65rem, 2.6vw, 2.1rem);
+    width: 3rem;
+    height: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pp-red);
+    -webkit-text-stroke: 0;
+    border: 1.75px solid rgba(184, 58, 45, 0.72);
+    border-radius: 52% 48% 54% 46% / 47% 53% 47% 53%;
+    transform: rotate(-5deg);
+    line-height: 1;
+    margin-bottom: 6px;
+}
+html.paper .sec-title {
+    font-family: var(--pp-serif);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--pp-ink) !important;
+}
+html.paper h3 {
+    font-family: var(--pp-serif);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+}
+html.paper h4 {
+    font-family: var(--pp-serif);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* Archival Proof Ledger (straight, crisp, zero tilt gimmicks) */
+html.paper .proof-panel {
+    background: var(--pp-ledger);
+    border: 1px solid var(--pp-line2);
+    border-radius: 8px !important;
+    box-shadow: 0 2px 10px -6px rgba(28, 36, 48, 0.08);
+}
+html.paper .proof-row { border-color: var(--pp-line); }
+html.paper .proof-row:hover { background: rgba(28, 36, 48, 0.03); }
+html.paper .proof-row .pr-label, html.paper .proof-row .pr-meta { color: var(--pp-mut); }
+html.paper .proof-row .pr-val { color: var(--pp-ink-2); }
+html.paper .proof-row .pr-big { color: var(--pp-ink); }
+html.paper .proof-row .pr-big.is-live {
+    color: var(--pp-pen);
+    background: var(--pp-hl);
+    padding: 0 3px;
+    border-radius: 2px;
+}
+html.paper .is-live { text-decoration-color: rgba(184, 58, 45, 0.45); }
+html.paper .proof-dot { background: var(--pp-green); box-shadow: 0 0 0 3px rgba(35, 107, 71, 0.14); }
+html.paper .proof-dot.stale { background: #71717a; box-shadow: none; }
+
+/* Archival paper cards (clean hairline borders, translucent paper, zero fake tape) */
+html.paper .surface-card {
+    background-color: var(--pp-surface);
+    border: 1px solid var(--pp-line);
+    border-radius: 8px !important;
+    box-shadow: 0 1px 3px rgba(28, 36, 48, 0.04);
+}
+html.paper .surface-card:hover {
+    background-color: #fffdf9;
+    border-color: var(--pp-line2);
+    box-shadow: 0 8px 24px -14px rgba(28, 36, 48, 0.12);
+    transform: translateY(-1px);
+}
+html.paper .tilt-card::before { content: none; }
+html.paper .card-media { border-color: var(--pp-line); background: rgba(236, 231, 218, 0.55); }
+html.paper .card-media-inner { border-color: var(--pp-line); background: #fffdf8; border-radius: 5px !important; }
+html.paper .card-media img { filter: none; }
+html.paper .metric-strip > div { background: var(--pp-bg); }
+
+/* Fountain-pen charcoal primary button & crisp paper secondary button */
+html.paper .btn-primary {
+    background: var(--pp-ink) !important;
+    color: #f7f4ec !important;
+    border: 1px solid var(--pp-ink) !important;
+    border-radius: 6px !important;
+}
+html.paper .btn-primary:hover { background: #2d3748 !important; }
+html.paper .btn-secondary {
+    background: rgba(255, 253, 248, 0.85) !important;
+    color: var(--pp-ink) !important;
+    border: 1px solid var(--pp-line2) !important;
+    border-radius: 6px !important;
+}
+html.paper .btn-secondary:hover { background: #fffdf8 !important; border-color: var(--pp-ink) !important; }
+
+/* Restrained ink utility recolor maps */
+html.paper .bg-white\/\[0\.015\] { background-color: transparent !important; }
+html.paper .bg-white\/\[0\.03\], html.paper .bg-white\/\[0\.04\] { background-color: rgba(255, 253, 248, 0.72) !important; }
+html.paper .hover\:bg-white\/\[0\.08\]:hover, html.paper .hover\:bg-white\/\[0\.09\]:hover { background-color: rgba(28, 36, 48, 0.05) !important; }
+html.paper .bg-black\/35, html.paper .bg-black\/40 { background-color: rgba(236, 231, 218, 0.45) !important; }
+html.paper .bg-black\/75 { background-color: rgba(247, 244, 236, 0.75) !important; }
+html.paper .bg-cyan-500\/10 { background-color: rgba(36, 76, 110, 0.08) !important; }
+html.paper .hover\:bg-cyan-500\/20:hover { background-color: rgba(36, 76, 110, 0.14) !important; }
+html.paper .border-white\/\[0\.06\], html.paper .border-white\/\[0\.07\], html.paper .border-white\/\[0\.08\],
+html.paper .border-white\/10, html.paper .border-white\/15 { border-color: var(--pp-line) !important; }
+html.paper .border-cyan-500\/30 { border-color: rgba(36, 76, 110, 0.30) !important; }
+html.paper .divide-white\/\[0\.07\] > :not([hidden]) ~ :not([hidden]) { border-color: var(--pp-line) !important; }
+html.paper .text-zinc-50, html.paper .text-zinc-100 { color: var(--pp-ink) !important; }
+html.paper .text-zinc-200, html.paper .text-zinc-300 { color: var(--pp-ink-2) !important; }
+html.paper .text-zinc-400, html.paper .text-zinc-500 { color: var(--pp-mut) !important; }
+html.paper .hero-eyebrow { color: var(--pp-red) !important; }
+html.paper .hover\:text-zinc-100:hover { color: var(--pp-ink) !important; }
+html.paper .text-cyan-400, html.paper .text-cyan-300 { color: var(--pp-pen) !important; }
+html.paper .hover\:text-cyan-300:hover { color: var(--pp-ink) !important; }
+html.paper .text-emerald-400 { color: var(--pp-green) !important; }
+html.paper .text-amber-400 { color: var(--pp-amber) !important; }
+html.paper .text-red-400 { color: var(--pp-red) !important; }
+html.paper .stack-tag {
+    background: rgba(28, 36, 48, 0.04) !important;
+    border-color: var(--pp-line) !important;
+    color: var(--pp-ink-2) !important;
+    border-radius: 4px !important;
+}
+html.paper .cli-copy { background: #fffdf8; border-color: var(--pp-line2); color: var(--pp-mut); }
+html.paper .cli-copy:hover { color: var(--pp-ink); border-color: var(--pp-ink); }
+html.paper .cli-copy[data-copied="true"] { color: var(--pp-green); border-color: var(--pp-green); }
+
+/* Paper scrollspy (soft butter highlighter mark on active section) */
+@supports (scroll-target-group: auto) {
+    html.paper .nav-primary a:target-current {
+        color: var(--pp-ink) !important;
+        font-weight: 600;
+        background: linear-gradient(to bottom, transparent 60%, var(--pp-hl) 60%, var(--pp-hl) 95%, transparent 95%);
+    }
+}
+@supports not (scroll-target-group: auto) {
+    html.paper header nav a[aria-current="location"] {
+        color: var(--pp-ink) !important;
+        font-weight: 600;
+        background: linear-gradient(to bottom, transparent 60%, var(--pp-hl) 60%, var(--pp-hl) 95%, transparent 95%);
+    }
+}
+html.paper #mobileMenu nav a[aria-current="location"] { color: var(--pp-pen) !important; font-weight: 600; }
+
+/* Ruled notebook Capabilities Matrix */
+html.paper .matrix-wrap {
+    background: var(--pp-surface);
+    border: 1px solid var(--pp-line2);
+    border-radius: 8px !important;
+    box-shadow: 0 1px 3px rgba(28, 36, 48, 0.04);
+}
+html.paper .cap-matrix th, html.paper .cap-matrix td { border-color: var(--pp-rule); }
+html.paper .cap-matrix thead th { background: var(--pp-ledger); color: var(--pp-mut); border-bottom: 1px solid var(--pp-line2); }
+html.paper .cap-matrix tbody th { background: #fffdf8; }
+html.paper .cap-matrix thead th.cap-corner { background: var(--pp-ledger); color: var(--pp-mut); }
+html.paper .cap-matrix .cap-name { color: var(--pp-ink); }
+html.paper .cap-matrix .cap-sub { color: var(--pp-mut); }
+html.paper .cap-matrix tbody tr:hover th { background: var(--pp-note-bg); }
+html.paper .cap-matrix tbody tr:hover td { background: rgba(244, 208, 92, 0.12); }
+html.paper .cap-matrix .col-hot { background: rgba(36, 76, 110, 0.06) !important; }
+html.paper .cap-matrix thead th.col-hot, html.paper .cap-matrix thead th a:hover { color: var(--pp-pen); }
+html.paper span.m-dot, html.paper a.m-dot::after { background: var(--pp-pen); box-shadow: 0 0 0 3px rgba(36, 76, 110, 0.12); }
+html.paper span.m-dot.sup, html.paper a.m-dot.sup::after { background: transparent; border-color: var(--pp-pen); box-shadow: none; }
+html.paper .m-none { color: #94a3b8; }
+html.paper a.m-dot:focus-visible,
+html.paper .matrix-wrap:has(.matrix-scroll:focus-visible),
+html.paper .diff:has(.diff-body:focus-visible) { outline-color: var(--pp-pen); }
+
+/* Whisper-fine engineering graph paper for Code Diff + handwritten margin annotation */
+html.paper .review-tab {
+    background: var(--pp-surface);
+    border: 1px solid var(--pp-line);
+    border-radius: 6px !important;
+    color: var(--pp-mut);
+}
+html.paper .review-tab:hover { color: var(--pp-ink); border-color: var(--pp-line2); }
+html.paper .review-tab[aria-selected="true"] {
+    background: #fffdf8;
+    border-color: var(--pp-ink);
+    color: var(--pp-ink);
+    box-shadow: 0 1px 3px rgba(28, 36, 48, 0.08);
+}
+html.paper .review-tab[aria-selected="true"] .rt-num { color: var(--pp-red); font-weight: 600; }
+html.paper .diff {
+    background-color: #fffdf8;
+    background-image:
+        linear-gradient(to right, rgba(100, 116, 139, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(100, 116, 139, 0.065) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--pp-line2);
+    border-radius: 8px !important;
+    box-shadow: 0 2px 10px -6px rgba(28, 36, 48, 0.07);
+}
+html.paper .diff-hunk { background: rgba(36, 76, 110, 0.055); color: var(--pp-pen); border-color: var(--pp-line); }
+html.paper .diff-hunk.mid { border-color: var(--pp-line); }
+html.paper .diff-row .ln { color: #8b95a5; }
+html.paper .diff-row code { color: var(--pp-ink); }
+html.paper .diff-row.del { background: rgba(184, 58, 45, 0.065); }
+html.paper .diff-row.del .sign, html.paper .diff-row.del .ln { color: var(--pp-red); }
+html.paper .diff-row.del code { color: #8c2d23; text-decoration-color: rgba(184, 58, 45, 0.45); }
+html.paper .diff-row.add { background: rgba(35, 107, 71, 0.055); }
+html.paper .diff-row.add .sign { color: var(--pp-green); }
+html.paper .tk-k { color: #5b3a8c; }
+html.paper .tk-s { color: #236b47; }
+html.paper .tk-c { color: #64748b; }
+
+/* The 10% handwritten margin note inside Code Diff */
+html.paper .review {
+    background: var(--pp-note-bg);
+    border: 1px solid rgba(184, 58, 45, 0.22);
+    border-left: 2.5px solid var(--pp-red);
+    border-radius: 4px !important;
+}
+html.paper .review .review-head span:first-child {
+    font-family: var(--pp-hand);
+    font-size: 1.1rem;
+    color: var(--pp-red) !important;
+}
+html.paper .review code { color: var(--pp-ink) !important; background: rgba(255, 255, 255, 0.7); padding: 0 3px; border-radius: 3px; }
+
+/* Journey margin timeline */
+html.paper #journey { border-left: 1.5px dashed rgba(28, 36, 48, 0.26) !important; }
+html.paper #journey .bg-cyan-400 { background-color: var(--pp-red) !important; }
+html.paper #journey .bg-zinc-500 { background-color: var(--pp-pen) !important; }
+html.paper #journey p.font-mono { color: var(--pp-red) !important; }
+
 /* Respect reduced motion cleanly without hiding elements or killing subtle color feedback */
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto !important; }
@@ -878,7 +1261,7 @@ html.showroom footer span.font-mono.font-bold::after { content: "®"; font-size:
 .print-only { display: none; }
 @media print {
     @page { margin: 14mm 16mm; size: auto; }
-    html, html.showroom, body, html.showroom body {
+    html, html.showroom, html.paper, body, html.showroom body, html.paper body {
         color-scheme: light !important;
         background: #ffffff !important;
         background-image: none !important;
@@ -903,10 +1286,12 @@ html.showroom footer span.font-mono.font-bold::after { content: "®"; font-size:
         min-height: 0 !important;
         background: transparent !important;
     }
-    main > section::after, .hero-inner::after, .tilt-card::after, .tilt-card::before {
+    main > section::after, .hero-inner::after, .tilt-card::after, .tilt-card::before,
+    html.paper body::before, html.paper #shipped article.surface-card::after {
         content: none !important;
         display: none !important;
     }
+    html.paper .proof-panel { transform: none !important; }
     .surface-card, .proof-panel, .matrix-wrap, .diff, .review {
         background: #ffffff !important;
         box-shadow: none !important;
