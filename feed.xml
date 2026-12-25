@@ -22,11 +22,11 @@
       <category>nodejs</category>
     </item>
     <item>
-      <title>0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</title>
+      <title>Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes</title>
       <link>https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/</link>
       <guid isPermaLink="true">https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/</guid>
       <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
-      <description>Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.</description>
+      <description>Baseline Apple M4 MLX measurements for 6 Qwen3-1.7B-4bit agents on @endless-werewolf/core: 15 GB RAM spikes, 0/32 native decisions, and open hypotheses.</description>
       <category>Endless Werewolf</category>
       <category>mlx</category>
       <category>local-llm</category>
@@ -67,21 +67,21 @@
       <link>https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/</link>
       <guid isPermaLink="true">https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/</guid>
       <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-      <description>How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.</description>
+      <description>How virtual-clock open discussion in @endless-werewolf/core produced emergent silence in classic_000016, plus real trace data and the two-clocks boundary.</description>
       <category>Endless Werewolf</category>
       <category>multi-agent</category>
       <category>llm</category>
       <category>discrete-event</category>
       <category>typescript</category>
       <category>architecture</category>
-      <category>websockets</category>
+      <category>replay</category>
     </item>
     <item>
       <title>Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</title>
       <link>https://shawt.im/notes/canary-testing-multi-agent-visibility/</link>
       <guid isPermaLink="true">https://shawt.im/notes/canary-testing-multi-agent-visibility/</guid>
       <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-      <description>How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.</description>
+      <description>Refactoring @endless-werewolf/core into a hidden-information board game harness exposed concurrency leaks, loose replay digests, and copy overclaims.</description>
       <category>Endless Werewolf</category>
       <category>typescript</category>
       <category>multi-agent</category>

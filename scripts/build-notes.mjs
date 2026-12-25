@@ -270,9 +270,23 @@ function renderMarkdown(md) {
       continue;
     }
 
-    // Markdown table
+    // Markdown table (respects inline backticks and \| escapes inside cells)
     if (line.includes('|') && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])) {
-      const splitRow = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+      const splitRow = (r) => {
+        const s = r.trim().replace(/^\|/, '').replace(/\|$/, '');
+        const cells = [];
+        let cur = '';
+        let inCode = false;
+        for (let k = 0; k < s.length; k++) {
+          const ch = s[k];
+          if (ch === '\\' && s[k + 1] === '|' && !inCode) { cur += '|'; k++; continue; }
+          if (ch === '`') { inCode = !inCode; cur += ch; continue; }
+          if (ch === '|' && !inCode) { cells.push(cur.trim()); cur = ''; continue; }
+          cur += ch;
+        }
+        cells.push(cur.trim());
+        return cells;
+      };
       const headers = splitRow(line);
       i += 2;
       const rows = [];
@@ -379,12 +393,14 @@ function sharedShell({ title, description, canonical, ogType, ogImage, mdTwinUrl
     <meta property="og:description" content="${escapeHtml(description)}">
     <meta property="og:image" content="${escapeHtml(ogImage)}">
     <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">${articleOgTags}
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${escapeHtml(title)}">${articleOgTags}
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(description)}">
     <meta name="twitter:image" content="${escapeHtml(ogImage)}">
+    <meta name="twitter:image:alt" content="${escapeHtml(title)}">
 
     <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
     <link rel="stylesheet" href="/styles.css${CSS_VER}">
@@ -548,6 +564,7 @@ function buildArticlePage(post, prevPost, nextPost, totalNotes) {
         articleSection: post.projectGroup,
         keywords: post.tags.join(', '),
         image: post.ogImage,
+        ...(post.repo ? { isBasedOn: { '@type': 'SoftwareSourceCode', codeRepository: post.repo } } : {}),
         author: { '@type': 'Person', '@id': `${SITE}/#person`, name: 'ShawTim', url: `${SITE}/` },
         publisher: { '@type': 'Person', '@id': `${SITE}/#person`, name: 'ShawTim', url: `${SITE}/` },
         mainEntityOfPage: { '@type': 'WebPage', '@id': canonical }

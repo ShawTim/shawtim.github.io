@@ -1,114 +1,115 @@
 ---
-title: "0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed"
+title: "Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes"
 slug: "running-qwen3-1-7b-local-mlx-multi-agent-werewolf"
 date: "2026-12-23"
 updated: "2026-12-26"
-description: "Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload."
+description: "Baseline Apple M4 MLX measurements for 6 Qwen3-1.7B-4bit agents on @endless-werewolf/core: 15 GB RAM spikes, 0/32 native decisions, and open hypotheses."
 tags: ["mlx", "local-llm", "apple-silicon", "multi-agent", "tool-calling", "benchmarking"]
 project: "ENDLESS WEREWOLF · LOCAL MLX PILOT"
 repo: "https://github.com/ShawTim/endless-werewolf"
+ogImage: "https://shawt.im/img/preview-werewolf.png"
 order: 6
 ---
 
-Before spending a single Google Colab Compute Unit fine-tuning a dedicated local Werewolf model, I ran an unglamorous baseline: deploy an unmodified **Qwen3-1.7B-4bit** (`984 MB` on disk) on an Apple M4 Mac with 24 GiB unified memory via `mlx-lm 0.32.2`, connect six independent agents to [`@endless-werewolf/core`](https://github.com/ShawTim/endless-werewolf), and measure what actually breaks.
+Before spending compute fine-tuning a small local Werewolf model, I ran a zero-training baseline on an Apple M4 Mac (24 GiB unified memory) using `mlx-lm 0.32.2` and an unmodified [`mlx-community/Qwen3-1.7B-4bit`](https://huggingface.co/mlx-community/Qwen3-1.7B-4bit/tree/3b1b1768f8f8cf8351c712464f906e86c2b8269e) checkpoint (`~984 MB` on disk, pinned snapshot `3b1b1768f8f8cf8351c712464f906e86c2b8269e`), wired into [`@endless-werewolf/core`](https://github.com/ShawTim/endless-werewolf) (public Observatory at [shawt.im/endless-werewolf](https://shawt.im/endless-werewolf/)).
 
-The raw hardware numbers looked encouraging—`0.39s` cached model load and `135.2` aggregate tokens/s across six concurrent streaming clients. Then I ran the real game suite.
+The warm streaming probe looked promising: `0.39 s` cached model load and `135.2` aggregate output tokens/s across six simultaneous short-prompt clients. Running the actual game suite told a much messier story.
 
-On **Ember Market**, Qwen3-1.7B completed **10/10** decisions with zero fallbacks. On **One Night Ultimate Werewolf**, native tool calling scored **0/32**—thirty-two fallbacks out of thirty-two acts across 140 model requests, with **zero** public speeches aired. Yet the game exited cleanly with status `0` because the harness's fallback mechanism quietly filled in every failed turn. And when I tested the *exact same 1.7B model* inside the simplified local human UI (`apps/play/`), it held a 25-second Cantonese/Traditional Chinese discussion and voted without melting down.
+On **Ember Market**, Qwen3-1.7B completed **10/10** decisions with zero fallbacks. On **One Night Ultimate Werewolf**, the initial `native` tool-calling run completed **0/32** acts—zero decisions ended in an accepted terminal tool call across 140 model requests, with **32 fallbacks** and **0** public speeches aired. The process still exited with status `0` because the harness's deterministic fallback handler filled in every missed act.
 
-What broke was not just "1.7B is too dumb for Werewolf." Measuring memory, prefill latency, tool-call recovery, and schema density exposed three concrete engineering lessons that apply to anyone running small local models inside multi-agent loops.
+This note records the exact measurements, mistakes, and caveats from that local pilot. The MLX launcher and benchmark harness used here are local post-`v0.1.0` experiment scripts not yet merged into the public [`4211a992`](https://github.com/ShawTim/endless-werewolf/tree/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5) branch, so I have included self-contained reproduction steps using public `mlx_lm.server` flags and public `@endless-werewolf/core` APIs.
 
-## Why Archived Token Telemetry Mattered Before Choosing Context Sizes
+## Sizing Context Windows From Archived Frontier-Model Runs
 
-Before touching MLX, I measured actual usage across the 28 real frontier-model games already archived in `data/games/`:
+Before picking a local context budget, I checked token usage across the 28 completed matches in the [Observatory archive](https://shawt.im/endless-werewolf/) (9 One Night Werewolf, 16 Classic Werewolf, 3 Illustrated TRPG; full per-call usage comes from the local private run records, while the 9 One Night `manifest.json` summaries are published under `docs/data/games/`):
 
 | Archived Game | Sample | Avg Input Tokens | Avg Output Tokens | Avg Model Calls |
 | :--- | ---: | ---: | ---: | ---: |
-| One Night Werewolf | 9 games | 177,954 | 21,982 | 41 |
-| Classic Werewolf | 16 games | 235,639 | 15,213 | 57 |
-| Illustrated TRPG | 3 games | 209,246 | 14,210 | 34 |
+| One Night Werewolf | 9 games | 177,954 | 21,982 | 41.2 |
+| Classic Werewolf | 16 games | 235,639 | 15,213 | 57.4 |
+| Illustrated TRPG | 3 games | 209,246 | 14,210 | 33.7 |
 
-Looking at individual request lengths across 1,290 historical Werewolf calls immediately killed my initial assumption that a 4K context window would suffice:
+Inspecting all **1,290** individual Werewolf `llm_call` records (`371` One Night + `919` Classic) killed my assumption that a 4K window would be enough:
 
-- **Classic Werewolf:** **47.8%** of historical requests exceeded 4K tokens; only **4.8%** exceeded 8K.
-- **One Night Werewolf:** **64.7%** of historical requests exceeded 4K tokens; only **1.3%** exceeded 8K.
+- **Total per-call tokens (`promptTokens + completionTokens`):**
+  - **Classic Werewolf (`n = 919`):** **47.8%** exceeded `4,096` tokens; **4.8%** exceeded `8,192`.
+  - **One Night Werewolf (`n = 371`):** **64.7%** exceeded `4,096` tokens; **1.3%** exceeded `8,192`.
+- **Prompt tokens alone (`promptTokens`):**
+  - **Classic Werewolf:** **44.6%** exceeded `4,096`; **3.5%** exceeded `8,192`.
+  - **One Night Werewolf:** **53.6%** exceeded `4,096`; **0.0%** exceeded `8,192` (only 1 call exceeded `8,000`).
 
-An 8K window fit almost every turn, so the next question was cost and memory math. At DeepSeek Flash API rates ($0.15–$0.30/M uncached input, $0.60–$1.20/M output), those archived games cost roughly $0.04–$0.09 each—cheap enough that a $5/month Vercel Token Pass ($50 equivalent Flash cap with a `Restrict to Token Pass only` hard-limit key) behind Cloudflare Workers and Durable Objects could host hundreds of public games without surprise billing. Still, hosting a public game service creates ongoing operations and abuse-mitigation overhead, so we logged that path in `TODO.md` and prioritized zero-cost local inference on Apple Silicon first.
+An 8K window covers nearly every Werewolf turn. Locally, six to eight seats share one copy of the 4-bit weights (`~984 MB` on disk), **not** six copies—but each seat maintains its own KV cache. Checking Qwen3's model configs turned up a useful detail: Qwen3-0.6B and Qwen3-1.7B have the same theoretical FP16 KV footprint (`448 MiB` per seat at 4K, `896 MiB` per seat at 8K) because KV size is determined by layer count, KV heads, and head dimension rather than total parameter count.
 
-On local hardware, six to eight seats share one copy of the 4-bit weights (`~1.1 GB`), **not** six copies—but each seat maintains an independent KV cache. Checking Qwen3's actual model configs revealed a useful surprise: both Qwen3-0.6B and Qwen3-1.7B consume the exact same theoretical FP16 KV cache (`448 MiB` per seat at 4K context, `896 MiB` per seat at 8K context) because KV size is governed by layer count, KV attention heads, and head dimension rather than total parameter count.
+## MLX Defaults vs. Experimental Settings—and the 15 GB Footprint Spike
 
-## The 15 GB RAM Shock (and Hardening `mlx-lm 0.32.2`)
+A crucial distinction I learned while measuring RAM: **`mlx-lm 0.32.2`'s out-of-the-box server defaults are much looser than what I even started with**, and even my tightened initial experiment settings still spiked macOS process memory to `~15 GB`.
 
-Even with that KV math in mind, the first macOS memory measurement was a surprise. Running the generic MLX server defaults (6 decode slots, 2 concurrent prompt prefill slots) on a **984 MB** 4-bit model pushed macOS process footprint to **~15 GB** under multi-agent load.
+Inspecting `mlx_lm.server.main()` in `mlx-lm 0.32.2` directly shows three distinct configurations:
 
-To make six concurrent agents safe on a 24 GiB M4 laptop—and keep the loopback server from becoming a local arbitrary-model-loading hole—I wrote a pinned launcher in `scripts/serve_mlx.py` with five deliberate constraints:
+| Setting | `mlx-lm 0.32.2` CLI Default | Initial Experiment Server | Tuned Local Launcher |
+| :--- | :--- | :--- | :--- |
+| `decode_concurrency` | `32` | `6` | `3` |
+| `prompt_concurrency` | `8` | `2` | `1` |
+| `prefill_step_size` | `2048` | `2048` | `512` |
+| `prompt_cache_size` | `10` | `10` | `6` |
+| `prompt_cache_bytes` | unbounded (`None`) | unbounded (`None`) | `768 MiB` |
+| `mx.set_cache_limit` | default | default | `256 MiB` |
+| `allowed_origins` | `"*"` | loopback only | rejected `Origin` + non-loopback `Host` |
 
-1. **Bounded concurrency and cache ceilings:** reduced `decode_concurrency=3`, `prompt_concurrency=1`, `prefill_step_size=512`, `prompt_cache_size=6`, `prompt_cache_bytes=768 MiB`, and `mx.set_cache_limit(256 MiB)`. Peak process footprint dropped from **~15 GB** down to **~7.4 GB** through the human UI session (`6.72 GiB` MLX peak) and **~10 GB** on the heavier full CLI One Night JSON run.
-2. **Pinned weights with SHA-256 verification:** pinned Hugging Face revision `3b1b1768f8f8cf8351c712464f906e86c2b8269e` and verified `model.safetensors` against its expected SHA-256 before serving, supporting clean offline restarts via `UV_OFFLINE=1 HF_HUB_OFFLINE=1 npm run model:serve`.
-3. **Loopback-only request hardening:** bound strictly to `127.0.0.1:8081`, rejected any `Origin` header or non-loopback `Host` header, capped `Content-Length` at `512 KB`, disabled template overrides, rejected non-text messages, and locked requests to the single pinned model ID.
-4. **Zero cloud fallback:** `scripts/local-mlx.ts` and `npm run play:local` never consult `.env` and disable remote profiles completely, so a local failure can never silently route to a paid cloud API.
-5. **Working around an `mlx-lm 0.32.2` server bug:** `server.run()` accepted a `handler_class` parameter but did not forward it internally—so `scripts/serve_mlx.py` instantiates `ResponseGenerator` and calls `server._run_http_server(..., handler_class=LocalHandler)` directly.
+Even after cutting concurrency from `mlx-lm`'s `32 / 8` defaults down to `6` decode slots and `2` concurrent prompt prefills in the initial server, macOS reported a **~15 GB** peak process footprint on a **984 MB** 4-bit checkpoint under multi-agent load.
 
-```python scripts/serve_mlx.py
-options = argparse.Namespace(
-    model=model_path, adapter_path=None, draft_model=None, num_draft_tokens=0,
-    trust_remote_code=False, pipeline=False, allowed_origins=[],
-    chat_template='', use_default_chat_template=False, chat_template_args={'enable_thinking': False},
-    temp=0.35, top_p=1.0, top_k=0, min_p=0.0, max_tokens=384,
-    decode_concurrency=3, prompt_concurrency=1, prefill_step_size=512,
-    prompt_cache_size=6, prompt_cache_bytes=768 * 2**20,
-    kv_bits=None, kv_group_size=64, quantized_kv_start=0,
-)
-# mlx-lm 0.32.2 run() accepts handler_class but does not forward it.
-generator = server.ResponseGenerator(LocalModel(options), server.LRUPromptCache(options.prompt_cache_size))
-server._run_http_server(HOST, PORT, generator, handler_class=LocalHandler)
-```
+Moving to the tuned launcher (`decode_concurrency=3`, `prompt_concurrency=1`, `prefill_step_size=512`, `prompt_cache_size=6`, `prompt_cache_bytes=768 MiB`, `mx.set_cache_limit(256 MiB)`) brought server-lifetime process peak down to:
 
-### Measured Throughput vs. Prefill Latency
+- **~7.4 GB** macOS footprint (`6.72 GiB` / `6,879.5 MiB` MLX allocation high-water) through the lighter interactive UI smoke test.
+- **~10 GB** macOS footprint (`9,511.1 MiB` MLX allocation high-water) during the heavier full CLI One Night JSON benchmark.
 
-Warm short streaming probes (short prompt, up to 64 output tokens, thinking disabled) confirmed that M4 Metal handles six logical agents comfortably:
+> [!NOTE]
+> These numbers are **server-lifetime high-water marks** from separate runs, not minimum RAM requirements, and browser memory is separate. In `mlx-lm 0.32.2`, `server.run()` also accepted a `handler_class` argument without forwarding it internally—so a custom loopback handler has to construct `server.ResponseGenerator(...)` and invoke `server._run_http_server(..., handler_class=...)` directly if you want strict `Host`/`Origin` rejection and a locked model ID.
 
-| Simultaneous Clients | Median TTFT (First Content) | Aggregate Throughput |
+### Streaming Probe Throughput vs. Long-Prompt Prefill
+
+Warm short-prompt streaming probes (up to 64 output tokens, `enable_thinking: false`, where six simultaneous clients share the bounded 3-slot decode queue) gave:
+
+| Simultaneous Clients | Median TTFT (First Non-Empty Content) | Aggregate Output Throughput |
 | ---: | ---: | ---: |
 | 1 | 125 ms | 61.0 tok/s |
 | 2 | 183 ms | 104.8 tok/s |
 | 4 | 316 ms | 106.3 tok/s |
 | 6 | 941 ms | 135.2 tok/s |
 
-Longer prompts tell the real latency story. In a synthetic recall check placing a private note at the start of a long transcript, Qwen3-1.7B retrieved the exact token at both **3,526 input tokens (`4.25s`)** and **7,126 input tokens (`9.99s`)**. On a laptop GPU, **prompt prefill dominates turn latency** far more than decode tokens/s—making compact observations a latency win even before considering reasoning quality.
+Short streaming probes do **not** reflect full-game turn latency. In a separate synthetic recall check placing a private note at the start of a long prompt, Qwen3-1.7B retrieved the exact token at **3,526 input tokens in `4.25 s`** and **7,126 input tokens in `9.99 s`** (testing needle retrieval, not strategic reasoning). On a laptop GPU, prefill time on multi-thousand-token histories dominates wall-clock latency far more than decode tokens/s.
 
-## Why Native Tool Calling Scored 0/32 on Werewolf (and 10/10 on Ember Market)
+## Single-Seed Smoke Runs: What `0/32` Actually Means
 
-With the server tuned, I ran single-seed smoke tests (`seed 42`, thinking off, `temperature: 0.35`, `maxTokens: 384`, One Night capped at 3 live acts/seat with `fixedThinkMs: 3000`) across three games of escalating schema complexity (`logs/bench/BASELINE.md`):
+With thinking disabled (`enable_thinking: false`), `temperature: 0.35`, `max_tokens: 384`, and One Night capped at 3 live acts per seat with `fixedThinkMs: 3000`, I ran single-seed (`seed 42`) smoke tests across three games from the public repo (`Ember Market`, `Liar's Dice`, and `One Night Werewolf`):
 
-| Game | Transport | Completed Acts | Fallbacks | Model Requests | Public Lines |
-| :--- | :--- | ---: | ---: | ---: | ---: |
-| Ember Market | `native` | **10/10 (100%)** | 0 | 10 | 0 |
-| Liar's Dice | `native` | 12/22 (54.5%) | 10 | 48 | 12 |
-| One Night Werewolf | `native` | **0/32 (0.0%)** | **32** | 140 | 0 |
-| Ember Market | `auto` | **10/10 (100%)** | 0 | 10 | 0 |
-| Liar's Dice | `auto` | **18/21 (85.7%)** | 3 | 36 | 18 |
-| One Night Werewolf | `auto` | **19/32 (59.4%)** | 13 | 100 | 0 |
-| One Night Werewolf | `json` | 9/32 (28.1%) | 23 | 124 | 1 |
+| Game | Transport | Completed Acts | Fallbacks | Model Requests | Recovered Envelopes | Public Lines |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| Ember Market | `native` | 10/10 (100%) | 0 | 10 | 0 | 0 |
+| Liar's Dice | `native` | 12/22 (54.5%) | 10 | 48 | 0 | 12 |
+| One Night Werewolf | `native` | **0/32 (0.0%)** | **32** | 140 | 0 | 0 |
+| Ember Market | `auto` | 10/10 (100%) | 0 | 10 | 0 | 0 |
+| Liar's Dice | `auto` | 18/21 (85.7%) | 3 | 36 | 12 | 18 |
+| One Night Werewolf | `auto` | 19/32 (59.4%) | 13 | 100 | 13 | 0 |
+| One Night Werewolf | `json` | 9/32 (28.1%) | 23 | 124 | 0 | 1 |
 
-> [!NOTE]
-> **Methodological caveat:** These are single-seed (`seed 42`) smoke runs across slightly different concurrency/cache settings as the launcher was tuned—not controlled win-rate estimates or proof of model intelligence. Always compare `completed` against `acts` and `fallbacks`: a harness with safe fallbacks will exit `0` even when the model fails every single decision.
+> [!WARNING]
+> **Read this table as smoke-test telemetry, not a controlled benchmark:**
+> 1. **What `0/32` means:** A *completed act* is a scheduled decision that ended via an accepted terminal tool call (`0/32` = zero successful terminal decisions out of 32 acts, forcing 32 harness fallbacks across 140 requests—not zero tokens generated, and the game still exited `0`).
+> 2. **Not a controlled adapter ablation:** The `native` rows ran on the initial `6 / 2` server config, whereas `auto` and `json` ran on the tuned `3 / 1` launcher with `768 MiB` prompt-cache cap, and sampling remained stochastic (`temperature: 0.35`).
+> 3. **Recovered envelopes ≠ completed acts:** In One Night `auto`, `19/32` acts completed (`65` no-tool responses, `35` tool attempts, `12` rule/schema rejections), while only **13** plain-text envelopes were recovered—and not every recovered call is legal under game rules. The jump from `0/32` to `19/32` reflects a mix of envelope recovery, changed server settings, and run-to-run sampling variance; it is **not** a controlled causal estimate of the adapter alone.
 
-Inspecting the raw failures immediately exposed two distinct root causes.
+### Observation 1: Plain-Text Tool Envelopes
 
-### Root Cause 1: Plain-Text Tool Envelopes
+In native tool-calling mode, Qwen3-1.7B often wrote a structurally valid tool call as plain assistant content instead of populating `message.tool_calls`:
 
-Even with native function calling enabled, Qwen3-1.7B frequently emitted a completely valid tool call as raw assistant text instead of populating `message.tool_calls`:
-
-```json Raw assistant content emitted by Qwen3-1.7B
+```json Raw assistant content emitted instead of message.tool_calls
 {"name": "bid", "arguments": {"quantity": 3, "face": 5}}
 ```
 
-Instead of writing a fragile regex scraper that guesses missing fields or executes hallucinated tools, I added a strict `localEnvelope()` recovery check in `scripts/local-mlx.ts` (`mode: "auto"`). It accepts a plain-text reply **only** when the entire response parses as a single 2-key `{ name, arguments }` object matching an offered tool and passing full JSON schema validation (`validate()`):
+Rather than scraping arbitrary JSON substrings with regexes, my `auto` wrapper accepts plain text **only** when the entire response parses as a single two-key `{ name, arguments }` object matching an offered tool and passing `@endless-werewolf/core`'s [`validate()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/schema.ts) check:
 
-```ts scripts/local-mlx.ts
-// Qwen sometimes writes a complete native function envelope as plain content.
-// Never extract embedded snippets, execute unknown tools or guess missing values.
+```ts Strict plain-text envelope adapter (extends OpenAICompatProvider)
 export function localEnvelope(text: string, tools: ToolSchema[]) {
   let v;
   try {
@@ -123,35 +124,66 @@ export function localEnvelope(text: string, tools: ToolSchema[]) {
 }
 ```
 
-That 11-line strict parser recovered 12 calls in Liar's Dice (`12/22` → `18/21`, 85.7%) and 13 calls in One Night (`0/32` → `19/32`, 59.4%) without weakening any game rule validation—illegal moves still bounced back via `ToolRejected`.
+Game rules still apply after conversion: illegal bids or invalid targets still reject with `ToolRejected`. In the single-seed runs above, `localEnvelope()` converted 12 plain-text calls in Liar's Dice and 13 in One Night (`12` total rejections in One Night, `16` in Liar's Dice).
 
-### Root Cause 2: Schema Overload, Not Just Game Complexity
+### Observation 2 & Working Hypothesis: Schema Density vs. Prompt Complexity (Uncontrolled)
 
-Look closely at the bottom rows of that benchmark table. Even in `auto` mode, CLI One Night still failed 13/32 acts and aired **0** public speeches (nearly every succeeded act was `listen` or a simple ballot/night action), and pure JSON mode dropped to 9/32 with 1 public line across 124 requests.
+Even in `auto` mode, CLI One Night completed 19/32 acts yet aired **0** public speeches (nearly every completed act was a simple ballot, night action, or `listen`). Switching CLI One Night to `json` mode dropped completion to `9/32` (`95` no-tool responses, `29` tool attempts, `20` rejections, `11.8 s` median call latency, `5,673` peak request tokens) and produced only `1` public line across 124 requests.
 
-Yet when browser automation took the human seat in `apps/play/` (`npm run play:local`) using the **exact same Qwen3-1.7B-4bit model**, sent a Cantonese question, and played a full round to ballot and reveal, three local AI seats replied in Traditional Chinese and finished the table in **25 seconds** (with repetitive phrasing and at least one fallback, validating the integration rather than strategic depth).
+In a separate smoke check of the local human-UI prototype (`json` mode, Cantonese input, wall clock, shorter seat reminder, and a minimal `{ text }` / `listen()` schema), the same Qwen3-1.7B-4bit weights replied in Traditional Chinese across three seats, cast six ballots, and finished in `25 s` (with repetitive phrasing and at least one fallback—validating end-to-end plumbing, not playing strength).
 
-Why did the same 1.7B weights fail to speak once in CLI One Night yet hold a multi-turn discussion in the human UI? Compare the two `speak` tool contracts:
+Comparing the public CLI One Night `speak` contract ([`games/werewolf/src/game.ts#L418-L435`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/games/werewolf/src/game.ts#L418-L435)) against the minimal UI schema suggests an obvious **working hypothesis**:
 
-```diff CLI One Night speak schema vs. Local UI speak schema
-- // games/werewolf/src/game.ts (designed for frontier models + Brier evaluation)
+```diff Public CLI One Night speak tool vs. minimal interactive schema
+- // games/werewolf/src/game.ts (built for frontier models + Brier evaluation)
 - speak({
 -   speech, target, reply_to, stance,
 -   claimed_role, suspicions: Record<PeerName, 0..100>, thought
 - })
-+ // apps/play/floor.ts (single-concern interactive schema)
++ // minimal single-concern schema tested in local UI prototype
 + speak({ text }) // max 120 chars
 + listen()
 ```
 
-Asking a 1.7B quantized model to simultaneously compose a persuasive tabletop utterance, pick a `target` and `reply_to`, classify a `stance` enum, track `claimed_role`, output a calibrated `0..100` suspicion dictionary across five peers, write a private `thought`, and close every JSON brace inside 384 output tokens is **schema overload**. On Ember Market (`offer({ coins })`), the same model hit **10/10 (100%)**.
+**Why this remains a hypothesis, not a proven root cause:** The CLI benchmark and the local UI smoke test differed across **five confounded variables at once**—tool schema size, system prompt length, language (English-only vs. Cantonese/Traditional Chinese), transport (`auto` vs. `json`), and clock/phase structure (night + day + ballots + interviews vs. short interactive round). Showing that schema density itself caused the 0-speech failure requires a controlled paired ablation: holding the model, server settings, language, transport, and seeds constant while stripping only the extra `speak` fields (`target`, `reply_to`, `stance`, `claimed_role`, `suspicions`, `thought`).
 
-## Measure the Harness Before Burning Fine-Tuning Compute
+## Reproducing the Local MLX Baseline With Public Tools
 
-It is tempting to see `0/32` on a small model and immediately launch a LoRA run on Google Colab. Running a disciplined offline baseline first saved weeks of misdirected training:
+Even without the unpushed local helper scripts, any Apple Silicon developer (macOS arm64, `uv`, Node 22.6+) can reproduce the bounded MLX server and connect it to public `@endless-werewolf/core` (`OpenAICompatProvider` in [`packages/core/src/providers.ts`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/providers.ts)):
 
-1. **Never judge a multi-agent run by exit code alone.** Track `completed / acts` and `fallbacks` separately from game completion; safe fallback handlers mask 100% model failure if you only check whether the game finished.
-2. **Budget multi-agent RAM for KV caches and prefill buffers, not weight size.** A `984 MB` 4-bit checkpoint spiked to `~15 GB` under default MLX concurrency before bounding `decode_concurrency`, `prompt_concurrency`, and prompt-cache bytes cut peak footprint in half.
-3. **Strip harness-induced schema bloat before fine-tuning.** Before spending GPU hours teaching a 1.7B model to juggle seven coupled JSON fields in one tool call, test compact prompts and single-concern schemas—then benchmark a 4B baseline (`Qwen3-4B-4bit`, `2.28 GB`) on the same seed matrix so fine-tuning targets genuine social reasoning instead of avoidable JSON formatting friction.
+```sh 1. Launch mlx-lm 0.32.2 with the tuned bounded concurrency & cache flags (loopback only)
+uv run --python 3.12 --with mlx-lm==0.32.2 mlx_lm.server \
+  --model mlx-community/Qwen3-1.7B-4bit \
+  --host 127.0.0.1 --port 8081 \
+  --allowed-origins "" \
+  --chat-template-args '{"enable_thinking":false}' \
+  --temp 0.35 --max-tokens 384 \
+  --decode-concurrency 3 --prompt-concurrency 1 \
+  --prefill-step-size 512 --prompt-cache-size 6 --prompt-cache-bytes 768M
+```
 
-*Part of the Endless Werewolf engineering series — see also [Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit](/notes/canary-testing-multi-agent-visibility/) and [No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs](/notes/event-driven-open-floor-multi-agent-debate/).*
+```ts 2. Point public @endless-werewolf/core OpenAICompatProvider at http://127.0.0.1:8081/v1
+import { OpenAICompatProvider, LLMPlayer, runGame, BoardAdapter } from '@endless-werewolf/core';
+// Wrap EmberMarket / LiarsDice / Werewolf seats with:
+const provider = new OpenAICompatProvider({
+  label: 'local-qwen3-1.7b',
+  baseUrl: 'http://127.0.0.1:8081/v1',
+  model: 'mlx-community/Qwen3-1.7B-4bit',
+  apiKey: 'local',
+  toolMode: 'native', // compare 'native' vs 'json' vs subclassing with localEnvelope()
+  temperature: 0.35,
+  maxTokens: 384,
+  timeoutMs: 90_000,
+  maxRetries: 1,
+});
+```
+
+To turn this baseline into a controlled experiment, run multiple seeds (`--seed 42..51`) under identical server flags, log `completed / acts`, `fallbacks`, `noTool`, `rejections`, and `publicLines`, and vary one axis at a time (envelope adapter, schema complexity, or a 4B checkpoint such as `Qwen3-4B-4bit`).
+
+## What This Baseline Actually Changed in My Plan
+
+1. **Never rely on exit code `0` in a multi-agent harness with safe fallbacks.** Always log `completed / acts`, `fallbacks`, and `publicLines` separately; otherwise a 0/32 failure mode looks like a passing run.
+2. **Budget local multi-agent RAM for concurrent prefills and KV caches, not weight size.** A `984 MB` 4-bit checkpoint reached `~15 GB` process footprint even below `mlx-lm`'s `32 / 8` defaults until `decode_concurrency`, `prompt_concurrency`, `prefill_step_size`, and `prompt_cache_bytes` were explicitly capped.
+3. **Run controlled harness ablations before fine-tuning.** Before spending GPU hours on LoRA, the next step is a matched-seed ablation holding server config and transport fixed to test whether simplifying the `speak` schema—or stepping up to a 4B base model—recovers multi-turn speech without training.
+
+*Part of the Endless Werewolf engineering notes — see also [Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit](/notes/canary-testing-multi-agent-visibility/) and [No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs](/notes/event-driven-open-floor-multi-agent-debate/).*

@@ -3,37 +3,38 @@ title: "No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emer
 slug: "event-driven-open-floor-multi-agent-debate"
 date: "2026-12-14"
 updated: "2026-12-26"
-description: "How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler."
-tags: ["multi-agent", "llm", "discrete-event", "typescript", "architecture", "websockets"]
+description: "How virtual-clock open discussion in @endless-werewolf/core produced emergent silence in classic_000016, plus real trace data and the two-clocks boundary."
+tags: ["multi-agent", "llm", "discrete-event", "typescript", "architecture", "replay"]
 project: "ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE"
 repo: "https://github.com/ShawTim/endless-werewolf"
+ogImage: "https://shawt.im/img/preview-werewolf.png"
 order: 5
 ---
 
-Most multi-agent frameworks treat conversation like a relay race:
+Most multi-agent harnesses schedule conversation as a fixed relay:
 
 ```text
 Agent A -> Agent B -> Agent C -> Agent D -> Agent A
 ```
 
-Either a loop polls seats in fixed order, or a supervisor agent points at whoever must talk next. Both designs hide one of the hardest questions in multi-agent engineering: **when should an agent decide to speak—and when should it stay silent?**
+Either a loop polls seats in order, or a supervisor selects the next speaker. Both patterns erase an informative part of multi-agent behavior: **deciding when to speak, when to revise a stale draft, and when to stay quiet**.
 
-In `classic_000016`, an archived eight-seat Classic Werewolf run on [`@endless-werewolf/core`](https://github.com/ShawTim/endless-werewolf), something happened that a round-robin loop could never produce naturally. On Day 1, five agents spoke while the 110-second virtual discussion clock ran down. The Musician drafted a point, queued for the floor, and got cut off when time expired. Nobody heard him try. On Day 2, with five survivors left, the Teacher turned straight to him:
+In [`classic_000016`](https://shawt.im/endless-werewolf/3d.html?mode=classic&game=classic_000016&lang=en) ([2D transcript](https://shawt.im/endless-werewolf/2d.html?lang=en&game=classic_000016) · [public JSON](https://shawt.im/endless-werewolf/data/games/classic_000016/public_report.json)), an eight-seat Classic Werewolf run on [`@endless-werewolf/core`](https://github.com/ShawTim/endless-werewolf), five agents spoke on Day 1 before the 110-second virtual discussion clock ran out (`endedAtMs: 118,836` after the fifth speech finished airing). Five queued seats were cut off at the bell—including **The Musician** and **The Engineer**, neither of whom aired a word on Day 1, though both voted to expel The Innkeeper. Only the cut-off seats received the private notice (`"Time ran out before you got the floor — nobody heard what you were about to say."`). On Day 2, with five survivors left, **The Teacher** turned directly to that silence:
 
-> **The Teacher:** *"yesterday The Musician and The Engineer each voted to expel The Innkeeper, and neither of them said one word all day. A silent ballot is not proof of guilt, but a quiet seat is exactly where a wolf likes to sit."*
+> **The Teacher:** *"Now, plainly: yesterday The Musician and The Engineer each voted to expel The Innkeeper, and neither of them said one word all day. A silent ballot is not proof of guilt, but a quiet seat is exactly where a wolf likes to sit."*
 > **The Musician:** *"Fair question, Teacher—I actually tried to speak yesterday, just got cut off before I could even tune my strings."*
 
-Nowhere in `games/classic-werewolf/src/index.ts` is there a rule resembling `if (player.failedToSpeak) increaseSuspicion()`. That social beat emerged strictly from four mechanics interacting: private memory, asymmetric visibility (only the Musician received the private cutoff notice), a finite discussion clock, and autonomous wake loops.
+There is no rule in [`games/classic-werewolf/src/index.ts`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/games/classic-werewolf/src/index.ts#L95-L115) that scores silence or prompts anyone to interrogate quiet voters. That exchange came out of four underlying mechanics interacting: private memory, asymmetric visibility of cutoff notices, a finite virtual clock, and autonomous wake loops.
 
-This note explains how `runLive()` models open-floor debate deterministically on a virtual clock, why letting a real human join the table broke that virtual clock and forced a second wall-clock scheduler (`apps/play/floor.ts`), and where we drew the hard architectural line between core harness and 3D presentation.
+This note walks through how [`runLive()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/live.ts#L81-L210) models open-floor debate deterministically, walks through actual timestamps from [`onenight_000009`](https://shawt.im/endless-werewolf/3d.html?game=onenight_000009&lang=en), explains why an experimental local human-in-the-loop prototype broke the virtual clock, and shows where we separated the core harness from the 3D replay viewers. All GitHub permalinks point to public commit [`4211a992`](https://github.com/ShawTim/endless-werewolf/tree/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5).
 
-## Why Round-Robin Hides Real Multi-Agent Dynamics
+## Deterministic Virtual-Clock Scheduling in `runLive()`
 
-When a harness forces every agent to speak once per round, silence stops carrying information, overlapping assumptions disappear, and slower models get artificially shielded from conversation pacing. Conversely, if you replace round-robin with real `setTimeout()` calls across live LLM APIs, every network jitter changes who spoke first—making replay and paired ablations impossible.
+Forcing every agent to speak once per round removes voluntary silence and shields slower models from pacing pressure. Replacing round-robin with real `setTimeout()` calls over live APIs breaks determinism: every network jitter alters who speaks first and ruins paired ablations.
 
-`runLive()` (`packages/core/src/live.ts`) resolves both constraints by turning open discussion into a **discrete-event simulation on a virtual clock** driven by measured model latency (`res.latencyMs`, or an explicit `--fixed-think-ms` override when isolating reasoning from endpoint speed).
+[`runLive()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/live.ts#L81-L210) resolves that tension by modeling open discussion as a **discrete-event simulation on a virtual clock** driven by measured provider latency (`res.latencyMs`, or an explicit `--fixed-think-ms` override when isolating reasoning from endpoint speed).
 
-Every seat runs its own wake cycle over three ordered queue event types (`air`, `land`, `wake`):
+Every seat cycles through three ordered queue event kinds (`air`, `land`, `wake`) ([`packages/core/src/live.ts#L81-L112`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/live.ts#L81-L112)):
 
 ```ts packages/core/src/live.ts
 const KIND_ORDER = { air: 0, land: 1, wake: 2 } as const;
@@ -49,7 +50,7 @@ const push = (it: Item) => {
 };
 ```
 
-At every wake-up, an agent is never forced to talk. Its offered terminal tools always include `listen({ until: "any_speech" | "addressed" | "seconds", seconds?, thought? })` alongside the game's speaking tool. Concurrency remains deterministic because the main loop refuses to advance the virtual clock past any in-flight call that could still land earlier:
+At every wake-up, speaking is optional. Each seat is always offered `listen({ until: "any_speech" | "addressed" | "seconds", seconds?, thought? })` alongside the game's speaking tool. Concurrency stays deterministic because the main loop refuses to advance virtual time past any in-flight model call that could still land earlier ([`packages/core/src/live.ts#L196-L206`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/live.ts#L196-L206)):
 
 ```ts packages/core/src/live.ts
 while (queue.length || inflight.size) {
@@ -68,97 +69,91 @@ while (queue.length || inflight.size) {
 
 ### Queued Draft Review and Staleness
 
-Speaking takes virtual airtime proportional to word count (`wordsPerMinute`, default 220 WPM). If Agent B finishes thinking while Agent A is still talking, Agent B queues FIFO for the floor (`waitingForFloor`). By the time the floor clears, the conversation may have moved on.
+Aired speech consumes virtual floor time proportional to word count (`wordsPerMinute`, default `220` WPM at [`live.ts#L86`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/live.ts#L86)). If Seat B finishes thinking while Seat A is still airing, Seat B queues FIFO for the floor. By the time Seat A finishes, the conversation may have shifted.
 
-When `reviewDrafts` is enabled (on by default, toggleable via `--no-draft-review` for paired ablations), `runLive()` checks whether any speech aired since Agent B started thinking either addressed Agent B or came from the target Agent B was replying to. If so, Agent B wakes **at most once** with `reason: "draft_review"`, releases its floor hold so other queued speakers are not blocked, and chooses among three actions:
+With `reviewDrafts: true` (default, disable via `--no-draft-review` for ablations), `runLive()` checks whether any speech aired since Seat B started thinking either addressed Seat B or came from the seat Seat B was replying to. If so, Seat B wakes **at most once** (`reason: "draft_review"`), releases its floor hold so other queued speakers are not blocked, and picks one of three actions:
 
-- `keep_draft` — air the queued text unchanged.
-- `speak` — replace the draft with a new line reflecting what just happened.
-- `listen` — withdraw the stale draft silently so nobody ever knows it existed.
+- `keep_draft` — air the queued speech unchanged.
+- `speak` — replace the draft with an updated line.
+- `listen` — withdraw the stale draft silently.
 
-Every aired utterance also records `stale` (how many other seats' speeches aired while it was being composed). And because `cassette.jsonl` stores each call's exact `latencyMs`, replaying a live discussion reproduces the exact same virtual timestamps, speech ordering, draft reviews, and cutoffs offline.
+Each aired speech also records `stale` (how many other seats spoke while it was being composed). Because `cassette.jsonl` records each call's `latencyMs`, replaying a cassette reproduces the same virtual timestamps, speech ordering, draft reviews, and cutoffs offline.
 
-### What a Real Open-Floor Trace Looks Like
+### Reconstructing a Real Open-Floor Trace (`onenight_000009`)
 
-Reconstructing the actual virtual-clock event log of `onenight_000009` (six AI players across three models, 38 total model calls) shows how far this diverges from turn-taking:
+Looking at [`onenight_000009`](https://shawt.im/endless-werewolf/3d.html?game=onenight_000009&lang=en) ([2D reader](https://shawt.im/endless-werewolf/2d.html?lang=en&game=onenight_000009) · [public `day_result.json`](https://shawt.im/endless-werewolf/data/games/onenight_000009/day_result.json))—six seats across three models, 38 total model calls—shows how the virtual clock behaves in practice. Aired speech timestamps (`at_ms`) and `stale` counts are published in `day_result.json`; internal wake and draft-decision rows below come from the local run's private `events.jsonl`:
 
 | Virtual Clock | Observed Table State (`onenight_000009`) |
 | :--- | :--- |
-| `00:12` | All six agents independently call `listen`; complete table silence |
-| `00:28` | Before a single word has aired, three agents wake concurrently to think |
-| `00:29` | The Inquisitor breaks the silence first |
-| `00:57` | One speaking on air, two queued FIFO for the floor, three still listening |
-| `01:58` | One speaking on air while three queued seats enter `draft_review` simultaneously |
-| End of day | Eight aired speeches, four draft revisions, zero moderator turn assignments |
+| `00:00` (`40–985 ms`) | All six seats wake (`opening`) and independently choose `listen`; complete silence |
+| `00:23–00:26` | Three seats (The Therapist, The Prosecutor, The Gut Player) wake on `idle` before any word has aired |
+| `00:29` (`29.4 s`) | **The Prosecutor** breaks the silence first (`airMs: 32.5 s`, `stale: 0`) |
+| `01:01` (`61.8 s`) | The Gut Player airs (`stale: 1`) while The Therapist enters `draft_review` and replaces their draft at `01:13` |
+| `01:54` (`114.5 s`) | The Gut Player airs again (`stale: 0`) while three queued seats (The Chaos Agent, The Prosecutor, The Underdog) are concurrently in `draft_review`, completing replacements between `02:01` and `02:07` |
+| `04:04` (`244.6 s`) | Clock expires (`reason: "time"`): **8 aired speeches**, **4 draft replacements**, **3 queued drafts cut off**, 0 moderator turn assignments |
 
-In `classic_000016` (eight seats, three days), Day 1 hit an even sharper interaction: six of seven living seats wanted to speak, one chose to listen, five entered concurrent draft review, and the Musician's queued speech was cut off at the 110-second bell—feeding directly into Day 2's suspicion. Importantly, a single-game observation cannot distinguish whether the Musician stayed quiet by strategy, endpoint latency, or floor contention—which is why `runLive()` exposes `--fixed-think-ms`, `--event-only` (`idleWakeMs: null`), and `--no-draft-review` to isolate each variable across matched seeds.
+In [`classic_000016`](https://shawt.im/endless-werewolf/3d.html?mode=classic&game=classic_000016&lang=en), Day 1 hit a related interaction: five speeches aired before the `110_000 ms` discussion window expired (`endedAtMs: 118,836`), cutting off five queued seats including The Musician and The Engineer—which then became the central topic of Day 2. One match cannot prove whether a seat's silence came from strategy, endpoint latency, or floor contention. That is why `runLive()` exposes `--fixed-think-ms`, `--event-only` (`idleWakeMs: null`), and `--no-draft-review` so experiments can isolate one factor at a time across matched seeds.
 
-## The Two-Clocks Problem: What Broke When a Human Joined the Table
+## The Two-Clocks Boundary: Why a Human Player Breaks Virtual Time
 
-When I built the local playable prototype (`npm run play`, `apps/play/`, `127.0.0.1:8220`) where one human takes a seat against five independent AI players in One Night Werewolf, I initially wondered whether `runLive()` could drive it directly.
+In an unpushed local prototype built after `v0.1.0`—putting one human in a browser seat against five independent AI seats over WebSocket—my first instinct was to drive the human table with `runLive()`.
 
-It could not. A discrete-event virtual clock breaks the moment a real human enters the loop:
+That broke immediately for three structural reasons:
 
-1. **You cannot fast-forward virtual time past an open browser session.** If all five AI seats sleep for 15 seconds until `timer`, `runLive()` jumps `now += 15_000` instantly. A human reading the last speech gets steamrolled before they can touch the keyboard.
-2. **You cannot freeze the room waiting for a human turn.** If the human chooses to lurk and listen—just as an AI seat can—the five AI seats still need to wake, argue, revise drafts, and react in real wall time.
-3. **Human typing needs explicit floor courtesy without abusable stalls.** If an AI airs two speeches while a human is halfway through typing a rebuttal, the human feels ignored; if typing indefinitely resets the clock, a user can stall the room forever.
+1. **You cannot fast-forward virtual time past a live browser.** If all five AI seats sleep for 15 seconds until a timer, `runLive()` jumps `now += 15_000` instantly. A human reading the previous message gets skipped before they can type.
+2. **You cannot freeze the room waiting for a human turn.** If the human chooses to lurk and listen—just like an AI seat—the five AI seats still need to wake, argue, and react in real wall time.
+3. **Human typing needs bounded courtesy.** Without a brief pause while the human types, fast AI models talk over them; with an unbounded pause, holding down a key stalls the room indefinitely.
 
-So `apps/play/floor.ts` implements a dedicated **wall-clock `Floor` scheduler** on top of the exact same `Table`, `EventLog`, and `SeatWorkspace` primitives:
+To solve that in the local prototype, I kept the exact same `Table`, `EventLog`, and `SeatWorkspace` visibility primitives, and swapped only the scheduler to a wall-clock loop (`Date.now()` with a 250 ms tick) tuned around human reading speed: an `8.5 s` opening grace at dawn (`3.2 s` in quick mode), a length-scaled `4.6 s` reading gap between AI speeches, a `5 s` typing pause guarded by a `16 s` cooldown, and a single draft-review pass whenever the human speaks or mentions an AI seat.
 
-```ts packages/core/src/live.ts vs. apps/play/floor.ts
-// Virtual clock (packages/core/src/live.ts): deterministic AI experiments & replay
-const blocked = !next || [...inflight.values()].some((f) => f.startedAt + minThink <= next.t);
-
-// Wall clock (apps/play/floor.ts): human + 5 AI live table over WebSocket
-export const speeds: Record<string, Pace> = {
-  normal: { duration: 180000, grace: 8500, think: 4200, gap: 4600, idle: 19000 },
-  quick:  { duration:  75000, grace: 3200, think: 2000, gap: 2200, idle: 10500 },
-};
-```
-
-Look closely at the pacing numbers in `Floor` (`apps/play/floor.ts`):
-
-- **Opening grace (`8.5s` normal / `3.2s` quick):** holds the floor briefly at dawn so the human can read their private night memory before the first AI blurts out an accusation.
-- **Reading gap (`gap: 4.6s` scaled by message length up to 100 chars):** enforces breathing room between aired speeches so chat doesn't scroll faster than human reading speed.
-- **Rate-limited typing grace (`typing()`):** when the browser signals typing, `Floor` pauses AI airing for `5,000 ms`, guarded by a `16,000 ms` cooldown (`typingAllowed`) so holding down a key cannot permanently silence the table.
-- **Human-priority draft review:** if the human speaks—or mentions an AI's name—while an AI has a queued draft waiting for `nextSpeech`, that AI triggers one `review` act (`maxSteps: 2`) to rewrite, keep, or withdraw its draft before going on air.
-
-| Dimension | `runLive()` (`packages/core/src/live.ts`) | `Floor` (`apps/play/floor.ts`) |
+| Dimension | `runLive()` (public [`packages/core/src/live.ts`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/live.ts)) | Wall-clock `Floor` (local post-v0.1.0 prototype) |
 | :--- | :--- | :--- |
-| Clock source | Virtual clock (`table.log.setClock()`) | Real wall clock (`Date.now()` + 250ms tick) |
-| Primary goal | Deterministic AI experiments & cassette replay | Playable human + 5 AI pacing over WebSocket |
+| Clock source | Virtual clock (`table.log.setClock()`) | Real wall clock (`Date.now()` + 250 ms tick) |
+| Primary goal | Deterministic AI experiments & cassette replay | Interactive human + 5 AI pacing over WebSocket |
 | Speech schema | Full plugin schema (stance, claims, `0..100` suspicions) | Simplified `{ text }` (max 120 chars) or `listen()` |
-| Human typing protection | None (AI-only simulation) | 5s typing buffer with 16s cooldown + 8.5s opening grace |
-| Silence behavior | Autonomous `listen(any_speech | addressed | seconds)` | Autonomous `listen()` + `idle` wake; table continues if human stays silent |
+| Human typing protection | None (AI-only simulation) | 5 s typing buffer with 16 s cooldown + 8.5 s opening grace |
+| Silence behavior | Autonomous `listen("any_speech" / "addressed" / "seconds")` | Autonomous `listen()` + `idle` wake; table continues if human stays silent |
 
-Both schedulers share the same core visibility boundary: the local WebSocket host (`apps/play/server.ts`) binds strictly to `127.0.0.1`, validates WebSocket origin, binds a random ticket to the human seat, keeps API keys strictly server-side, caps each LLM seat at 14 completions, and never writes private human runs into the public Observatory archive.
+*(Note: the local WebSocket human-play prototype is still experimental and is not yet merged into the public `v0.1.0` / `4211a992` branch; the table above documents the architectural split so anyone wiring a real-time UI onto `@endless-werewolf/core` does not try to force `runLive()` into a live browser loop.)*
 
-## Drawing the Boundary: Core vs. Presentation vs. External Consumers
+## Separating Core Harness From 3D Presentation
 
-During the same build cycle, I upgraded the Three.js stage (`docs/atelier.js`, `docs/valley.js`, `docs/portrait-lens.js`, `docs/performance-cues.js`, `docs/soundstage.js`) with procedural tabletop miniatures, depth-of-field speaker portraits, accusation shot/reverse-shot cuts driven strictly by recorded public `target`/`stance` metadata, and two static looping soundtracks generated offline during development (*Beneath the Star Chart* and *Dialogue at the Steeple*, opt-in muted by default).
+While building the [AI Board Game Observatory](https://shawt.im/endless-werewolf/), I upgraded the Three.js stage ([`docs/atelier.js`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/docs/atelier.js), [`docs/portrait-lens.js`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/docs/portrait-lens.js), [`docs/performance-cues.js`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/docs/performance-cues.js)) with procedural miniatures, speaker focus cuts driven by recorded public `target`/`stance` metadata, and static looping background tracks generated offline (opt-in, muted by default).
 
-Right after that, a tempting scope-creep question surfaced: *should we wire live TTS voice acting and lip sync into the harness?*
-
-We drew a hard line and said **no**.
+The next obvious request was live TTS voice acting and lip sync inside the harness. I kept that out of core.
 
 > [!IMPORTANT]
-> **The boundary test:** *"If you removed Werewolf and the 3D viewer, would this feature still help another board-game developer?"* Event-driven scheduling, visibility isolation, and spectator projections belong in `@endless-werewolf/core`. Static 3D viewers and BGM stay in `docs/` with zero runtime generation calls. Live TTS, streaming overlays, and video pipelines belong outside as external consumers subscribing to `EventLog`.
+> **Boundary test:** If you removed Werewolf and the 3D viewer, would the feature still help another board-game harness developer? Event-driven scheduling, visibility isolation, and spectator projections belong in `@endless-werewolf/core`. Static 3D viewers stay in `docs/` with zero runtime media calls. Live TTS and video pipelines belong outside as external consumers subscribing to `EventLog`.
 
-To validate that presentation really was decoupled from core rules, I wired **8-seat Classic Werewolf** onto the *same* Three.js stage (`docs/classic-stage.js`, `docs/classic-figures.js`, `docs/classic-replay.js`) without changing a line of `@endless-werewolf/core` or game logic—while keeping two deliberately opposite visibility contracts:
+To check that the presentation layer really was decoupled, I wired **8-seat Classic Werewolf** onto the same Three.js stage ([`docs/classic-stage.js`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/docs/classic-stage.js), [`docs/classic-replay.js`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/docs/classic-replay.js)) without modifying `@endless-werewolf/core`, keeping two opposite visibility contracts:
 
-| Contract | One Night 3D (`3d.html`) | Classic 3D (`3d.html?mode=classic`) |
+| Contract | One Night 3D ([`3d.html`](https://shawt.im/endless-werewolf/3d.html?game=onenight_000009&lang=en)) | Classic 3D ([`3d.html?mode=classic`](https://shawt.im/endless-werewolf/3d.html?mode=classic&game=classic_000016&lang=en)) |
 | :--- | :--- | :--- |
-| Seats & structure | 6 seats, single night + vote | 8 seats, multi-day eliminations + unlit lanterns on empty seats |
-| Viewer visibility | Explicitly full-reveal (final role flip + private trace) | Strictly spoiler-free public council |
+| Seats & structure | 6 seats, single night + vote | 8 seats, multi-day eliminations + unlit lanterns on eliminated seats |
+| Viewer visibility | Full-reveal (final role flip + private trace) | Strictly spoiler-free public council |
 | Files fetched by browser | Full-reveal archive record | Only `data/index.json`, `classic_cast.json`, `public_report.json` |
-| Verified corpus | 9 games | 16 games, 291 public steps, 38 ballots, 4 ties |
+| Public corpus verified | 9 games | 16 games, 291 public steps (42 dawns, 195 speeches, 38 ballots, 16 endings), 4 ties |
 
-In Classic 3D, even opening a character's portrait mid-replay only shows speeches and ballots up to the current cursor—and automated browser tests assert that no night logs or hidden roles are ever fetched over the network.
+In Classic 3D, opening a seat's portrait mid-replay only renders speeches and ballots up to the current cursor, and [`scripts/observatory.test.mjs`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/scripts/observatory.test.mjs) verifies that private night logs are never fetched.
 
-## Takeaways for Multi-Agent Orchestration
+## Reproducing Open-Floor Scheduling Tests Offline
 
-1. **Treat `listen` (choosing not to act) as a first-class terminal tool.** Without an explicit abstention action and a shared clock, agents cannot exhibit realistic coordination, voluntary restraint, or emergent social cues from silence.
-2. **Separate your deterministic research clock from your interactive human clock.** Virtual-clock discrete-event scheduling makes multi-agent timing reproducible via cassettes; human-in-the-loop sessions need wall-clock pacing, reading gaps, and rate-limited typing buffers over the exact same `Table` visibility layer.
-3. **Keep core event logs consumer-agnostic.** Once `EventLog` and `spectatorEvent()` define a clean public projection, a CLI, a 2D reader, a spoiler-free 8-seat 3D stage, and an omniscient 6-seat stage can all share one timeline without dragging media dependencies into the runtime.
+To inspect `runLive()`'s virtual clock, FIFO floor fairness, draft-review triggers, and Classic 3D spoiler boundaries without an API key:
 
-*Part of the Endless Werewolf engineering series — see also [Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit](/notes/canary-testing-multi-agent-visibility/) and [0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed](/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/).*
+```sh Clone public v0.1.0 checkout and run scheduling + observatory tests
+git clone https://github.com/ShawTim/endless-werewolf.git
+cd endless-werewolf && npm ci && npm run build
+node --experimental-strip-types --test \
+  packages/core/test/open-discussion.test.ts \
+  scripts/observatory.test.mjs
+```
+
+To run a controlled ablation once you configure a provider, pass `--fixed-think-ms 2000`, `--event-only`, or `--no-draft-review` on matched seeds so endpoint latency and draft revision are tested independently rather than confounded together.
+
+## Practical Takeaways
+
+- **Make `listen` a first-class terminal tool.** Without an explicit abstention action and a shared clock, agents cannot show voluntary restraint or react to silence.
+- **Do not share one clock between deterministic evals and live human play.** Virtual-clock discrete-event scheduling makes timing reproducible via cassettes; human tables need wall-clock reading gaps and rate-limited typing buffers on top of the same `Table` visibility layer.
+- **Keep `EventLog` projections consumer-agnostic.** Once `spectatorEvent()` defines a minimal public contract, a 2D reader, a spoiler-free 8-seat 3D council, and a full-reveal 6-seat stage can all sit on the same timeline with zero coupling back into the runtime.
+
+*Part of the Endless Werewolf engineering notes — see also [Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit](/notes/canary-testing-multi-agent-visibility/) and [Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes](/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/).*
