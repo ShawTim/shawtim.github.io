@@ -104,5 +104,33 @@
       <category>zero-deps</category>
       <category>architecture</category>
     </item>
+    <item>
+      <title>Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps</title>
+      <link>https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/</link>
+      <guid isPermaLink="true">https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/</guid>
+      <pubDate>Tue, 08 Sep 2026 00:00:00 GMT</pubDate>
+      <description>How ChaMeow charges for slow, failure-prone AI images: an append-only credit ledger, previews before payment, and a refund sweep that took three tries.</description>
+      <category>ChaMeow</category>
+      <category>billing</category>
+      <category>postgres</category>
+      <category>idempotency</category>
+      <category>nextjs</category>
+      <category>ai-image-generation</category>
+      <category>system-design</category>
+    </item>
+    <item>
+      <title>The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs</title>
+      <link>https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/</link>
+      <guid isPermaLink="true">https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/</guid>
+      <pubDate>Tue, 18 Aug 2026 00:00:00 GMT</pubDate>
+      <description>ZenCV&apos;s styling model may only write CSS for a fixed HTML shell. Why I drew the line there, and which layout rules the prompt could not enforce.</description>
+      <category>ZenCV.ai</category>
+      <category>llm-architecture</category>
+      <category>prompt-engineering</category>
+      <category>structured-output</category>
+      <category>css-layout</category>
+      <category>caching</category>
+      <category>nodejs</category>
+    </item>
   </channel>
 </rss>

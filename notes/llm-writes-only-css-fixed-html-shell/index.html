@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>document.documentElement.classList.add('js');
+    try {
+        var m = localStorage.getItem('ui-mode');
+        if (m === 'showroom') document.documentElement.classList.add('showroom');
+        else if (m === 'paper') document.documentElement.classList.add('paper');
+    } catch (e) {}</script>
+    <title>The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs — ShawTim</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <meta name="description" content="ZenCV&#39;s styling model may only write CSS for a fixed HTML shell. Why I drew the line there, and which layout rules the prompt could not enforce.">
+    <link rel="canonical" href="https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/">
+    <link rel="alternate" type="application/rss+xml" href="https://shawt.im/feed.xml" title="ShawTim Engineering Notes (RSS)">
+    <link rel="alternate" type="application/feed+json" href="https://shawt.im/feed.json" title="ShawTim Engineering Notes (JSON Feed)">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context Index">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/index.md" title="Markdown Source">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="ShawTim">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/">
+    <meta property="og:title" content="The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs — ShawTim">
+    <meta property="og:description" content="ZenCV&#39;s styling model may only write CSS for a fixed HTML shell. Why I drew the line there, and which layout rules the prompt could not enforce.">
+    <meta property="og:image" content="https://shawt.im/img/preview-zencv.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs — ShawTim">
+    <meta property="article:published_time" content="2026-08-18T00:00:00Z">
+    <meta property="article:modified_time" content="2026-12-26T00:00:00Z">
+    <meta property="article:author" content="https://shawt.im/">
+    <meta property="article:section" content="ZenCV.ai">
+    <meta property="article:tag" content="llm-architecture">
+    <meta property="article:tag" content="prompt-engineering">
+    <meta property="article:tag" content="structured-output">
+    <meta property="article:tag" content="css-layout">
+    <meta property="article:tag" content="caching">
+    <meta property="article:tag" content="nodejs">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs — ShawTim">
+    <meta name="twitter:description" content="ZenCV&#39;s styling model may only write CSS for a fixed HTML shell. Why I drew the line there, and which layout rules the prompt could not enforce.">
+    <meta name="twitter:image" content="https://shawt.im/img/preview-zencv.png">
+    <meta name="twitter:image:alt" content="The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs — ShawTim">
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/#article","headline":"The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs","description":"ZenCV's styling model may only write CSS for a fixed HTML shell. Why I drew the line there, and which layout rules the prompt could not enforce.","url":"https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/","datePublished":"2026-08-18","dateModified":"2026-12-26","inLanguage":"en","wordCount":1820,"articleSection":"ZenCV.ai","keywords":"llm-architecture, prompt-engineering, structured-output, css-layout, caching, nodejs","image":"https://shawt.im/img/preview-zencv.png","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs","item":"https://shawt.im/notes/llm-writes-only-css-fixed-html-shell/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226c">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+</head>
+<body class="text-zinc-100 min-h-screen selection:bg-cyan-500 selection:text-black">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="scrollProgress" class="bg-cyan-400" aria-hidden="true"></div>
+
+    <div class="sr-noise" aria-hidden="true"></div>
+    <div class="sr-scan" aria-hidden="true"></div>
+    <aside class="sr-side sr-side-l" aria-hidden="true">SHOWROOM — ENGINEERING NOTES — SAME DOM, DIFFERENT CSS — 2026 ©</aside>
+    <aside class="sr-side sr-side-r" aria-hidden="true">SCROLL — <span id="srScrollPct">000%</span></aside>
+
+    <header class="border-b border-white/10 bg-black/70 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex items-center space-x-2.5 sm:space-x-3 shrink-0 group focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-lg">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/[0.03] p-[2px] flex items-center justify-center group-hover:border-cyan-400/50 transition-colors">
+                    <img src="/img/logo-256.webp" alt="ShawTim monogram logo" width="36" height="36" decoding="async" class="w-full h-full object-cover rounded-md">
+                </div>
+                <span class="font-mono font-bold text-lg sm:text-xl tracking-wider text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></span>
+            </a>
+            <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">9</span></a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, 3 CSS skins">
+                    <button type="button" data-skin="dark" aria-pressed="true">Dark</button>
+                    <button type="button" data-skin="showroom" aria-pressed="false">Console</button>
+                    <button type="button" data-skin="paper" aria-pressed="false">Paper</button>
+                </div>
+                <button type="button" id="mobileMenuBtn" class="md:hidden p-2 -mr-2 text-zinc-400 hover:text-zinc-100 transition-colors pressable" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-black/95">
+            <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">9</span></a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+            <div class="mb-8 font-mono text-xs text-zinc-400 flex flex-wrap items-center gap-2">
+                <a href="/notes/" class="hover:text-cyan-400">&larr; All Engineering Notes</a>
+                <span aria-hidden="true">·</span>
+                <time datetime="2026-08-18">2026-08-18</time>
+                <span aria-hidden="true">·</span>
+                <span>8 min read</span>
+                <span aria-hidden="true">·</span>
+                <a href="./index.md" class="hover:text-cyan-400">.md</a>
+                
+            </div>
+
+            <header class="max-w-3xl mb-12 pb-8 border-b border-white/10">
+                <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">ZENCV.AI · AI ARCHITECTURE</p>
+                <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs</h1>
+                <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">ZenCV&#39;s styling model may only write CSS for a fixed HTML shell. Why I drew the line there, and which layout rules the prompt could not enforce.</p>
+                <div class="flex flex-wrap gap-1.5"><a href="/notes/?tag=llm-architecture" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#llm-architecture</a> <a href="/notes/?tag=prompt-engineering" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#prompt-engineering</a> <a href="/notes/?tag=structured-output" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#structured-output</a> <a href="/notes/?tag=css-layout" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#css-layout</a> <a href="/notes/?tag=caching" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#caching</a> <a href="/notes/?tag=nodejs" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#nodejs</a></div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
+                <div class="prose-note">
+<p>ZenCV.ai takes a person&#39;s CV, designs three versions of it, and exports the one they choose as a PDF. My first build offered five styles that were really one style: the templates differed in accent colour and corner radius, and the model only filled in the text. Within a week I deleted them and gave the design work to the model.</p>
+<p>I gave it a narrow version of that work. The styling model writes a stylesheet and nothing else. It never produces HTML, and it has no way to edit the text of the CV. This note explains why the line sits there, and what I learned from the bugs that a better prompt did not fix.</p>
+<h2 id="choosing-what-the-model-is-allowed-to-write">Choosing what the model is allowed to write</h2>
+<p>There were three ways to split the work:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Approach</th><th scope="col">What it allows</th><th scope="col">What it costs</th></tr></thead><tbody><tr><td>Fixed templates, model fills in the text</td><td>Predictable pages</td><td>Every design shares one layout</td></tr><tr><td>Model writes the HTML and the CSS</td><td>Any layout</td><td>The CV&#39;s text passes through the model again, and each edit needs another call or a merge</td></tr><tr><td>Model writes CSS for fixed HTML</td><td>New type, layout and decoration on known markup</td><td>A design cannot use an element the HTML lacks</td></tr></tbody></table></div>
+<p>ZenCV uses the third. A content stage reads the uploaded CV and returns typed JSON, which the user can correct. A design stage then makes three parallel calls, and each one receives a creative brief and returns a stylesheet. Between the two stages sits one hand-written HTML renderer with a documented list of <code>cv-*</code> classes. Simplified, a styling call looks like this:</p>
+<div class="code-block"><div class="code-head"><span>js · style-call.js</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="js · style-call.js code block"><code>const brief = buildStylePrompt(style, axis);        // brief, class list, output format
+const reply = await callModel(brief, sizeHints(cv));
+const { css } = parseJson(reply);
+const page  = renderDocument(cv, sanitizeCss(css)); // markup comes from code, never from the reply</code></pre></div>
+<p>The styling model never sees the full CV. It gets a shortened name, title and summary, plus counts of jobs, degrees and skills, because a design depends more on how much text there is than on what it says. Those strings are cleaned of known injection markers and labelled as data, so an instruction hidden in an uploaded file has little room to work with. The content stage does have to read the whole document, so there the CV text is fenced off as untrusted input.</p>
+<p>The split has three practical benefits:</p>
+<ul><li><strong>Edits need no model call.</strong> A finished design is the CV data plus a stylesheet. When someone fixes a typo or adds a job, the server renders the page again with the same CSS.</li><li><strong>The output is small enough to filter.</strong> Before the CSS reaches a page, code removes <code>@import</code>, remote <code>url()</code> references, script-in-CSS tricks and anything that would close the style tag. The CV&#39;s own text goes through HTML escaping separately.</li><li><strong>Other code can depend on the markup.</strong> The PDF exporter finds safe page breaks by class name, which works because every design shares the same classes.</li></ul>
+<p>It is not a complete guarantee. CSS can still hide an element or add generated text, so the rendered preview remains the final check.</p>
+<h2 id="a-styling-bug-that-was-really-a-data-bug">A styling bug that was really a data bug</h2>
+<p>The first big fix landed 75 minutes after the switch. Job titles, dates and descriptions were all coming out at the same visual level. It looked like weak CSS, but the fault was in the JSON.</p>
+<p>The content stage was returning a person&#39;s whole work history as one block of text. The renderer could tell a bullet from a paragraph and nothing more, so no element in the HTML meant &quot;job title&quot;. A stylesheet cannot emphasise something the markup does not identify, and no change to the design prompt would have helped. The schema had to change:</p>
+<div class="code-block"><div class="code-head"><span>diff · cv-schema.json</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="diff · cv-schema.json code block"><code><span class="diff-del">- &quot;experience&quot;: &quot;Product Designer, Example Ltd, 2022 to now\n- Led the redesign&quot;</span>
+<span class="diff-add">+ &quot;experience&quot;: [{</span>
+<span class="diff-add">+   &quot;title&quot;: &quot;Product Designer&quot;,</span>
+<span class="diff-add">+   &quot;company&quot;: &quot;Example Ltd&quot;,</span>
+<span class="diff-add">+   &quot;period&quot;: &quot;2022 to now&quot;,</span>
+<span class="diff-add">+   &quot;location&quot;: &quot;Berlin&quot;,</span>
+<span class="diff-add">+   &quot;bullets&quot;: [&quot;Led the redesign&quot;]</span>
+<span class="diff-add">+ }]</span></code></pre></div>
+<p>Each field now has its own class, so a design can make the title dominant and move the dates aside. The schema is strict about shape and relaxed about completeness. If the model cannot find a field, the request still succeeds and returns a warning that names it, and the user fills it in beside the preview.</p>
+<h2 id="making-three-designs-actually-different">Making three designs actually different</h2>
+<p>The three styling calls share a brief, and each is told to vary a different axis: typography, layout or accents. The axis is there to produce three designs instead of one design in three colours. It failed twice, for opposite reasons.</p>
+<p>In May, the brief for the two-column style described its layout in so much detail that the axis had nothing left to change. Three near-identical designs came back. I gave each variation its own layout decision, such as which side the sidebar goes on.</p>
+<p>In July I found the reverse in the other four styles. Their typography variation was defined as type only, with no colour or decoration, and all four had drifted to the same white page in a different font. Nothing had failed and nothing was logged. I noticed because I looked at the styles and they did not look very different.</p>
+<p>The fix was to write down what must stay the same. Each brief now names the traits that all three variations keep, then says how each axis may move within them. The minimal style stays monochrome in every variation, and the two-column style always shows its column boundary. Parallel calls need that shared part as much as they need the axis that separates them.</p>
+<h2 id="the-empty-rectangle-that-two-prompts-did-not-remove">The empty rectangle that two prompts did not remove</h2>
+<p>The two-column style had an obvious defect. When the main column was longer than the sidebar, an empty rectangle appeared below the sidebar&#39;s content.</p>
+<p>My first fix was written guidance in the brief, asking the model to colour the parent element so that the sidebar would reach the bottom of the page. The model ignored it in two of the three variations. It fell back on floats, <code>:nth-child</code> selectors or backgrounds on inner elements, and all of those reproduced the gap.</p>
+<p>The second fix came eight hours later. I replaced the prose with a starter stylesheet and documented a class for each section, so that the model could place sections in columns directly. My check was that all three prompts contained the new text, and they did. That check covers string assembly and says nothing about what the model returns. I reverted the change ten minutes after committing it.</p>
+<p>The real cause was in my HTML. The sections were all siblings, so a two-column design had to place them in a single grid, and a grid row is as tall as its tallest cell. A long Experience section stretched its row and left a hole in the other column. Assigning sections to columns does not change that, because they still share rows.</p>
+<p>So the third fix changed the shell. Everything below the header now sits inside three wrapper elements:</p>
+<div class="code-block"><div class="code-head"><span>html · cv-shell.html</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="html · cv-shell.html code block"><code>&lt;header class=&quot;cv-header&quot;&gt;...&lt;/header&gt;
+&lt;div class=&quot;cv-body&quot;&gt;
+  &lt;div class=&quot;cv-col cv-col-main&quot;&gt;&lt;!-- Summary, Experience --&gt;&lt;/div&gt;
+  &lt;div class=&quot;cv-col cv-col-side&quot;&gt;&lt;!-- Education, Skills --&gt;&lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+<div class="code-block"><div class="code-head"><span>css · cv-columns.css</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="css · cv-columns.css code block"><code>/* Shell default: the wrappers take no part in layout. */
+.cv-body, .cv-col { display: contents; }
+
+/* A two-column design opts in, and colours the full height. */
+.cv-body {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  background: linear-gradient(to right, #fff 66.67%, #eef1f4 66.67%);
+}
+.cv-col { display: block; }</code></pre></div>
+<p>Each column now stacks its own sections, with no rows shared between them. The colour belongs to the wrapper around both columns, so it runs to the bottom even when the sidebar is short. Defaulting to <code>display: contents</code> meant the other four styles, which target sections directly, kept their layout.</p>
+<p>The prompt had to change as well, because the model needs to know the wrappers exist. The difference is that it now points to an element that solves the problem, where before it could only describe the result I wanted.</p>
+<blockquote class="callout-important"><span class="callout-title">IMPORTANT</span><p><code>display: contents</code> removes an element&#39;s box and leaves the element in the tree. Layout ignores the wrapper, but <code>:last-child</code>, <code>:nth-child</code> and <code>&gt;</code> still see it.</p></blockquote>
+<p>That has a side effect. <code>.cv-section:last-child</code> now matches two sections, one in each column. A single-column design that uses it to drop the final margin also loses the gap between Experience and Education. The rules sent to the model now warn about this.</p>
+<h2 id="serving-three-slow-calls-from-one-request">Serving three slow calls from one request</h2>
+<p><strong>One bad reply costs one option.</strong> The three calls settle independently. A reply that is not valid JSON, or that has almost no CSS left after filtering, counts as a failed variation. If all three fail, the error carries the first specific reason instead of a generic message.</p>
+<p><strong>Long calls outlast proxies.</strong> Early on, the server logged a request as successful after 62 seconds while the browser was already showing an error, because the reverse proxy had given up at 60. The server now sends its headers immediately and writes a space at intervals until the JSON is ready. JSON allows leading whitespace, so the client parses the result as usual. The cost is that the status code goes out before the outcome is known:</p>
+<div class="code-block"><div class="code-head"><span>js · keepalive.js</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="js · keepalive.js code block"><code>res.writeHead(200, { &#39;Content-Type&#39;: &#39;application/json&#39;, &#39;X-Accel-Buffering&#39;: &#39;no&#39; });
+const beat = setInterval(() =&gt; res.write(&#39; &#39;), HEARTBEAT_MS);
+let body;
+try {
+  body = { success: true, variations: await runStyleCalls(input) };
+} catch (err) {
+  body = { success: false, error: publicMessage(err) }; // the 200 has already been sent
+} finally {
+  clearInterval(beat);
+}
+res.end(JSON.stringify(body));</code></pre></div>
+<p>Validation runs before the first byte, so a malformed request still gets a real 4xx.</p>
+<p><strong>The cache broke Regenerate.</strong> Generated CSS is cached by style, axis and the shape of the CV: which sections it has, and how many jobs, degrees and skills. That suits a first visit. Regenerate sends the same shape, so it received the same stylesheet and the button seemed to do nothing. It now skips the cache read but still stores the new result.</p>
+<p><strong>The preview was laid out at the wrong width.</strong> The same stylesheet was being laid out at about 1,400 pixels for the thumbnails, at the container&#39;s width for the main preview, and at 794 pixels for the PDF. The design someone approved was not quite the one they downloaded. All three now lay out at 794 pixels and are scaled with a transform.</p>
+<h2 id="where-a-rule-belongs">Where a rule belongs</h2>
+<p>These fixes left me with one question to ask before I edit a prompt: what happens to the page if the model ignores this rule? Asking it in May would have saved me both failed fixes to the two-column style.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">If ignoring the rule gives you</th><th scope="col">Put the rule in</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Text with no structure</td><td>The JSON schema</td><td>A job has a title, a company and a period</td></tr><tr><td>A broken layout</td><td>The HTML shell</td><td>Each column stacks on its own</td></tr><tr><td>Unsafe output</td><td>Code that runs after the call</td><td>No remote resources in a stylesheet</td></tr><tr><td>A different look</td><td>The prompt</td><td>How restrained the executive style should feel</td></tr></tbody></table></div>
+<p>Moving a rule out of the prompt has a cost too. A new element in the shell has to work with every existing stylesheet and with the PDF exporter, and anything fixed in code is something the model can no longer vary. So a rule moves only when ignoring it breaks the page, and questions of taste stay in the prompt.</p>
+<p>I also changed how I check prompt edits. The repository&#39;s checklist now requires generating real variations, rendering them and looking at the pages before a prompt change ships. My check in May had only confirmed what the prompt said.</p>
+<p><em>This site makes the same split without a model: <a href="/notes/same-dom-three-skins-zero-framework/">Same DOM, Three Physical Media</a> keeps one HTML document and changes only the CSS.</em></p>
+                    <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+            <div></div>
+            <div class="sm:text-right"><a href="/notes/charging-for-ai-images-that-might-never-arrive/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps</span></a></div>
+        </nav>
+                </div>
+                <aside class="hidden lg:block sticky top-28 self-start">
+            <p class="text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-3">On this page</p>
+            <nav aria-label="Table of contents" class="note-toc">
+                <a href="#choosing-what-the-model-is-allowed-to-write" class="">Choosing what the model is allowed to write</a>
+                <a href="#a-styling-bug-that-was-really-a-data-bug" class="">A styling bug that was really a data bug</a>
+                <a href="#making-three-designs-actually-different" class="">Making three designs actually different</a>
+                <a href="#the-empty-rectangle-that-two-prompts-did-not-remove" class="">The empty rectangle that two prompts did not remove</a>
+                <a href="#serving-three-slow-calls-from-one-request" class="">Serving three slow calls from one request</a>
+                <a href="#where-a-rule-belongs" class="">Where a rule belongs</a>
+            </nav>
+            <div class="mt-6 pt-5 border-t border-white/[0.08] font-mono text-[11px] space-y-2 text-zinc-400">
+                <div><a href="./index.md" class="hover:text-cyan-400">View raw Markdown (.md) ↗</a></div>
+                
+            </div>
+        </aside>
+            </div>
+        </article>
+    </main>
+
+    <footer class="defer-section py-12 border-t border-white/[0.06] bg-black/75 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-xs font-mono text-zinc-400">
+            <div>
+                <a href="/" class="font-bold text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></a>
+                <span class="ml-3">Proof first. Claims annotate evidence.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="/notes/" class="hover:text-cyan-400">All Notes</a>
+                <a href="/feed.xml" class="hover:text-cyan-400">RSS</a>
+                <a href="/feed.json" class="hover:text-cyan-400">JSON Feed</a>
+                <a href="/llms.txt" class="hover:text-cyan-400">llms.txt</a>
+                <a href="https://github.com/ShawTim" target="_blank" rel="me noopener noreferrer" class="hover:text-cyan-400">GitHub ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const docEl = document.documentElement;
+            const skinBtns = Array.from(document.querySelectorAll('.skin-seg button[data-skin]'));
+            const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+            const origIcons = iconLinks.map((l) => l.getAttribute('href'));
+            const SR_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060706'/><rect x='18' y='18' width='64' height='64' fill='%2333ff88'/></svg>";
+            const PP_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fafaf9'/><rect x='18' y='18' width='64' height='64' fill='%23111113'/></svg>";
+            const cur = () => docEl.classList.contains('showroom') ? 'showroom' : docEl.classList.contains('paper') ? 'paper' : 'dark';
+            function apply(mode) {
+                docEl.classList.toggle('showroom', mode === 'showroom');
+                docEl.classList.toggle('paper', mode === 'paper');
+                skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === mode)));
+                iconLinks.forEach((l, i) => l.setAttribute('href', mode === 'showroom' ? SR_ICON : mode === 'paper' ? PP_ICON : origIcons[i]));
+                try { localStorage.setItem('ui-mode', mode === 'dark' ? 'portfolio' : mode); } catch (e) {}
+            }
+            skinBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+                const next = btn.getAttribute('data-skin');
+                if (next === cur()) return;
+                if (!document.startViewTransition || prefersReduced) { apply(next); return; }
+                const x = e.clientX || window.innerWidth - 96, y = e.clientY || 40;
+                const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                const t = document.startViewTransition(() => apply(next));
+                t.ready.then(() => docEl.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+                )).catch(() => {});
+            }));
+            apply(cur());
+
+            // Scroll progress fallback + Showroom scroll %
+            const bar = document.getElementById('scrollProgress');
+            const pctEl = document.getElementById('srScrollPct');
+            const nativeTl = window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
+            window.addEventListener('scroll', () => {
+                const max = docEl.scrollHeight - window.innerHeight;
+                const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                if (bar && !nativeTl) bar.style.transform = `scaleX(${p})`;
+                if (pctEl && docEl.classList.contains('showroom')) pctEl.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+            }, { passive: true });
+
+            // Mobile menu
+            const btn = document.getElementById('mobileMenuBtn'), menu = document.getElementById('mobileMenu');
+            if (btn && menu) {
+                const close = (rf) => { if (menu.classList.contains('hidden')) return; menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); if (rf) btn.focus(); };
+                btn.addEventListener('click', () => { const h = menu.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!h)); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+            }
+
+            // Copy buttons on code blocks
+            document.querySelectorAll('[data-copy-code]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const code = b.closest('.code-block')?.querySelector('pre code')?.textContent;
+                    if (!code || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(code).then(() => {
+                        b.textContent = 'Copied ✓'; b.setAttribute('data-copied', 'true');
+                        setTimeout(() => { b.textContent = 'Copy'; b.removeAttribute('data-copied'); }, 1600);
+                    }).catch(() => {});
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>document.documentElement.classList.add('js');
+    try {
+        var m = localStorage.getItem('ui-mode');
+        if (m === 'showroom') document.documentElement.classList.add('showroom');
+        else if (m === 'paper') document.documentElement.classList.add('paper');
+    } catch (e) {}</script>
+    <title>Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps — ShawTim</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <meta name="description" content="How ChaMeow charges for slow, failure-prone AI images: an append-only credit ledger, previews before payment, and a refund sweep that took three tries.">
+    <link rel="canonical" href="https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/">
+    <link rel="alternate" type="application/rss+xml" href="https://shawt.im/feed.xml" title="ShawTim Engineering Notes (RSS)">
+    <link rel="alternate" type="application/feed+json" href="https://shawt.im/feed.json" title="ShawTim Engineering Notes (JSON Feed)">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/llms.txt" title="LLM Context Index">
+    <link rel="alternate" type="text/markdown" href="https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/index.md" title="Markdown Source">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="ShawTim">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/">
+    <meta property="og:title" content="Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps — ShawTim">
+    <meta property="og:description" content="How ChaMeow charges for slow, failure-prone AI images: an append-only credit ledger, previews before payment, and a refund sweep that took three tries.">
+    <meta property="og:image" content="https://shawt.im/img/preview-chameow.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps — ShawTim">
+    <meta property="article:published_time" content="2026-09-08T00:00:00Z">
+    <meta property="article:modified_time" content="2026-12-26T00:00:00Z">
+    <meta property="article:author" content="https://shawt.im/">
+    <meta property="article:section" content="ChaMeow">
+    <meta property="article:tag" content="billing">
+    <meta property="article:tag" content="postgres">
+    <meta property="article:tag" content="idempotency">
+    <meta property="article:tag" content="nextjs">
+    <meta property="article:tag" content="ai-image-generation">
+    <meta property="article:tag" content="system-design">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps — ShawTim">
+    <meta name="twitter:description" content="How ChaMeow charges for slow, failure-prone AI images: an append-only credit ledger, previews before payment, and a refund sweep that took three tries.">
+    <meta name="twitter:image" content="https://shawt.im/img/preview-chameow.png">
+    <meta name="twitter:image:alt" content="Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps — ShawTim">
+
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/#article","headline":"Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps","description":"How ChaMeow charges for slow, failure-prone AI images: an append-only credit ledger, previews before payment, and a refund sweep that took three tries.","url":"https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/","datePublished":"2026-09-08","dateModified":"2026-12-26","inLanguage":"en","wordCount":1944,"articleSection":"ChaMeow","keywords":"billing, postgres, idempotency, nextjs, ai-image-generation, system-design","image":"https://shawt.im/img/preview-chameow.png","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps","item":"https://shawt.im/notes/charging-for-ai-images-that-might-never-arrive/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226c">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
+</head>
+<body class="text-zinc-100 min-h-screen selection:bg-cyan-500 selection:text-black">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="scrollProgress" class="bg-cyan-400" aria-hidden="true"></div>
+
+    <div class="sr-noise" aria-hidden="true"></div>
+    <div class="sr-scan" aria-hidden="true"></div>
+    <aside class="sr-side sr-side-l" aria-hidden="true">SHOWROOM — ENGINEERING NOTES — SAME DOM, DIFFERENT CSS — 2026 ©</aside>
+    <aside class="sr-side sr-side-r" aria-hidden="true">SCROLL — <span id="srScrollPct">000%</span></aside>
+
+    <header class="border-b border-white/10 bg-black/70 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="/" class="flex items-center space-x-2.5 sm:space-x-3 shrink-0 group focus-visible:outline-2 focus-visible:outline-cyan-400 rounded-lg">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg border border-white/15 bg-white/[0.03] p-[2px] flex items-center justify-center group-hover:border-cyan-400/50 transition-colors">
+                    <img src="/img/logo-256.webp" alt="ShawTim monogram logo" width="36" height="36" decoding="async" class="w-full h-full object-cover rounded-md">
+                </div>
+                <span class="font-mono font-bold text-lg sm:text-xl tracking-wider text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></span>
+            </a>
+            <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">9</span></a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="skin-seg" role="group" aria-label="Page skin switcher — same DOM, 3 CSS skins">
+                    <button type="button" data-skin="dark" aria-pressed="true">Dark</button>
+                    <button type="button" data-skin="showroom" aria-pressed="false">Console</button>
+                    <button type="button" data-skin="paper" aria-pressed="false">Paper</button>
+                </div>
+                <button type="button" id="mobileMenuBtn" class="md:hidden p-2 -mr-2 text-zinc-400 hover:text-zinc-100 transition-colors pressable" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu">
+                    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-black/95">
+            <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
+                <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
+                <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">9</span></a>
+                <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
+                <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <article class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+            <div class="mb-8 font-mono text-xs text-zinc-400 flex flex-wrap items-center gap-2">
+                <a href="/notes/" class="hover:text-cyan-400">&larr; All Engineering Notes</a>
+                <span aria-hidden="true">·</span>
+                <time datetime="2026-09-08">2026-09-08</time>
+                <span aria-hidden="true">·</span>
+                <span>9 min read</span>
+                <span aria-hidden="true">·</span>
+                <a href="./index.md" class="hover:text-cyan-400">.md</a>
+                
+            </div>
+
+            <header class="max-w-3xl mb-12 pb-8 border-b border-white/10">
+                <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">CHAMEOW · BILLING DESIGN</p>
+                <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">Charging for AI Images That Might Never Arrive: A Ledger, a Preview and Three Refund Sweeps</h1>
+                <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">How ChaMeow charges for slow, failure-prone AI images: an append-only credit ledger, previews before payment, and a refund sweep that took three tries.</p>
+                <div class="flex flex-wrap gap-1.5"><a href="/notes/?tag=billing" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#billing</a> <a href="/notes/?tag=postgres" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#postgres</a> <a href="/notes/?tag=idempotency" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#idempotency</a> <a href="/notes/?tag=nextjs" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#nextjs</a> <a href="/notes/?tag=ai-image-generation" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#ai-image-generation</a> <a href="/notes/?tag=system-design" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#system-design</a></div>
+            </header>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
+                <div class="prose-note">
+<p>ChaMeow turns a photo of your cat into a portrait or a sticker pack. Each picture comes from an image model that can take minutes, sometimes fails, and costs me real money to run. The customer pays in credits. So the billing design has one question to answer: how do I make sure nobody pays for a picture they never get?</p>
+<p>One database transaction can&#39;t do it. Postgres can roll back a row, but it can&#39;t sensibly hold a transaction open for minutes while another company&#39;s model draws a cat, and it can&#39;t un-draw the cat afterwards. What I had instead was a rule, written down on 16 May when the app was still a prototype: every delivered picture matches one charge, and every failure gets a refund. This note is about the parts that try to keep that rule, including the ones I got wrong first.</p>
+<h2 id="charge-first-then-do-the-work">Charge first, then do the work</h2>
+<p>A generation request goes through these steps:</p>
+<div class="code-block"><div class="code-head"><span>text · order of work</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="text · order of work code block"><code>1. Is this a photo of a cat?     no: reject, nothing charged
+2. Monthly spending cap          reached: reject, nothing charged
+3. Insert the generation row     status = gated
+4. Debit the credits             one new ledger row
+5. Return 202                    the browser starts polling
+6. Call the image provider       slow, may fail
+7. Store the files               completed, or refund and mark failed</code></pre></div>
+<p>The cheap checks come first because a rejection there costs the user nothing. The cat check runs inside the request for that reason: it is fast, and it stops a bad photo before it uses up a credit.</p>
+<p>The debit comes before the slow step because the alternative is worse. If I charged on completion, someone with one credit could start ten renders before the first one finished, and I would pay for all ten. Taking the credit up front works like a hold. It either becomes the payment or gets reversed.</p>
+<p>The price of that order is that everything after step 4 can go wrong while I&#39;m holding someone&#39;s credit. Refunds stop being an edge case and become half of the main path.</p>
+<h2 id="a-ledger-instead-of-a-balance">A ledger instead of a balance</h2>
+<p>There is no balance column. Credits live in an append-only table, and a balance is the sum of its <code>delta</code> values. A top-up is a positive row, a charge is a negative row, and a refund is a positive row that points at the same generation as the charge.</p>
+<p>That gives me two things a counter can&#39;t. The history explains itself, and the database can refuse to record the same event twice:</p>
+<div class="code-block"><div class="code-head"><span>sql · one row per event</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="sql · one row per event code block"><code>create unique index credit_ledger_ref_once_idx
+  on credit_ledger (user_id, credit_type, reason, ref_id)
+  where ref_id is not null;</code></pre></div>
+<p>The prototype had already shown why the second one matters. It kept credits in the browser, and two tabs that saw the same failure could each refund it, leaving the user one credit up. I accepted that in writing at the time because it erred in the user&#39;s favour. On the server, the second refund hits the index and does nothing.</p>
+<p>A sum has no row to lock, so the debit function takes a Postgres advisory lock for that user and credit type, reads the balance, and only then inserts the charge. Two simultaneous requests queue up instead of both spending the last credit. There are two types of credit, free and paid, and a free request that runs short falls back to paid credits. The function always locks free first and paid second, so two calls can&#39;t deadlock.</p>
+<p>That fallback matters for refunds, because the request no longer tells you which credits paid. The refund has to copy the debit rather than work it out again:</p>
+<div class="code-block"><div class="code-head"><span>ts · refund, simplified</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="ts · refund, simplified code block"><code>const debit = await findGenerateDebit(userId, generationId);
+if (!debit) return 0; // never charged
+
+const { error } = await ledger.insert({
+  user_id: userId,
+  credit_type: debit.credit_type, // the type that really paid
+  delta: -debit.delta,            // the amount really taken
+  reason: &quot;refund&quot;,
+  ref_id: generationId,
+});
+if (error?.code === &quot;23505&quot;) return 0; // unique violation: already refunded
+if (error) throw error;
+return -debit.delta;</code></pre></div>
+<p>The end-to-end tests check this with runs that are guaranteed to fail. The stub image provider can&#39;t draw stickers or greeting cards, so those runs have to fail, and the tests then look in the ledger for the debit and a matching refund.</p>
+<h2 id="let-people-see-it-before-they-pay">Let people see it before they pay</h2>
+<p>A refund fixes a picture that never arrived. It does nothing for one that arrived and looks like somebody else&#39;s cat.</p>
+<p>For portraits, a preview render is stored as two files: the clean original, and a smaller copy with a watermark. The preview uses free credits. Unlocking is a paid debit that opens the original, which already exists. It doesn&#39;t call the model again, so the customer gets the exact picture they saw, and the paid step can&#39;t fail in the slow, random way the first one can.</p>
+<p>The sticker pack started as the exception. You paid, and only then found out what the model had made. The decision in the review notes was blunt: it &quot;must not be pay-blind&quot;. On 21 June I split it in two. The model draws one sheet of stickers, the user sees it with a watermark, and only then pays to have it cut up, captioned and packed. None of those steps generates an image. If the build breaks, the charge stands, and pressing unlock again rebuilds the pack without charging again.</p>
+<p>Both choices cost something. Every preview is a full render that I pay for whether or not anyone buys, so previews use up free credits and the monthly cap puts a ceiling on the total. And a pack that could never be built, however often you retried, has no automatic refund. The bet is that once the sheet exists, the unpredictable part is over.</p>
+<h3 id="the-key-has-to-name-the-action">The key has to name the action</h3>
+<p>That flow puts two charges on one picture: one to make the preview, one to unlock it. Both rows carry the same generation ID. A second index, meant to stop double charges, covered them both:</p>
+<div class="code-block"><div class="code-head"><span>diff · the double-charge guard</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="diff · the double-charge guard code block"><code> create unique index credit_ledger_ref_id_unique_idx
+   on credit_ledger (ref_id)
+   where ref_id is not null
+<span class="diff-del">-    and reason in (&#39;paid_generate&#39;, &#39;free_generate&#39;, &#39;paid_unlock&#39;);</span>
+<span class="diff-add">+    and reason in (&#39;paid_generate&#39;, &#39;free_generate&#39;);</span></code></pre></div>
+<p>So the database treated every unlock as a duplicate of its own preview and rejected it. Preview followed by unlock returned a 500 for every product. Type checks and unit tests stayed green, because neither of them talks to Postgres. A review pass by a second AI model caught it on 22 June, and it was confirmed against a real database.</p>
+<p>The fix narrowed that index and made the debit function look for an earlier charge for the same action, not just the same picture. It came with a script that runs against a real database and checks three things: a generate charge and an unlock charge can coexist, a second generate charge is refused, and a second unlock charge is refused.</p>
+<blockquote class="callout-important"><span class="callout-title">IMPORTANT</span><p>An idempotency key has to name the action, not the object. &quot;This picture&quot; is not an action. &quot;Unlock this picture&quot; is.</p></blockquote>
+<h2 id="the-refund-sweep-took-three-versions">The refund sweep took three versions</h2>
+<p>When a render fails, the job refunds it on the spot. But a job can also die silently, because the process restarted or the host killed it. A scheduled sweep looks for generations that stopped moving and refunds those. It is on its third version:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Data table"><table><thead><tr><th scope="col">Version</th><th scope="col">Which rows it picked</th><th scope="col">What it refunded</th><th scope="col">What it got wrong</th></tr></thead><tbody><tr><td>13 June</td><td>stuck in <code>generating</code> and marked <code>debited</code></td><td>an amount guessed from the credit type</td><td>put a text reference in a <code>uuid</code> column, so no refund could be saved</td></tr><tr><td>21 June</td><td>the same rows</td><td>a copy of the real debit</td><td>missed charges on rows that never reached <code>generating</code> or were never marked</td></tr><tr><td>8 July</td><td>anything unfinished for five minutes</td><td>the same, if a debit exists</td><td>still starts from status, so it can&#39;t see a charge on a row already marked <code>failed</code></td></tr></tbody></table></div>
+<p>The first version gave each refund its own reference, <code>stale:</code> plus the generation ID, to avoid clashing with the original charge. The column only accepts a <code>uuid</code>, so Postgres would have refused every one of those refunds. The sweep logged the error, moved on to the next row, and still reported <code>ok: true</code>. The only clue in its report was a count of stuck rows above zero beside a refund count of zero. The clash it was avoiding didn&#39;t even exist: a refund has a different <code>reason</code>, so the indexes already told the two apart. That code sat there for eight days.</p>
+<p>The second version copied the real debit, which fixed the reference and the amount together. It still trusted the wrong field. After charging, the request writes <code>debit_status = &#39;debited&#39;</code> on the generation, and that is a separate write. If it fails, the user has been charged and the row says they haven&#39;t. The sweep only looked at rows marked <code>debited</code>, so it would have skipped that one forever.</p>
+<p>The third version ignores the flag. It takes every generation that has been stuck for five minutes, tries to refund it, and lets the ledger decide. No debit means there is nothing to give back, and an earlier refund trips the index. The job gives up on its own after four minutes, so five leaves it time to fail and refund by itself first.</p>
+<p>Because a repeated refund is harmless, the sweep can afford to ask too often. That is what the unique index bought me. The remaining gap comes from finding work by status at all. The next version should start from the ledger and look for every charge that has neither a finished picture nor a refund.</p>
+<h2 id="the-host-that-would-have-kept-the-money">The host that would have kept the money</h2>
+<p>On 8 July, before the app was deployed, I looked at what step 5 means on a serverless host, which was still the default in the launch plan. The route returned its 202 and left the job running as a loose promise. A long-running server carries on and finishes it. A serverless function can be frozen once the response is sent.</p>
+<p>Put that beside the rest of the design. The credit is taken at step 4 and the response leaves at step 5. The job, including its refund, might never run. And the sweep, still on its second version, only looked for rows in <code>generating</code>, a status that the job itself sets. A run frozen early enough would have been charged, never drawn and never refunded.</p>
+<p>The change had three parts. The job moved into <a href="https://nextjs.org/docs/app/api-reference/functions/after" target="_blank" rel="noopener noreferrer">Next.js&#39;s after()</a>, which exists for work that continues past the response. The sweep was widened into the third version above. And the plan now ran it hourly instead of daily. No local test could have caught the problem, because a development server is a long-running process. As the devlog from that day puts it: &quot;<code>after()</code> changed nothing locally, which is exactly the point: locally it never was broken.&quot;</p>
+<p>The <code>after()</code> part was incomplete, though. It waits for the promise its callback returns, and mine starts the job without returning it:</p>
+<div class="code-block"><div class="code-head"><span>diff · what after() needs</span><button type="button" class="cli-copy" data-copy-code aria-label="Copy code block">Copy</button></div><pre tabindex="0" role="region" aria-label="diff · what after() needs code block"><code><span class="diff-del">-after(() =&gt; { void runGeneration(job).catch(() =&gt; {}); });</span>
+<span class="diff-add">+after(() =&gt; runGeneration(job));</span></code></pre></div>
+<p>The first line is what the code says. The second is what it should say. As written, <code>after()</code> has nothing to wait for, so on a serverless host a frozen run would still have lost its picture, and only the wider sweep would have given the credit back. I deployed on 16 July to a host that runs the app as a long-lived process, where the job normally finishes and the sweep is only the backstop.</p>
+<h2 id="what-i-would-carry-to-the-next-system">What I would carry to the next system</h2>
+<ul><li><strong>Charge before slow work, and build the refund at the same time.</strong> Once the outcome is out of your hands, the refund is part of the main path.</li><li><strong>Store money as events, not as a number.</strong> The database can refuse a duplicate refund row. It can&#39;t refuse a duplicate <code>balance = balance + 1</code>.</li><li><strong>Put the action in the idempotency key.</strong> Making a picture and unlocking it are two charges, even though there is one picture.</li><li><strong>Put the unpredictable step before the payment.</strong> Sell the result people have already seen, and keep everything after the payment repeatable.</li><li><strong>Make a refund safe to repeat, then search widely for ones you owe.</strong> Search from the ledger, because a status field only records what the code managed to write.</li><li><strong>Ask what the host does after the response is sent.</strong> If money has already moved by then, the host is part of the billing design.</li></ul>
+                    <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+            <div><a href="/notes/llm-writes-only-css-fixed-html-shell/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">The LLM Writes Only the CSS: Two Failed Prompt Fixes and Three Wrapper Divs</span></a></div>
+            <div class="sm:text-right"><a href="/notes/zero-dependency-http2-llm-gateway/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</span></a></div>
+        </nav>
+                </div>
+                <aside class="hidden lg:block sticky top-28 self-start">
+            <p class="text-[11px] font-mono uppercase tracking-widest text-zinc-400 mb-3">On this page</p>
+            <nav aria-label="Table of contents" class="note-toc">
+                <a href="#charge-first-then-do-the-work" class="">Charge first, then do the work</a>
+                <a href="#a-ledger-instead-of-a-balance" class="">A ledger instead of a balance</a>
+                <a href="#let-people-see-it-before-they-pay" class="">Let people see it before they pay</a>
+                <a href="#the-key-has-to-name-the-action" class="toc-sub">The key has to name the action</a>
+                <a href="#the-refund-sweep-took-three-versions" class="">The refund sweep took three versions</a>
+                <a href="#the-host-that-would-have-kept-the-money" class="">The host that would have kept the money</a>
+                <a href="#what-i-would-carry-to-the-next-system" class="">What I would carry to the next system</a>
+            </nav>
+            <div class="mt-6 pt-5 border-t border-white/[0.08] font-mono text-[11px] space-y-2 text-zinc-400">
+                <div><a href="./index.md" class="hover:text-cyan-400">View raw Markdown (.md) ↗</a></div>
+                
+            </div>
+        </aside>
+            </div>
+        </article>
+    </main>
+
+    <footer class="defer-section py-12 border-t border-white/[0.06] bg-black/75 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-xs font-mono text-zinc-400">
+            <div>
+                <a href="/" class="font-bold text-zinc-100">SHAWT<span class="text-cyan-400">.IM</span></a>
+                <span class="ml-3">Proof first. Claims annotate evidence.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4">
+                <a href="/notes/" class="hover:text-cyan-400">All Notes</a>
+                <a href="/feed.xml" class="hover:text-cyan-400">RSS</a>
+                <a href="/feed.json" class="hover:text-cyan-400">JSON Feed</a>
+                <a href="/llms.txt" class="hover:text-cyan-400">llms.txt</a>
+                <a href="https://github.com/ShawTim" target="_blank" rel="me noopener noreferrer" class="hover:text-cyan-400">GitHub ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const docEl = document.documentElement;
+            const skinBtns = Array.from(document.querySelectorAll('.skin-seg button[data-skin]'));
+            const iconLinks = Array.from(document.querySelectorAll('link[rel~="icon"]'));
+            const origIcons = iconLinks.map((l) => l.getAttribute('href'));
+            const SR_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23060706'/><rect x='18' y='18' width='64' height='64' fill='%2333ff88'/></svg>";
+            const PP_ICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fafaf9'/><rect x='18' y='18' width='64' height='64' fill='%23111113'/></svg>";
+            const cur = () => docEl.classList.contains('showroom') ? 'showroom' : docEl.classList.contains('paper') ? 'paper' : 'dark';
+            function apply(mode) {
+                docEl.classList.toggle('showroom', mode === 'showroom');
+                docEl.classList.toggle('paper', mode === 'paper');
+                skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-skin') === mode)));
+                iconLinks.forEach((l, i) => l.setAttribute('href', mode === 'showroom' ? SR_ICON : mode === 'paper' ? PP_ICON : origIcons[i]));
+                try { localStorage.setItem('ui-mode', mode === 'dark' ? 'portfolio' : mode); } catch (e) {}
+            }
+            skinBtns.forEach((btn) => btn.addEventListener('click', (e) => {
+                const next = btn.getAttribute('data-skin');
+                if (next === cur()) return;
+                if (!document.startViewTransition || prefersReduced) { apply(next); return; }
+                const x = e.clientX || window.innerWidth - 96, y = e.clientY || 40;
+                const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+                const t = document.startViewTransition(() => apply(next));
+                t.ready.then(() => docEl.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                    { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+                )).catch(() => {});
+            }));
+            apply(cur());
+
+            // Scroll progress fallback + Showroom scroll %
+            const bar = document.getElementById('scrollProgress');
+            const pctEl = document.getElementById('srScrollPct');
+            const nativeTl = window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()');
+            window.addEventListener('scroll', () => {
+                const max = docEl.scrollHeight - window.innerHeight;
+                const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                if (bar && !nativeTl) bar.style.transform = `scaleX(${p})`;
+                if (pctEl && docEl.classList.contains('showroom')) pctEl.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+            }, { passive: true });
+
+            // Mobile menu
+            const btn = document.getElementById('mobileMenuBtn'), menu = document.getElementById('mobileMenu');
+            if (btn && menu) {
+                const close = (rf) => { if (menu.classList.contains('hidden')) return; menu.classList.add('hidden'); btn.setAttribute('aria-expanded', 'false'); if (rf) btn.focus(); };
+                btn.addEventListener('click', () => { const h = menu.classList.toggle('hidden'); btn.setAttribute('aria-expanded', String(!h)); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
+            }
+
+            // Copy buttons on code blocks
+            document.querySelectorAll('[data-copy-code]').forEach((b) => {
+                b.addEventListener('click', () => {
+                    const code = b.closest('.code-block')?.querySelector('pre code')?.textContent;
+                    if (!code || !navigator.clipboard) return;
+                    navigator.clipboard.writeText(code).then(() => {
+                        b.textContent = 'Copied ✓'; b.setAttribute('data-copied', 'true');
+                        setTimeout(() => { b.textContent = 'Copy'; b.removeAttribute('data-copied'); }, 1600);
+                    }).catch(() => {});
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
