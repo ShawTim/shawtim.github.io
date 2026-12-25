@@ -1,7 +1,7 @@
 ---
 title: "Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js"
 slug: "zero-dependency-http2-llm-gateway"
-date: "2026-12-24"
+date: "2026-12-08"
 updated: "2026-12-26"
 description: "Why gemini-app2api uses zero runtime deps (node:http2, node:crypto), pre-output failover, PID+inode OAuth locks, and 5 in-process npm packages."
 tags: ["nodejs", "http2", "mcp", "llm-gateway", "zero-deps", "architecture"]

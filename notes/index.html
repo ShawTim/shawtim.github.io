@@ -28,17 +28,17 @@
     <meta property="og:url" content="https://shawt.im/notes/">
     <meta property="og:title" content="Engineering Notes — ShawTim">
     <meta property="og:description" content="Architecture teardowns, invariants, and postmortems by ShawTim: zero-dependency HTTP/2 LLM gateways, multi-agent eval harnesses, and fail-closed systems.">
-    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226c">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Engineering Notes — ShawTim">
     <meta name="twitter:description" content="Architecture teardowns, invariants, and postmortems by ShawTim: zero-dependency HTTP/2 LLM gateways, multi-agent eval harnesses, and fail-closed systems.">
-    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226c">
 
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","@id":"https://shawt.im/notes/#blog","name":"ShawTim Engineering Notes","description":"Deep-dive architecture notes, invariants, and postmortems from shipping zero-dependency AI infrastructure, multi-agent harnesses, and fail-closed products.","url":"https://shawt.im/notes/","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"blogPost":[{"@type":"TechArticle","headline":"Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift","url":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/","datePublished":"2026-12-26","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","url":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/","datePublished":"2026-12-25","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js","url":"https://shawt.im/notes/zero-dependency-http2-llm-gateway/","datePublished":"2026-12-24","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","url":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/","datePublished":"2026-12-23","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","url":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/","datePublished":"2026-12-22","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit","url":"https://shawt.im/notes/canary-testing-multi-agent-visibility/","datePublished":"2026-12-21","dateModified":"2026-12-26"},{"@type":"TechArticle","headline":"Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026","url":"https://shawt.im/notes/same-dom-three-skins-zero-framework/","datePublished":"2026-12-20","dateModified":"2026-12-26"}]}</script>
-    <link rel="stylesheet" href="/styles.css?v=20261226b">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Blog","@id":"https://shawt.im/notes/#blog","name":"ShawTim Engineering Notes","description":"Deep-dive architecture notes, invariants, and postmortems from shipping zero-dependency AI infrastructure, multi-agent harnesses, and fail-closed products.","url":"https://shawt.im/notes/","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"blogPost":[{"@type":"TechArticle","headline":"Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift","url":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/","datePublished":"2026-12-26","dateModified":"2026-12-26","articleSection":"Gemini App2API","keywords":"distributed-systems, caching, rate-limiting, llm-gateway, operations, nodejs"},{"@type":"TechArticle","headline":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","url":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/","datePublished":"2026-12-23","dateModified":"2026-12-26","articleSection":"Endless Werewolf","keywords":"mlx, local-llm, apple-silicon, multi-agent, tool-calling, benchmarking"},{"@type":"TechArticle","headline":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","url":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/","datePublished":"2026-12-20","dateModified":"2026-12-26","articleSection":"Gemini App2API","keywords":"streaming, llm-gateway, tool-calling, sse, protocols, nodejs"},{"@type":"TechArticle","headline":"Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026","url":"https://shawt.im/notes/same-dom-three-skins-zero-framework/","datePublished":"2026-12-17","dateModified":"2026-12-26","articleSection":"shawt.im","keywords":"css, view-transitions, web-platform, architecture, zero-deps"},{"@type":"TechArticle","headline":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","url":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/","datePublished":"2026-12-14","dateModified":"2026-12-26","articleSection":"Endless Werewolf","keywords":"multi-agent, llm, discrete-event, typescript, architecture, websockets"},{"@type":"TechArticle","headline":"Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit","url":"https://shawt.im/notes/canary-testing-multi-agent-visibility/","datePublished":"2026-12-11","dateModified":"2026-12-26","articleSection":"Endless Werewolf","keywords":"typescript, multi-agent, llm-eval, testing, invariants, zero-deps"},{"@type":"TechArticle","headline":"Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js","url":"https://shawt.im/notes/zero-dependency-http2-llm-gateway/","datePublished":"2026-12-08","dateModified":"2026-12-26","articleSection":"Gemini App2API","keywords":"nodejs, http2, mcp, llm-gateway, zero-deps, architecture"}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226c">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
@@ -63,7 +63,7 @@
             <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -84,7 +84,7 @@
             <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -100,80 +100,111 @@
                     <h1 class="sec-title text-3xl sm:text-4xl font-bold text-zinc-100">Invariants, tradeoffs, and production teardowns</h1>
                 </div>
             </div>
-            <p class="text-sm sm:text-base text-zinc-400 max-w-2xl mb-10 leading-relaxed">
+            <p class="text-sm sm:text-base text-zinc-400 max-w-2xl mb-8 leading-relaxed">
                 Long-form architecture write-ups grounded in live repositories and shipped systems. Every note publishes alongside a raw <code class="text-zinc-200 font-mono text-xs">.md</code> twin for agents and subscribable <a href="/feed.xml" class="text-cyan-400 hover:underline">RSS</a> / <a href="/feed.json" class="text-cyan-400 hover:underline">JSON</a> feeds.
             </p>
-            <div class="notes-ledger">
+            <div class="notes-filter-bar" role="group" aria-label="Filter notes by project">
+                <button type="button" class="filter-pill" data-filter-project="all" aria-pressed="true">All <span class="fp-count">7</span></button>
+                <button type="button" class="filter-pill" data-filter-project="gemini-app2api" aria-pressed="false">Gemini App2API <span class="fp-count">3</span></button>
+                <button type="button" class="filter-pill" data-filter-project="endless-werewolf" aria-pressed="false">Endless Werewolf <span class="fp-count">3</span></button>
+                <button type="button" class="filter-pill" data-filter-project="shawt-im" aria-pressed="false">shawt.im <span class="fp-count">1</span></button>
+            </div>
+            <div id="notesFilterStatus" class="notes-filter-status" hidden aria-live="polite">
+                <span id="notesFilterLabel"></span>
+                <button type="button" id="notesFilterClear" class="notes-filter-clear">Clear filter</button>
+            </div>
+            <div class="notes-ledger" id="notesLedger">
 
-                <a href="/notes/prefix-caching-quota-control-and-upstream-drift/" class="note-row">
+                <article class="note-row" data-project="gemini-app2api" data-tags="distributed-systems,caching,rate-limiting,llm-gateway,operations,nodejs">
                     <time class="nr-date" datetime="2026-12-26">2026-12-26</time>
                     <div>
-                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">GEMINI APP2API · OPERATIONS</div>
-                        <div class="nr-title">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</div>
-                        <p class="nr-desc">How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.</p>
+                        <button type="button" class="nr-project" data-filter-project="gemini-app2api" title="Filter by Gemini App2API">GEMINI APP2API · OPERATIONS</button>
+                        <a href="/notes/prefix-caching-quota-control-and-upstream-drift/" class="nr-link">
+                            <div class="nr-title">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</div>
+                            <p class="nr-desc">How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.</p>
+                        </a>
+                        <div class="nr-tags" aria-label="Topics"><button type="button" class="note-tag-pill" data-filter-tag="distributed-systems">#distributed-systems</button><button type="button" class="note-tag-pill" data-filter-tag="caching">#caching</button><button type="button" class="note-tag-pill" data-filter-tag="rate-limiting">#rate-limiting</button></div>
                     </div>
-                    <span class="nr-meta">7 min read &rarr;</span>
-                </a>
+                    <a href="/notes/prefix-caching-quota-control-and-upstream-drift/" class="nr-meta">7 min read &rarr;</a>
+                </article>
 
-                <a href="/notes/streaming-tool-calls-and-four-protocol-translation/" class="note-row">
-                    <time class="nr-date" datetime="2026-12-25">2026-12-25</time>
-                    <div>
-                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">GEMINI APP2API · PROTOCOLS</div>
-                        <div class="nr-title">Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core</div>
-                        <p class="nr-desc">How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.</p>
-                    </div>
-                    <span class="nr-meta">7 min read &rarr;</span>
-                </a>
-
-                <a href="/notes/zero-dependency-http2-llm-gateway/" class="note-row">
-                    <time class="nr-date" datetime="2026-12-24">2026-12-24</time>
-                    <div>
-                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">GEMINI APP2API · ARCHITECTURE</div>
-                        <div class="nr-title">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</div>
-                        <p class="nr-desc">Why gemini-app2api uses zero runtime deps (node:http2, node:crypto), pre-output failover, PID+inode OAuth locks, and 5 in-process npm packages.</p>
-                    </div>
-                    <span class="nr-meta">10 min read &rarr;</span>
-                </a>
-
-                <a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="note-row">
+                <article class="note-row" data-project="endless-werewolf" data-tags="mlx,local-llm,apple-silicon,multi-agent,tool-calling,benchmarking">
                     <time class="nr-date" datetime="2026-12-23">2026-12-23</time>
                     <div>
-                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">ENDLESS WEREWOLF · LOCAL MLX PILOT</div>
-                        <div class="nr-title">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</div>
-                        <p class="nr-desc">Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.</p>
+                        <button type="button" class="nr-project" data-filter-project="endless-werewolf" title="Filter by Endless Werewolf">ENDLESS WEREWOLF · LOCAL MLX PILOT</button>
+                        <a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="nr-link">
+                            <div class="nr-title">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</div>
+                            <p class="nr-desc">Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.</p>
+                        </a>
+                        <div class="nr-tags" aria-label="Topics"><button type="button" class="note-tag-pill" data-filter-tag="mlx">#mlx</button><button type="button" class="note-tag-pill" data-filter-tag="local-llm">#local-llm</button><button type="button" class="note-tag-pill" data-filter-tag="apple-silicon">#apple-silicon</button></div>
                     </div>
-                    <span class="nr-meta">8 min read &rarr;</span>
-                </a>
+                    <a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="nr-meta">8 min read &rarr;</a>
+                </article>
 
-                <a href="/notes/event-driven-open-floor-multi-agent-debate/" class="note-row">
-                    <time class="nr-date" datetime="2026-12-22">2026-12-22</time>
-                    <div>
-                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</div>
-                        <div class="nr-title">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</div>
-                        <p class="nr-desc">How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.</p>
-                    </div>
-                    <span class="nr-meta">8 min read &rarr;</span>
-                </a>
-
-                <a href="/notes/canary-testing-multi-agent-visibility/" class="note-row">
-                    <time class="nr-date" datetime="2026-12-21">2026-12-21</time>
-                    <div>
-                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</div>
-                        <div class="nr-title">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</div>
-                        <p class="nr-desc">How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.</p>
-                    </div>
-                    <span class="nr-meta">8 min read &rarr;</span>
-                </a>
-
-                <a href="/notes/same-dom-three-skins-zero-framework/" class="note-row">
+                <article class="note-row" data-project="gemini-app2api" data-tags="streaming,llm-gateway,tool-calling,sse,protocols,nodejs">
                     <time class="nr-date" datetime="2026-12-20">2026-12-20</time>
                     <div>
-                        <div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">SHAWT.IM · COLOPHON</div>
-                        <div class="nr-title">Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026</div>
-                        <p class="nr-desc">How shawt.im morphs between an obsidian UI, monochrome TTY console, and Midori MD ruled notebook via one HTML class, View Transitions, and zero JS frameworks.</p>
+                        <button type="button" class="nr-project" data-filter-project="gemini-app2api" title="Filter by Gemini App2API">GEMINI APP2API · PROTOCOLS</button>
+                        <a href="/notes/streaming-tool-calls-and-four-protocol-translation/" class="nr-link">
+                            <div class="nr-title">Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core</div>
+                            <p class="nr-desc">How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.</p>
+                        </a>
+                        <div class="nr-tags" aria-label="Topics"><button type="button" class="note-tag-pill" data-filter-tag="streaming">#streaming</button><button type="button" class="note-tag-pill" data-filter-tag="llm-gateway">#llm-gateway</button><button type="button" class="note-tag-pill" data-filter-tag="tool-calling">#tool-calling</button></div>
                     </div>
-                    <span class="nr-meta">4 min read &rarr;</span>
-                </a>
+                    <a href="/notes/streaming-tool-calls-and-four-protocol-translation/" class="nr-meta">7 min read &rarr;</a>
+                </article>
+
+                <article class="note-row" data-project="shawt-im" data-tags="css,view-transitions,web-platform,architecture,zero-deps">
+                    <time class="nr-date" datetime="2026-12-17">2026-12-17</time>
+                    <div>
+                        <button type="button" class="nr-project" data-filter-project="shawt-im" title="Filter by shawt.im">SHAWT.IM · COLOPHON</button>
+                        <a href="/notes/same-dom-three-skins-zero-framework/" class="nr-link">
+                            <div class="nr-title">Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026</div>
+                            <p class="nr-desc">How shawt.im morphs between an obsidian UI, monochrome TTY console, and Midori MD ruled notebook via one HTML class, View Transitions, and zero JS frameworks.</p>
+                        </a>
+                        <div class="nr-tags" aria-label="Topics"><button type="button" class="note-tag-pill" data-filter-tag="css">#css</button><button type="button" class="note-tag-pill" data-filter-tag="view-transitions">#view-transitions</button><button type="button" class="note-tag-pill" data-filter-tag="web-platform">#web-platform</button></div>
+                    </div>
+                    <a href="/notes/same-dom-three-skins-zero-framework/" class="nr-meta">4 min read &rarr;</a>
+                </article>
+
+                <article class="note-row" data-project="endless-werewolf" data-tags="multi-agent,llm,discrete-event,typescript,architecture,websockets">
+                    <time class="nr-date" datetime="2026-12-14">2026-12-14</time>
+                    <div>
+                        <button type="button" class="nr-project" data-filter-project="endless-werewolf" title="Filter by Endless Werewolf">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</button>
+                        <a href="/notes/event-driven-open-floor-multi-agent-debate/" class="nr-link">
+                            <div class="nr-title">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</div>
+                            <p class="nr-desc">How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.</p>
+                        </a>
+                        <div class="nr-tags" aria-label="Topics"><button type="button" class="note-tag-pill" data-filter-tag="multi-agent">#multi-agent</button><button type="button" class="note-tag-pill" data-filter-tag="llm">#llm</button><button type="button" class="note-tag-pill" data-filter-tag="discrete-event">#discrete-event</button></div>
+                    </div>
+                    <a href="/notes/event-driven-open-floor-multi-agent-debate/" class="nr-meta">8 min read &rarr;</a>
+                </article>
+
+                <article class="note-row" data-project="endless-werewolf" data-tags="typescript,multi-agent,llm-eval,testing,invariants,zero-deps">
+                    <time class="nr-date" datetime="2026-12-11">2026-12-11</time>
+                    <div>
+                        <button type="button" class="nr-project" data-filter-project="endless-werewolf" title="Filter by Endless Werewolf">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</button>
+                        <a href="/notes/canary-testing-multi-agent-visibility/" class="nr-link">
+                            <div class="nr-title">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</div>
+                            <p class="nr-desc">How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs.</p>
+                        </a>
+                        <div class="nr-tags" aria-label="Topics"><button type="button" class="note-tag-pill" data-filter-tag="typescript">#typescript</button><button type="button" class="note-tag-pill" data-filter-tag="multi-agent">#multi-agent</button><button type="button" class="note-tag-pill" data-filter-tag="llm-eval">#llm-eval</button></div>
+                    </div>
+                    <a href="/notes/canary-testing-multi-agent-visibility/" class="nr-meta">8 min read &rarr;</a>
+                </article>
+
+                <article class="note-row" data-project="gemini-app2api" data-tags="nodejs,http2,mcp,llm-gateway,zero-deps,architecture">
+                    <time class="nr-date" datetime="2026-12-08">2026-12-08</time>
+                    <div>
+                        <button type="button" class="nr-project" data-filter-project="gemini-app2api" title="Filter by Gemini App2API">GEMINI APP2API · ARCHITECTURE</button>
+                        <a href="/notes/zero-dependency-http2-llm-gateway/" class="nr-link">
+                            <div class="nr-title">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</div>
+                            <p class="nr-desc">Why gemini-app2api uses zero runtime deps (node:http2, node:crypto), pre-output failover, PID+inode OAuth locks, and 5 in-process npm packages.</p>
+                        </a>
+                        <div class="nr-tags" aria-label="Topics"><button type="button" class="note-tag-pill" data-filter-tag="nodejs">#nodejs</button><button type="button" class="note-tag-pill" data-filter-tag="http2">#http2</button><button type="button" class="note-tag-pill" data-filter-tag="mcp">#mcp</button></div>
+                    </div>
+                    <a href="/notes/zero-dependency-http2-llm-gateway/" class="nr-meta">10 min read &rarr;</a>
+                </article>
             </div>
         </section>
     </main>
@@ -255,6 +286,83 @@
                     }).catch(() => {});
                 });
             });
+        })();
+    </script>
+    <script>
+        (function () {
+            const rows = Array.from(document.querySelectorAll('#notesLedger .note-row'));
+            const projBtns = Array.from(document.querySelectorAll('.notes-filter-bar [data-filter-project]'));
+            const inlineProjBtns = Array.from(document.querySelectorAll('#notesLedger [data-filter-project]'));
+            const tagBtns = Array.from(document.querySelectorAll('#notesLedger [data-filter-tag]'));
+            const statusBar = document.getElementById('notesFilterStatus');
+            const statusLabel = document.getElementById('notesFilterLabel');
+            const clearBtn = document.getElementById('notesFilterClear');
+            let activeProject = 'all';
+            let activeTag = '';
+
+            function render(syncUrl) {
+                let shown = 0;
+                rows.forEach((row) => {
+                    const matchProj = activeProject === 'all' || row.dataset.project === activeProject;
+                    const tags = (row.dataset.tags || '').split(',').filter(Boolean);
+                    const matchTag = !activeTag || tags.includes(activeTag);
+                    const vis = matchProj && matchTag;
+                    row.hidden = !vis;
+                    if (vis) shown++;
+                });
+                projBtns.forEach((b) => {
+                    const on = !activeTag && b.dataset.filterProject === activeProject;
+                    b.setAttribute('aria-pressed', String(on));
+                });
+                tagBtns.forEach((b) => {
+                    b.classList.toggle('is-active', Boolean(activeTag && b.dataset.filterTag === activeTag));
+                });
+                if (statusBar && statusLabel) {
+                    if (activeTag || activeProject !== 'all') {
+                        const parts = [];
+                        if (activeProject !== 'all') {
+                            const matchBtn = projBtns.find((b) => b.dataset.filterProject === activeProject);
+                            parts.push('project: ' + (matchBtn ? matchBtn.childNodes[0].textContent.trim() : activeProject));
+                        }
+                        if (activeTag) parts.push('tag: #' + activeTag);
+                        statusLabel.textContent = 'Showing ' + shown + ' of ' + rows.length + ' notes · ' + parts.join(' · ');
+                        statusBar.hidden = false;
+                    } else {
+                        statusBar.hidden = true;
+                    }
+                }
+                if (syncUrl && window.history && history.replaceState) {
+                    const url = new URL(window.location.href);
+                    if (activeProject !== 'all') url.searchParams.set('project', activeProject); else url.searchParams.delete('project');
+                    if (activeTag) url.searchParams.set('tag', activeTag); else url.searchParams.delete('tag');
+                    history.replaceState(null, '', url.pathname + url.search);
+                }
+            }
+
+            projBtns.concat(inlineProjBtns).forEach((b) => {
+                b.addEventListener('click', () => {
+                    const next = b.dataset.filterProject || 'all';
+                    activeProject = (activeProject === next && next !== 'all') ? 'all' : next;
+                    activeTag = '';
+                    render(true);
+                });
+            });
+            tagBtns.forEach((b) => {
+                b.addEventListener('click', () => {
+                    const next = b.dataset.filterTag || '';
+                    activeTag = activeTag === next ? '' : next;
+                    activeProject = 'all';
+                    render(true);
+                });
+            });
+            if (clearBtn) clearBtn.addEventListener('click', () => { activeProject = 'all'; activeTag = ''; render(true); });
+
+            const params = new URLSearchParams(window.location.search);
+            const initProj = params.get('project');
+            const initTag = params.get('tag');
+            if (initProj && projBtns.some((b) => b.dataset.filterProject === initProj)) activeProject = initProj;
+            if (initTag) activeTag = initTag;
+            render(false);
         })();
     </script>
 </body>

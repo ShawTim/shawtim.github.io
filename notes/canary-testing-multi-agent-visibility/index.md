@@ -1,7 +1,7 @@
 ---
 title: "Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit"
 slug: "canary-testing-multi-agent-visibility"
-date: "2026-12-21"
+date: "2026-12-11"
 updated: "2026-12-26"
 description: "How pivoting @endless-werewolf/core from a generic agent loop to a board game harness exposed real concurrency, replay-digest, and isolation bugs."
 tags: ["typescript", "multi-agent", "llm-eval", "testing", "invariants", "zero-deps"]

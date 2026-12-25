@@ -29,17 +29,27 @@
     <meta property="og:url" content="https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/">
     <meta property="og:title" content="No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs — ShawTim">
     <meta property="og:description" content="How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.">
-    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226c">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2026-12-14T00:00:00Z">
+    <meta property="article:modified_time" content="2026-12-26T00:00:00Z">
+    <meta property="article:author" content="https://shawt.im/">
+    <meta property="article:section" content="Endless Werewolf">
+    <meta property="article:tag" content="multi-agent">
+    <meta property="article:tag" content="llm">
+    <meta property="article:tag" content="discrete-event">
+    <meta property="article:tag" content="typescript">
+    <meta property="article:tag" content="architecture">
+    <meta property="article:tag" content="websockets">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs — ShawTim">
     <meta name="twitter:description" content="How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.">
-    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226c">
 
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/#article","headline":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","description":"How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.","url":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/","datePublished":"2026-12-22","dateModified":"2026-12-26","inLanguage":"en","wordCount":1838,"keywords":"multi-agent, llm, discrete-event, typescript, architecture, websockets","image":"https://shawt.im/img/og-image.png?v=20261226b","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","item":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/"}]}]}</script>
-    <link rel="stylesheet" href="/styles.css?v=20261226b">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/#article","headline":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","description":"How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.","url":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/","datePublished":"2026-12-14","dateModified":"2026-12-26","inLanguage":"en","wordCount":1838,"articleSection":"Endless Werewolf","keywords":"multi-agent, llm, discrete-event, typescript, architecture, websockets","image":"https://shawt.im/img/og-image.png?v=20261226c","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs","item":"https://shawt.im/notes/event-driven-open-floor-multi-agent-debate/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226c">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
@@ -64,7 +74,7 @@
             <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -85,7 +95,7 @@
             <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -97,7 +107,7 @@
             <div class="mb-8 font-mono text-xs text-zinc-400 flex flex-wrap items-center gap-2">
                 <a href="/notes/" class="hover:text-cyan-400">&larr; All Engineering Notes</a>
                 <span aria-hidden="true">·</span>
-                <time datetime="2026-12-22">2026-12-22</time>
+                <time datetime="2026-12-14">2026-12-14</time>
                 <span aria-hidden="true">·</span>
                 <span>8 min read</span>
                 <span aria-hidden="true">·</span>
@@ -109,7 +119,7 @@
                 <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">ENDLESS WEREWOLF · @ENDLESS-WEREWOLF/CORE</p>
                 <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</h1>
                 <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler.</p>
-                <div class="flex flex-wrap gap-1.5"><span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">multi-agent</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">llm</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">discrete-event</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">typescript</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">architecture</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">websockets</span></div>
+                <div class="flex flex-wrap gap-1.5"><a href="/notes/?tag=multi-agent" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#multi-agent</a> <a href="/notes/?tag=llm" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#llm</a> <a href="/notes/?tag=discrete-event" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#discrete-event</a> <a href="/notes/?tag=typescript" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#typescript</a> <a href="/notes/?tag=architecture" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#architecture</a> <a href="/notes/?tag=websockets" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#websockets</a></div>
             </header>
 
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
@@ -188,7 +198,7 @@ export const speeds: Record&lt;string, Pace&gt; = {
 <p><em>Part of the Endless Werewolf engineering series — see also <a href="/notes/canary-testing-multi-agent-visibility/">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</a> and <a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</a>.</em></p>
                     <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
             <div><a href="/notes/canary-testing-multi-agent-visibility/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</span></a></div>
-            <div class="sm:text-right"><a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</span></a></div>
+            <div class="sm:text-right"><a href="/notes/same-dom-three-skins-zero-framework/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026</span></a></div>
         </nav>
                 </div>
                 <aside class="hidden lg:block sticky top-28 self-start">

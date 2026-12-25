@@ -1,7 +1,7 @@
 ---
 title: "No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs"
 slug: "event-driven-open-floor-multi-agent-debate"
-date: "2026-12-22"
+date: "2026-12-14"
 updated: "2026-12-26"
 description: "How virtual-clock open discussion in @endless-werewolf/core created emergent silence, and why adding a human forced a wall-clock scheduler."
 tags: ["multi-agent", "llm", "discrete-event", "typescript", "architecture", "websockets"]

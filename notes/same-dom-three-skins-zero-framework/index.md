@@ -1,7 +1,7 @@
 ---
 title: "Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026"
 slug: "same-dom-three-skins-zero-framework"
-date: "2026-12-20"
+date: "2026-12-17"
 updated: "2026-12-26"
 description: "How shawt.im morphs between an obsidian UI, monochrome TTY console, and Midori MD ruled notebook via one HTML class, View Transitions, and zero JS frameworks."
 tags: ["css", "view-transitions", "web-platform", "architecture", "zero-deps"]

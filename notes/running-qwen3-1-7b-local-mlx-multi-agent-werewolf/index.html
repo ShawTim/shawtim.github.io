@@ -29,17 +29,27 @@
     <meta property="og:url" content="https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/">
     <meta property="og:title" content="0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed — ShawTim">
     <meta property="og:description" content="Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.">
-    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226c">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2026-12-23T00:00:00Z">
+    <meta property="article:modified_time" content="2026-12-26T00:00:00Z">
+    <meta property="article:author" content="https://shawt.im/">
+    <meta property="article:section" content="Endless Werewolf">
+    <meta property="article:tag" content="mlx">
+    <meta property="article:tag" content="local-llm">
+    <meta property="article:tag" content="apple-silicon">
+    <meta property="article:tag" content="multi-agent">
+    <meta property="article:tag" content="tool-calling">
+    <meta property="article:tag" content="benchmarking">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed — ShawTim">
     <meta name="twitter:description" content="Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.">
-    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226c">
 
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/#article","headline":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","description":"Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.","url":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/","datePublished":"2026-12-23","dateModified":"2026-12-26","inLanguage":"en","wordCount":1711,"keywords":"mlx, local-llm, apple-silicon, multi-agent, tool-calling, benchmarking","image":"https://shawt.im/img/og-image.png?v=20261226b","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","item":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/"}]}]}</script>
-    <link rel="stylesheet" href="/styles.css?v=20261226b">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/#article","headline":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","description":"Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.","url":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/","datePublished":"2026-12-23","dateModified":"2026-12-26","inLanguage":"en","wordCount":1711,"articleSection":"Endless Werewolf","keywords":"mlx, local-llm, apple-silicon, multi-agent, tool-calling, benchmarking","image":"https://shawt.im/img/og-image.png?v=20261226c","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed","item":"https://shawt.im/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226c">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
@@ -64,7 +74,7 @@
             <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -85,7 +95,7 @@
             <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -109,7 +119,7 @@
                 <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">ENDLESS WEREWOLF · LOCAL MLX PILOT</p>
                 <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</h1>
                 <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">Running 6 Qwen3-1.7B-4bit agents on Apple M4 via MLX: 15 GB RAM spikes, 0/32 native tool failures, envelope recovery, and schema overload.</p>
-                <div class="flex flex-wrap gap-1.5"><span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">mlx</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">local-llm</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">apple-silicon</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">multi-agent</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">tool-calling</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">benchmarking</span></div>
+                <div class="flex flex-wrap gap-1.5"><a href="/notes/?tag=mlx" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#mlx</a> <a href="/notes/?tag=local-llm" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#local-llm</a> <a href="/notes/?tag=apple-silicon" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#apple-silicon</a> <a href="/notes/?tag=multi-agent" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#multi-agent</a> <a href="/notes/?tag=tool-calling" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#tool-calling</a> <a href="/notes/?tag=benchmarking" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#benchmarking</a></div>
             </header>
 
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
@@ -187,8 +197,8 @@ export function localEnvelope(text: string, tools: ToolSchema[]) {
 <ol><li><strong>Never judge a multi-agent run by exit code alone.</strong> Track <code>completed / acts</code> and <code>fallbacks</code> separately from game completion; safe fallback handlers mask 100% model failure if you only check whether the game finished.</li><li><strong>Budget multi-agent RAM for KV caches and prefill buffers, not weight size.</strong> A <code>984 MB</code> 4-bit checkpoint spiked to <code>~15 GB</code> under default MLX concurrency before bounding <code>decode_concurrency</code>, <code>prompt_concurrency</code>, and prompt-cache bytes cut peak footprint in half.</li><li><strong>Strip harness-induced schema bloat before fine-tuning.</strong> Before spending GPU hours teaching a 1.7B model to juggle seven coupled JSON fields in one tool call, test compact prompts and single-concern schemas—then benchmark a 4B baseline (<code>Qwen3-4B-4bit</code>, <code>2.28 GB</code>) on the same seed matrix so fine-tuning targets genuine social reasoning instead of avoidable JSON formatting friction.</li></ol>
 <p><em>Part of the Endless Werewolf engineering series — see also <a href="/notes/canary-testing-multi-agent-visibility/">Enforcing LLM Hand Isolation in Code: Canary Leak Testing, Atomic Turns, and a v0.1.0 Release Audit</a> and <a href="/notes/event-driven-open-floor-multi-agent-debate/">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</a>.</em></p>
                     <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
-            <div><a href="/notes/event-driven-open-floor-multi-agent-debate/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs</span></a></div>
-            <div class="sm:text-right"><a href="/notes/zero-dependency-http2-llm-gateway/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</span></a></div>
+            <div><a href="/notes/streaming-tool-calls-and-four-protocol-translation/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core</span></a></div>
+            <div class="sm:text-right"><a href="/notes/prefix-caching-quota-control-and-upstream-drift/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</span></a></div>
         </nav>
                 </div>
                 <aside class="hidden lg:block sticky top-28 self-start">

@@ -29,17 +29,27 @@
     <meta property="og:url" content="https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/">
     <meta property="og:title" content="Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift — ShawTim">
     <meta property="og:description" content="How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.">
-    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226c">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2026-12-26T00:00:00Z">
+    <meta property="article:modified_time" content="2026-12-26T00:00:00Z">
+    <meta property="article:author" content="https://shawt.im/">
+    <meta property="article:section" content="Gemini App2API">
+    <meta property="article:tag" content="distributed-systems">
+    <meta property="article:tag" content="caching">
+    <meta property="article:tag" content="rate-limiting">
+    <meta property="article:tag" content="llm-gateway">
+    <meta property="article:tag" content="operations">
+    <meta property="article:tag" content="nodejs">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift — ShawTim">
     <meta name="twitter:description" content="How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.">
-    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226c">
 
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/#article","headline":"Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift","description":"How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.","url":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"en","wordCount":1582,"keywords":"distributed-systems, caching, rate-limiting, llm-gateway, operations, nodejs","image":"https://shawt.im/img/og-image.png?v=20261226b","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift","item":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/"}]}]}</script>
-    <link rel="stylesheet" href="/styles.css?v=20261226b">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/#article","headline":"Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift","description":"How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.","url":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/","datePublished":"2026-12-26","dateModified":"2026-12-26","inLanguage":"en","wordCount":1582,"articleSection":"Gemini App2API","keywords":"distributed-systems, caching, rate-limiting, llm-gateway, operations, nodejs","image":"https://shawt.im/img/og-image.png?v=20261226c","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift","item":"https://shawt.im/notes/prefix-caching-quota-control-and-upstream-drift/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226c">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
@@ -64,7 +74,7 @@
             <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -85,7 +95,7 @@
             <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -109,7 +119,7 @@
                 <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">GEMINI APP2API · OPERATIONS</p>
                 <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</h1>
                 <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">How gemini-app2api isolated a silent protobuf boolean change, built RAM-only 1014 prefix caching, stopped quota retry storms, and rejected auto-updates.</p>
-                <div class="flex flex-wrap gap-1.5"><span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">distributed-systems</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">caching</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">rate-limiting</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">llm-gateway</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">operations</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">nodejs</span></div>
+                <div class="flex flex-wrap gap-1.5"><a href="/notes/?tag=distributed-systems" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#distributed-systems</a> <a href="/notes/?tag=caching" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#caching</a> <a href="/notes/?tag=rate-limiting" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#rate-limiting</a> <a href="/notes/?tag=llm-gateway" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#llm-gateway</a> <a href="/notes/?tag=operations" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#operations</a> <a href="/notes/?tag=nodejs" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#nodejs</a></div>
             </header>
 
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
@@ -180,7 +190,7 @@ async function latest(product, request) {
 <blockquote class="callout-warning"><span class="callout-title">WARNING</span><p><strong>Operational lesson:</strong> Every upstream behavioral change, quota limit, or convenience request tempts you to punch a hole in an existing invariant—relaxing downgrade checks, fabricating <code>Retry-After</code> numbers, or adding shell execution to a zero-dependency plugin. Every time we kept the invariant intact and solved the root constraint instead, the fix generalized cleanly across all six packages.</p></blockquote>
 <p><em>Part of the Gemini App2API engineering series — see also <a href="/notes/zero-dependency-http2-llm-gateway/">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</a> and <a href="/notes/streaming-tool-calls-and-four-protocol-translation/">Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core</a>.</em></p>
                     <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
-            <div><a href="/notes/streaming-tool-calls-and-four-protocol-translation/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core</span></a></div>
+            <div><a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</span></a></div>
             <div class="sm:text-right"></div>
         </nav>
                 </div>

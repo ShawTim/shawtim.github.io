@@ -29,17 +29,27 @@
     <meta property="og:url" content="https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/">
     <meta property="og:title" content="Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core — ShawTim">
     <meta property="og:description" content="How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.">
-    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta property="og:image" content="https://shawt.im/img/og-image.png?v=20261226c">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="article:published_time" content="2026-12-20T00:00:00Z">
+    <meta property="article:modified_time" content="2026-12-26T00:00:00Z">
+    <meta property="article:author" content="https://shawt.im/">
+    <meta property="article:section" content="Gemini App2API">
+    <meta property="article:tag" content="streaming">
+    <meta property="article:tag" content="llm-gateway">
+    <meta property="article:tag" content="tool-calling">
+    <meta property="article:tag" content="sse">
+    <meta property="article:tag" content="protocols">
+    <meta property="article:tag" content="nodejs">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core — ShawTim">
     <meta name="twitter:description" content="How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.">
-    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226b">
+    <meta name="twitter:image" content="https://shawt.im/img/og-image.png?v=20261226c">
 
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/#article","headline":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","description":"How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.","url":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/","datePublished":"2026-12-25","dateModified":"2026-12-26","inLanguage":"en","wordCount":1542,"keywords":"streaming, llm-gateway, tool-calling, sse, protocols, nodejs","image":"https://shawt.im/img/og-image.png?v=20261226b","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","item":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/"}]}]}</script>
-    <link rel="stylesheet" href="/styles.css?v=20261226b">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/#article","headline":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","description":"How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.","url":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/","datePublished":"2026-12-20","dateModified":"2026-12-26","inLanguage":"en","wordCount":1542,"articleSection":"Gemini App2API","keywords":"streaming, llm-gateway, tool-calling, sse, protocols, nodejs","image":"https://shawt.im/img/og-image.png?v=20261226c","author":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"publisher":{"@type":"Person","@id":"https://shawt.im/#person","name":"ShawTim","url":"https://shawt.im/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ShawTim","item":"https://shawt.im/"},{"@type":"ListItem","position":2,"name":"Notes","item":"https://shawt.im/notes/"},{"@type":"ListItem","position":3,"name":"Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core","item":"https://shawt.im/notes/streaming-tool-calls-and-four-protocol-translation/"}]}]}</script>
+    <link rel="stylesheet" href="/styles.css?v=20261226c">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
@@ -64,7 +74,7 @@
             <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -85,7 +95,7 @@
             <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes<span class="nav-note-count">7</span></a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -97,7 +107,7 @@
             <div class="mb-8 font-mono text-xs text-zinc-400 flex flex-wrap items-center gap-2">
                 <a href="/notes/" class="hover:text-cyan-400">&larr; All Engineering Notes</a>
                 <span aria-hidden="true">·</span>
-                <time datetime="2026-12-25">2026-12-25</time>
+                <time datetime="2026-12-20">2026-12-20</time>
                 <span aria-hidden="true">·</span>
                 <span>7 min read</span>
                 <span aria-hidden="true">·</span>
@@ -109,7 +119,7 @@
                 <p class="hero-eyebrow text-xs font-mono uppercase tracking-widest text-zinc-400 mb-3">GEMINI APP2API · PROTOCOLS</p>
                 <h1 class="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.12] text-zinc-50 mb-4">Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core</h1>
                 <p class="text-base sm:text-lg text-zinc-300 leading-relaxed mb-5">How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols.</p>
-                <div class="flex flex-wrap gap-1.5"><span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">streaming</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">llm-gateway</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">tool-calling</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">sse</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">protocols</span> <span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">nodejs</span></div>
+                <div class="flex flex-wrap gap-1.5"><a href="/notes/?tag=streaming" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#streaming</a> <a href="/notes/?tag=llm-gateway" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#llm-gateway</a> <a href="/notes/?tag=tool-calling" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#tool-calling</a> <a href="/notes/?tag=sse" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#sse</a> <a href="/notes/?tag=protocols" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#protocols</a> <a href="/notes/?tag=nodejs" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#nodejs</a></div>
             </header>
 
             <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_16rem] gap-12 lg:gap-16 items-start">
@@ -204,8 +214,8 @@ const tryRebaseLive = nextText =&gt; {
 <blockquote><span class="callout-title">NOTE</span><p><strong>The unifying pattern across all six fixes:</strong> Never trust that an upstream LLM stream is append-only, well-formed, or UTF-16-aligned. Hold uncommitted transitions behind bounded byte/state gates (<code>PREFIX_BYTES</code>, <code>deferToolCalls</code>, <code>classifyCallerResultWire</code>, <code>maxDecodedBytes</code>), keep every wire protocol feeding one canonical core, and fail closed the instant invariants break.</p></blockquote>
 <p><em>Part of the Gemini App2API engineering series — see also <a href="/notes/zero-dependency-http2-llm-gateway/">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</a> and <a href="/notes/prefix-caching-quota-control-and-upstream-drift/">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</a>.</em></p>
                     <nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
-            <div><a href="/notes/zero-dependency-http2-llm-gateway/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js</span></a></div>
-            <div class="sm:text-right"><a href="/notes/prefix-caching-quota-control-and-upstream-drift/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">Stateless Prefix Caching, Quota Control, and Surviving Silent Upstream Drift</span></a></div>
+            <div><a href="/notes/same-dom-three-skins-zero-framework/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">&larr; Older note</span><span class="text-zinc-100 font-semibold">Same DOM, Three Physical Media: Rebuilding the CSS Zen Garden in 2026</span></a></div>
+            <div class="sm:text-right"><a href="/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/" class="surface-card block rounded-xl p-4"><span class="text-zinc-400 block mb-1">Newer note &rarr;</span><span class="text-zinc-100 font-semibold">0% to 59.4% on Apple M4: What Running 6 Concurrent Qwen3-1.7B Agents Locally via MLX Actually Exposed</span></a></div>
         </nav>
                 </div>
                 <aside class="hidden lg:block sticky top-28 self-start">

@@ -1,7 +1,7 @@
 ---
 title: "Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core"
 slug: "streaming-tool-calls-and-four-protocol-translation"
-date: "2026-12-25"
+date: "2026-12-20"
 updated: "2026-12-26"
 description: "How gemini-app2api handles same-ID snapshot revisions, O(n) streaming preview cursors, SSE tool-batch atomicity, and 4 native wire protocols."
 tags: ["streaming", "llm-gateway", "tool-calling", "sse", "protocols", "nodejs"]

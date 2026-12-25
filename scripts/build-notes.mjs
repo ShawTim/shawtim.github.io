@@ -65,6 +65,21 @@ function slugify(text) {
     .replace(/-+/g, '-');
 }
 
+function resolveProjectMeta(projectStr) {
+  const raw = String(projectStr || '').split('·')[0].trim();
+  const key = raw.toUpperCase();
+  const canonical = {
+    'GEMINI APP2API': 'Gemini App2API',
+    'ENDLESS WEREWOLF': 'Endless Werewolf',
+    'SHAWT.IM': 'shawt.im',
+    'ZENCV.AI': 'ZenCV.ai',
+    'CHAMEOW': 'ChaMeow'
+  };
+  const projectGroup = canonical[key] || (raw ? raw.replace(/\b\w+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase()) : 'General');
+  const projectSlug = projectGroup.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'general';
+  return { projectGroup, projectSlug };
+}
+
 function parseFrontmatter(raw, filename) {
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   if (!m) throw new Error(`Missing YAML frontmatter in ${filename}`);
@@ -92,6 +107,8 @@ function parseFrontmatter(raw, filename) {
   const slug = meta.slug || path.basename(filename, '.md');
   const words = body.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
   const readingTime = meta.readingTime || `${Math.max(1, Math.round(words / 220))} min read`;
+  const project = meta.project || '';
+  const { projectGroup, projectSlug } = resolveProjectMeta(project);
   return {
     title: meta.title || slug,
     slug,
@@ -99,7 +116,9 @@ function parseFrontmatter(raw, filename) {
     updated: meta.updated || meta.date || new Date().toISOString().slice(0, 10),
     description: meta.description || '',
     tags: Array.isArray(meta.tags) ? meta.tags : [],
-    project: meta.project || '',
+    project,
+    projectGroup,
+    projectSlug,
     repo: meta.repo || '',
     ogImage: meta.ogImage || `${SITE}/img/og-image.png${CSS_VER}`,
     order: meta.order ? Number(meta.order) : 99,
@@ -316,10 +335,18 @@ function renderMarkdown(md) {
   return { html: out.join('\n'), toc };
 }
 
-function sharedShell({ title, description, canonical, ogType, ogImage, mdTwinUrl, jsonLd, activeNav, bodyHtml }) {
+function sharedShell({ title, description, canonical, ogType, ogImage, mdTwinUrl, articleMeta, jsonLd, activeNav, totalNotes, bodyHtml, extraScript }) {
   const mdLink = mdTwinUrl
     ? `\n    <link rel="alternate" type="text/markdown" href="${escapeHtml(mdTwinUrl)}" title="Markdown Source">`
     : '';
+  const articleOgTags = articleMeta
+    ? `\n    <meta property="article:published_time" content="${escapeHtml(articleMeta.published)}">` +
+      `\n    <meta property="article:modified_time" content="${escapeHtml(articleMeta.modified)}">` +
+      `\n    <meta property="article:author" content="${SITE}/">` +
+      (articleMeta.section ? `\n    <meta property="article:section" content="${escapeHtml(articleMeta.section)}">` : '') +
+      (articleMeta.tags || []).map((t) => `\n    <meta property="article:tag" content="${escapeHtml(t)}">`).join('')
+    : '';
+  const countBadge = totalNotes ? `<span class="nav-note-count">${totalNotes}</span>` : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -352,7 +379,7 @@ function sharedShell({ title, description, canonical, ogType, ogImage, mdTwinUrl
     <meta property="og:description" content="${escapeHtml(description)}">
     <meta property="og:image" content="${escapeHtml(ogImage)}">
     <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
+    <meta property="og:image:height" content="630">${articleOgTags}
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escapeHtml(title)}">
@@ -385,7 +412,7 @@ function sharedShell({ title, description, canonical, ogType, ogImage, mdTwinUrl
             <nav aria-label="Primary" class="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" ${activeNav === 'notes' ? 'aria-current="page" class="text-cyan-400"' : 'class="hover:text-zinc-100 transition-colors"'}>Notes</a>
+                <a href="/notes/" ${activeNav === 'notes' ? 'aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400"' : 'class="inline-flex items-center gap-1.5 hover:text-zinc-100 transition-colors"'}>Notes${countBadge}</a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -406,7 +433,7 @@ function sharedShell({ title, description, canonical, ogType, ogImage, mdTwinUrl
             <nav aria-label="Mobile navigation" class="px-4 py-4 flex flex-col space-y-4 text-sm font-medium text-zinc-400">
                 <a href="/#shipped" class="hover:text-zinc-100 transition-colors">Systems</a>
                 <a href="/#strengths" class="hover:text-zinc-100 transition-colors">Strengths</a>
-                <a href="/notes/" aria-current="page" class="text-cyan-400">Notes</a>
+                <a href="/notes/" aria-current="page" class="inline-flex items-center gap-1.5 text-cyan-400">Notes${countBadge}</a>
                 <a href="/#about" class="hover:text-zinc-100 transition-colors">About</a>
                 <a href="/#contact" class="hover:text-zinc-100 transition-colors">Contact</a>
             </nav>
@@ -495,13 +522,13 @@ ${bodyHtml}
                 });
             });
         })();
-    </script>
+    </script>${extraScript ? `\n    <script>\n${extraScript}\n    </script>` : ''}
 </body>
 </html>
 `;
 }
 
-function buildArticlePage(post, prevPost, nextPost) {
+function buildArticlePage(post, prevPost, nextPost, totalNotes) {
   const { html, toc } = renderMarkdown(post.body);
   const canonical = `${SITE}/notes/${post.slug}/`;
   const mdTwinUrl = `${SITE}/notes/${post.slug}/index.md`;
@@ -518,6 +545,7 @@ function buildArticlePage(post, prevPost, nextPost) {
         dateModified: post.updated,
         inLanguage: 'en',
         wordCount: post.words,
+        articleSection: post.projectGroup,
         keywords: post.tags.join(', '),
         image: post.ogImage,
         author: { '@type': 'Person', '@id': `${SITE}/#person`, name: 'ShawTim', url: `${SITE}/` },
@@ -548,7 +576,7 @@ function buildArticlePage(post, prevPost, nextPost) {
         </aside>`
     : '';
 
-  const tagsHtml = post.tags.map((t) => `<span class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-zinc-300 text-[11px] font-mono">${escapeHtml(t)}</span>`).join(' ');
+  const tagsHtml = post.tags.map((t) => `<a href="/notes/?tag=${encodeURIComponent(t)}" class="stack-tag px-2.5 py-0.5 rounded-md bg-white/[0.03] border border-white/10 hover:border-cyan-400/40 text-zinc-300 hover:text-cyan-300 text-[11px] font-mono transition-colors">#${escapeHtml(t)}</a>`).join(' ');
 
   const pagerHtml = (prevPost || nextPost)
     ? `<nav aria-label="Adjacent notes" class="mt-16 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
@@ -592,8 +620,15 @@ ${html}
     ogType: 'article',
     ogImage: post.ogImage,
     mdTwinUrl,
+    articleMeta: {
+      published: `${post.date}T00:00:00Z`,
+      modified: `${post.updated}T00:00:00Z`,
+      section: post.projectGroup,
+      tags: post.tags
+    },
     jsonLd,
     activeNav: 'notes',
+    totalNotes,
     bodyHtml
   });
 }
@@ -613,20 +648,48 @@ function buildIndexPage(posts) {
       headline: p.title,
       url: `${SITE}/notes/${p.slug}/`,
       datePublished: p.date,
-      dateModified: p.updated
+      dateModified: p.updated,
+      articleSection: p.projectGroup,
+      keywords: p.tags.join(', ')
     }))
   };
 
-  const rows = posts.map((p) => `
-                <a href="/notes/${p.slug}/" class="note-row">
+  // Build project filter groups automatically from posts (sorted by count desc, then first seen)
+  const projMap = new Map();
+  for (const p of posts) {
+    const existing = projMap.get(p.projectSlug);
+    if (existing) existing.count += 1;
+    else projMap.set(p.projectSlug, { slug: p.projectSlug, name: p.projectGroup, count: 1 });
+  }
+  const projects = Array.from(projMap.values()).sort((a, b) => b.count - a.count);
+
+  const filterBar = `
+            <div class="notes-filter-bar" role="group" aria-label="Filter notes by project">
+                <button type="button" class="filter-pill" data-filter-project="all" aria-pressed="true">All <span class="fp-count">${posts.length}</span></button>
+                ${projects.map((pr) => `<button type="button" class="filter-pill" data-filter-project="${escapeHtml(pr.slug)}" aria-pressed="false">${escapeHtml(pr.name)} <span class="fp-count">${pr.count}</span></button>`).join('\n                ')}
+            </div>
+            <div id="notesFilterStatus" class="notes-filter-status" hidden aria-live="polite">
+                <span id="notesFilterLabel"></span>
+                <button type="button" id="notesFilterClear" class="notes-filter-clear">Clear filter</button>
+            </div>`;
+
+  const rows = posts.map((p) => {
+    const visibleTags = p.tags.slice(0, 3);
+    const tagButtons = visibleTags.map((t) => `<button type="button" class="note-tag-pill" data-filter-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join('');
+    return `
+                <article class="note-row" data-project="${escapeHtml(p.projectSlug)}" data-tags="${escapeHtml(p.tags.join(','))}">
                     <time class="nr-date" datetime="${escapeHtml(p.date)}">${escapeHtml(p.date)}</time>
                     <div>
-                        ${p.project ? `<div class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 mb-1">${escapeHtml(p.project)}</div>` : ''}
-                        <div class="nr-title">${escapeHtml(p.title)}</div>
-                        <p class="nr-desc">${escapeHtml(p.description)}</p>
+                        ${p.project ? `<button type="button" class="nr-project" data-filter-project="${escapeHtml(p.projectSlug)}" title="Filter by ${escapeHtml(p.projectGroup)}">${escapeHtml(p.project)}</button>` : ''}
+                        <a href="/notes/${p.slug}/" class="nr-link">
+                            <div class="nr-title">${escapeHtml(p.title)}</div>
+                            <p class="nr-desc">${escapeHtml(p.description)}</p>
+                        </a>
+                        ${tagButtons ? `<div class="nr-tags" aria-label="Topics">${tagButtons}</div>` : ''}
                     </div>
-                    <span class="nr-meta">${escapeHtml(p.readingTime)} &rarr;</span>
-                </a>`).join('\n');
+                    <a href="/notes/${p.slug}/" class="nr-meta">${escapeHtml(p.readingTime)} &rarr;</a>
+                </article>`;
+  }).join('\n');
 
   const bodyHtml = `        <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
             <div class="sec-head mb-6">
@@ -636,13 +699,89 @@ function buildIndexPage(posts) {
                     <h1 class="sec-title text-3xl sm:text-4xl font-bold text-zinc-100">Invariants, tradeoffs, and production teardowns</h1>
                 </div>
             </div>
-            <p class="text-sm sm:text-base text-zinc-400 max-w-2xl mb-10 leading-relaxed">
+            <p class="text-sm sm:text-base text-zinc-400 max-w-2xl mb-8 leading-relaxed">
                 Long-form architecture write-ups grounded in live repositories and shipped systems. Every note publishes alongside a raw <code class="text-zinc-200 font-mono text-xs">.md</code> twin for agents and subscribable <a href="/feed.xml" class="text-cyan-400 hover:underline">RSS</a> / <a href="/feed.json" class="text-cyan-400 hover:underline">JSON</a> feeds.
-            </p>
-            <div class="notes-ledger">
+            </p>${filterBar}
+            <div class="notes-ledger" id="notesLedger">
 ${rows}
             </div>
         </section>`;
+
+  const filterScript = `        (function () {
+            const rows = Array.from(document.querySelectorAll('#notesLedger .note-row'));
+            const projBtns = Array.from(document.querySelectorAll('.notes-filter-bar [data-filter-project]'));
+            const inlineProjBtns = Array.from(document.querySelectorAll('#notesLedger [data-filter-project]'));
+            const tagBtns = Array.from(document.querySelectorAll('#notesLedger [data-filter-tag]'));
+            const statusBar = document.getElementById('notesFilterStatus');
+            const statusLabel = document.getElementById('notesFilterLabel');
+            const clearBtn = document.getElementById('notesFilterClear');
+            let activeProject = 'all';
+            let activeTag = '';
+
+            function render(syncUrl) {
+                let shown = 0;
+                rows.forEach((row) => {
+                    const matchProj = activeProject === 'all' || row.dataset.project === activeProject;
+                    const tags = (row.dataset.tags || '').split(',').filter(Boolean);
+                    const matchTag = !activeTag || tags.includes(activeTag);
+                    const vis = matchProj && matchTag;
+                    row.hidden = !vis;
+                    if (vis) shown++;
+                });
+                projBtns.forEach((b) => {
+                    const on = !activeTag && b.dataset.filterProject === activeProject;
+                    b.setAttribute('aria-pressed', String(on));
+                });
+                tagBtns.forEach((b) => {
+                    b.classList.toggle('is-active', Boolean(activeTag && b.dataset.filterTag === activeTag));
+                });
+                if (statusBar && statusLabel) {
+                    if (activeTag || activeProject !== 'all') {
+                        const parts = [];
+                        if (activeProject !== 'all') {
+                            const matchBtn = projBtns.find((b) => b.dataset.filterProject === activeProject);
+                            parts.push('project: ' + (matchBtn ? matchBtn.childNodes[0].textContent.trim() : activeProject));
+                        }
+                        if (activeTag) parts.push('tag: #' + activeTag);
+                        statusLabel.textContent = 'Showing ' + shown + ' of ' + rows.length + ' notes · ' + parts.join(' · ');
+                        statusBar.hidden = false;
+                    } else {
+                        statusBar.hidden = true;
+                    }
+                }
+                if (syncUrl && window.history && history.replaceState) {
+                    const url = new URL(window.location.href);
+                    if (activeProject !== 'all') url.searchParams.set('project', activeProject); else url.searchParams.delete('project');
+                    if (activeTag) url.searchParams.set('tag', activeTag); else url.searchParams.delete('tag');
+                    history.replaceState(null, '', url.pathname + url.search);
+                }
+            }
+
+            projBtns.concat(inlineProjBtns).forEach((b) => {
+                b.addEventListener('click', () => {
+                    const next = b.dataset.filterProject || 'all';
+                    activeProject = (activeProject === next && next !== 'all') ? 'all' : next;
+                    activeTag = '';
+                    render(true);
+                });
+            });
+            tagBtns.forEach((b) => {
+                b.addEventListener('click', () => {
+                    const next = b.dataset.filterTag || '';
+                    activeTag = activeTag === next ? '' : next;
+                    activeProject = 'all';
+                    render(true);
+                });
+            });
+            if (clearBtn) clearBtn.addEventListener('click', () => { activeProject = 'all'; activeTag = ''; render(true); });
+
+            const params = new URLSearchParams(window.location.search);
+            const initProj = params.get('project');
+            const initTag = params.get('tag');
+            if (initProj && projBtns.some((b) => b.dataset.filterProject === initProj)) activeProject = initProj;
+            if (initTag) activeTag = initTag;
+            render(false);
+        })();`;
 
   return sharedShell({
     title: 'Engineering Notes — ShawTim',
@@ -651,9 +790,12 @@ ${rows}
     ogType: 'website',
     ogImage: `${SITE}/img/og-image.png${CSS_VER}`,
     mdTwinUrl: null,
+    articleMeta: null,
     jsonLd,
     activeNav: 'notes',
-    bodyHtml
+    totalNotes: posts.length,
+    bodyHtml,
+    extraScript: filterScript
   });
 }
 
@@ -665,7 +807,7 @@ function buildRss(posts) {
       <guid isPermaLink="true">${SITE}/notes/${p.slug}/</guid>
       <pubDate>${new Date(`${p.date}T00:00:00Z`).toUTCString()}</pubDate>
       <description>${escapeXml(p.description)}</description>
-      ${p.tags.map((t) => `<category>${escapeXml(t)}</category>`).join('\n      ')}
+      ${Array.from(new Set([p.projectGroup, ...p.tags])).map((t) => `<category>${escapeXml(t)}</category>`).join('\n      ')}
     </item>`).join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -760,7 +902,7 @@ function main() {
     fs.mkdirSync(postDir, { recursive: true });
     const newer = idx > 0 ? posts[idx - 1] : null;
     const older = idx < posts.length - 1 ? posts[idx + 1] : null;
-    fs.writeFileSync(path.join(postDir, 'index.html'), buildArticlePage(post, older, newer));
+    fs.writeFileSync(path.join(postDir, 'index.html'), buildArticlePage(post, older, newer, posts.length));
     fs.writeFileSync(path.join(postDir, 'index.md'), post.raw.trimEnd() + '\n');
   });
 
