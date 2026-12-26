@@ -49,7 +49,7 @@
       "forks": 81,
       "npmDownloads": 50358,
       "type": "Zero-Dependency HTTP/2 LLM Gateway & Dual-Transport MCP Server",
-      "summary": "Zero-dependency Node.js (>=22) native HTTP/2 gateway & dual-transport MCP server (POST /mcp + stdio) exposing OpenAI-compatible (/v1/chat/completions, /v1/responses) endpoints with multi-account pooling and pre-output failover.",
+      "summary": "Zero-dependency Node.js (>=22) native HTTP/2 gateway & dual-transport MCP server (POST /mcp + stdio) exposing OpenAI-compatible (/v1/chat/completions, /v1/responses) endpoints with pre-output failover and quota-aware routing.",
       "packages": [
         "https://www.npmjs.com/package/pi-gemini-app",
         "https://www.npmjs.com/package/openclaw-gemini-app",
@@ -61,7 +61,7 @@
         "Node.js HTTP/2",
         "Model Context Protocol (MCP)",
         "OpenAI Responses API",
-        "Multi-Account Pooling",
+        "PID+Inode OAuth Locks",
         "Docker",
         "Zero Runtime Dependencies"
       ],

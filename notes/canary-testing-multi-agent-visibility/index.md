@@ -15,7 +15,7 @@ Halfway through building [`@endless-werewolf/core`](https://github.com/ShawTim/e
 
 I had just replaced a 60,000-character truncation loop inside `LLMPlayer` with a standalone [`ContextManager`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/context.ts#L86-L105) featuring 75%/40% token watermarks, stale tool-result pruning, `table.tellPinned()` facts, structured private memory, `0600` atomic session checkpoints, and cassette-recorded summarization. All of it worked, yet none of it explained why another developer should pick this runtime over dozens of existing agent loops.
 
-What actually makes multi-agent board games hard—and useful for both LLM behavioral evaluation and automated playtesting—is **information asymmetry enforced under strict rules**: hidden hands, simultaneous sealed decisions, untrusted peer text that can contain prompt injections, and reproducible replay. Refocusing around that problem triggered a two-week refactor, a fifth plugin (`Ember Market`), 2,000 model-free rule simulations, and a pre-release audit before tagging `v0.1.0` that caught three concrete bugs and forced me to rewrite my own README.
+What actually makes multi-agent board games hard, and useful for both LLM behavioral evaluation and automated playtesting, is **information asymmetry enforced under strict rules**: hidden hands, simultaneous sealed decisions, untrusted peer text that can contain prompt injections, and reproducible replay. Refocusing around that problem triggered a two-week refactor, a fifth plugin (`Ember Market`), 2,000 model-free rule simulations, and a pre-release audit before tagging `v0.1.0` that caught three concrete bugs and forced me to rewrite my own README.
 
 Every line of code referenced below is pinned to public commit [`4211a992`](https://github.com/ShawTim/endless-werewolf/tree/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5) (`master` / `v0.1.0`).
 
@@ -55,13 +55,13 @@ Game plugins do not mutate a player's message array directly. Communication rout
 - [`table.createChannel()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/table.ts#L176) binds sender identity in host code for fixed-membership private chats (such as night wolf-pack whispers).
 - `table.record(data)` writes GM-only `game` events (`visibility: "gm"`) that never enter any player inbox.
 
-When a seat acts, `Table.inbox(seat)` advances that seat's cursor, explicitly skips `e.visibility === "gm"` (even if a caller mistakenly named a seat `"gm"`), and indexes only rendered text into `SeatWorkspace`—never `e.data`, which may hold host-only fields. On the public viewer boundary, `spectatorEvent(e)` strips timestamps, sequence gaps, private events, and raw `data` down to four minimal shapes (`phase`, `announcement`, `outcome`, `speech`).
+When a seat acts, `Table.inbox(seat)` advances that seat's cursor, explicitly skips `e.visibility === "gm"` (even if a caller mistakenly named a seat `"gm"`), and indexes only rendered text into `SeatWorkspace`, never `e.data`, which may hold host-only fields. On the public viewer boundary, `spectatorEvent(e)` strips timestamps, sequence gaps, private events, and raw `data` down to four minimal shapes (`phase`, `announcement`, `outcome`, `speech`).
 
 ## The Concurrency Bug Inside Simultaneous Turns
 
 The first bug that surfaced during the refactor was inside [`Table.askAll()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/table.ts#L270).
 
-Suppose six seats cast secret simultaneous ballots while API concurrency is capped at two (`concurrency: 2`). Previously, `askAll()` built each seat's `ActRequest` lazily when its semaphore slot opened. If an earlier seat's tool handler appended anything to the event log before Seat 5 started, Seat 5's `inbox()` saw events emitted during the *same* simultaneous decision—a real timing leak caused purely by bounded concurrency.
+Suppose six seats cast secret simultaneous ballots while API concurrency is capped at two (`concurrency: 2`). Previously, `askAll()` built each seat's `ActRequest` lazily when its semaphore slot opened. If an earlier seat's tool handler appended anything to the event log before Seat 5 started, Seat 5's `inbox()` saw events emitted during the *same* simultaneous decision, creating a real timing leak caused purely by bounded concurrency.
 
 Fixing `askAll()` meant snapshotting every participating seat's inbox synchronously before dispatching any handler, and adding a pure state-machine contract, [`BoardGame<State, A, View, Result>`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/board.ts#L30), for sequential and sealed-simultaneous games:
 
@@ -150,7 +150,7 @@ export async function findLeaks<R>(
 > [!WARNING]
 > **What `findLeaks()` cannot catch:** If a buggy plugin bypasses `table.tell()` and embeds Seat A's hidden state directly inside `systemPrompt()` or Seat B's `observe()` return value, a log canary will not see it. Neither check sandboxes an untrusted or malicious plugin.
 
-To cover projection bugs in `BoardGame` plugins, [`verifyGame()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/verify.ts#L20-L56) adds a second, differential check via `BoardGame.varyHidden(stateCopy, seat)`. At every decision, it clones the board checkpoint, mutates only secrets invisible to `seat` (such as opponents' dice in Liar's Dice, or opponents' commissions and future lots in Ember Market), constructs a twin `BoardSession`, and asserts that `decision` and `board.view(seat)` (observation, prompt, and legal action schemas) match byte-for-byte. Combined with `injectorPolicy()` tests for untrusted chat, those checks cover the main accidental leak surfaces without spending API tokens—while remaining sampled regression tests, not formal proofs.
+To cover projection bugs in `BoardGame` plugins, [`verifyGame()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/verify.ts#L20-L56) adds a second, differential check via `BoardGame.varyHidden(stateCopy, seat)`. At every decision, it clones the board checkpoint, mutates only secrets invisible to `seat` (such as opponents' dice in Liar's Dice, or opponents' commissions and future lots in Ember Market), constructs a twin `BoardSession`, and asserts that `decision` and `board.view(seat)` (observation, prompt, and legal action schemas) match byte-for-byte. Combined with `injectorPolicy()` tests for untrusted chat, those checks cover the main accidental leak surfaces without spending API tokens, while remaining sampled regression tests rather than formal proofs.
 
 ## What the v0.1.0 Pre-Release Audit Caught
 
@@ -168,7 +168,7 @@ if (new Set(opts.seats.map(s => s.player)).size !== opts.seats.length) {
 
 ### 2. Legacy Replay Digests Ignored Parameter Ranges and `toolChoice`
 
-`ReplayProvider` initially hashed only `{ m: messages, t: tools.map(x => x.function.name) }`. Tightening a legal bid range from `t.int(1, 18)` to `t.int(1, 12)`—or flipping `toolChoice` from `"auto"` to `"required"`—passed strict replay without raising an error.
+`ReplayProvider` initially hashed only `{ m: messages, t: tools.map(x => x.function.name) }`. Tightening a legal bid range from `t.int(1, 18)` to `t.int(1, 12)`, or flipping `toolChoice` from `"auto"` to `"required"`, passed strict replay without raising an error.
 
 I updated [`requestDigest()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/providers.ts#L75) to emit a `v2:` digest over `{ messages, tools, choice }` (while retaining backward compatibility for legacy 14-hex cassettes), and kept [`ReplayDivergence`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/providers.ts#L67) separate from `ProviderError` so a drifting replay aborts CI instead of silently triggering a fallback:
 
@@ -199,13 +199,13 @@ The audit also caught places where my README and Open Graph cards overstated wha
 - "Provable hand isolation" / "Byte-exact replay"
 - "A tabletop with no human. 00 HUMAN MOVES."
 - "Model Benchmarks" (descriptive 9-game archive presented like a leaderboard)
-+ "Seat visibility checks (findLeaks() + varyHidden() — regression checks, not formal proofs)"
++ "Seat visibility checks (findLeaks() + varyHidden(): regression checks, not formal proofs)"
 + "Strict request-checked cassette replay (detects drift; does not freeze timestamps or external effects)"
 + "Test AI with board games. Test board games with AI."
 + "Model Results (archive only, mock games excluded, not a controlled ranking)"
 ```
 
-When someone pointed out that board games are meant for humans—asking why anyone would want a tabletop with zero human moves—dropping *"00 HUMAN MOVES"* clarified the real scope: **observing LLM behavior under controlled rules** and **automated playtesting before human sessions**. For controlled evaluations, [`packages/core/src/eval.ts`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/eval.ts) and [`tournament.ts`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/tournament.ts) include rotated-seat tournaments, paired `--ablation` arms on identical seeds, [`wilsonInterval()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/eval.ts#L70) 95% confidence intervals (`wilsonInterval(4, 6)` spans `[30.0%, 90.3%]`, illustrating how noisy small-sample win rates are), 5-bin suspicion Brier calibration, and [`reliabilityBySeat()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/eval.ts#L129) guardrail self-repair counts.
+When someone pointed out that board games are meant for humans, asking why anyone would want a tabletop with zero human moves, dropping *"00 HUMAN MOVES"* clarified the real scope: **observing LLM behavior under controlled rules** and **automated playtesting before human sessions**. For controlled evaluations, [`packages/core/src/eval.ts`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/eval.ts) and [`tournament.ts`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/tournament.ts) include rotated-seat tournaments, paired `--ablation` arms on identical seeds, [`wilsonInterval()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/eval.ts#L70) 95% confidence intervals (`wilsonInterval(4, 6)` spans `[30.0%, 90.3%]`, illustrating how noisy small-sample win rates are), 5-bin suspicion Brier calibration, and [`reliabilityBySeat()`](https://github.com/ShawTim/endless-werewolf/blob/4211a9925e108aa5c433bcc6d1d1925c2fbd6fe5/packages/core/src/eval.ts#L129) guardrail self-repair counts.
 
 ## Reproducing the Offline Suite (No API Key Required)
 
@@ -231,4 +231,4 @@ node --experimental-strip-types docs/examples/tie-test.mjs  # Fixed [6,0,0,0] vs
 - **Combine log canaries (`findLeaks()`) with differential state probes (`varyHidden()`).** Canaries catch accidental log broadcasts across imperative plugins; differential mutations catch leaks inside `observe()` and legal-action schemas. Neither is a formal proof, and both run offline in milliseconds.
 - **Keep `ReplayDivergence` non-recoverable.** If a cassette mismatch can route into a fallback handler, regression suites will quietly mask schema drift. Hash `{ messages, tools, choice }` and fail CI loudly while reserving fallbacks for transient `ProviderError`s.
 
-*Part of the Endless Werewolf engineering notes — continue with [No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs](/notes/event-driven-open-floor-multi-agent-debate/) and [Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes](/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/).*
+*Part of the Endless Werewolf engineering notes. Continue with [No Fixed Turns, No Moderator Cues: Event-Driven Open Discussion and Emergent Silence in Multi-Agent LLMs](/notes/event-driven-open-floor-multi-agent-debate/) and [Running 6 Qwen3-1.7B Agents Locally on Apple M4 via MLX: Memory Spikes, 0/32 Native Decisions, and Baseline Notes](/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/).*

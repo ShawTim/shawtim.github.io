@@ -20,7 +20,7 @@ On December 18, 2026, every explicit model request (`gemini-neon`, `gemini-carbo
 
 Every diagnostic looked clean: `GetUserStatus` confirmed active Google AI Pro entitlements, `CheckModeFeatureQuota` returned zero blocks, and the official mobile client on the exact same account received real Neon responses. Yet `nativeEvidence.observedMode` came back as `6` (`Used auto model selection`) with `downgradeReason: null`.
 
-Rather than relaxing the downgrade check—which would have silently served Auto models to users paying for Neon—we ran a single-variable wire probe stripping fields from `ClientGenerateRequest`. Removing **field `31` (`isTemporaryChat = 1`)** immediately flipped the response back to `mode = 3`, `thinking = 2`, attribution `"Used 4 Neon High model"`, and HTTP `200`. Upstream had silently begun forcing Auto mode whenever `isTemporaryChat` was set *or* the account's Gemini Apps Activity (History) setting was turned off.
+Rather than relaxing the downgrade check (which would have silently served Auto models to users paying for Neon), we ran a single-variable wire probe stripping fields from `ClientGenerateRequest`. Removing **field `31` (`isTemporaryChat = 1`)** immediately flipped the response back to `mode = 3`, `thinking = 2`, attribution `"Used 4 Neon High model"`, and HTTP `200`. Upstream had silently begun forcing Auto mode whenever `isTemporaryChat` was set *or* the account's Gemini Apps Activity (History) setting was turned off.
 
 The fix lived in one four-line single source of truth in `src/openai-contract.mjs`:
 
@@ -36,13 +36,13 @@ export function temporaryChatForMode(modeCategory) {
 
 Accepting that reality required three follow-through invariants instead of hand-waving the privacy tradeoff:
 
-1. **Explicit History visibility & human-only mutation (`db304c7`, `v1.18.0`):** Admin, CLI, Pi, and MCP expose read-only `History OFF` diagnostics plus explicit confirmed toggles (`set_history`). Mutations fail closed with `[HISTORY_CHECK_REQUIRED]` unless the caller provides `confirmed`, `expected_account_epoch`, `expected_server_instance_id`, `expected_history_enabled`, *and* a matching same-epoch read snapshot—and are strictly app-only (never model-callable).
+1. **Explicit History visibility & human-only mutation (`db304c7`, `v1.18.0`):** Admin, CLI, Pi, and MCP expose read-only `History OFF` diagnostics plus explicit confirmed toggles (`set_history`). Mutations fail closed with `[HISTORY_CHECK_REQUIRED]` unless the caller provides `confirmed`, `expected_account_epoch`, `expected_server_instance_id`, `expected_history_enabled`, *and* a matching same-epoch read snapshot. These controls are strictly app-only and never model-callable.
 2. **Request-triggered auto-delete with zero background daemon (`v1.19.0`):** Retired non-temporary conversations are cleaned up asynchronously on normal request traffic (`autoDeleteConversations: true`), guarded against deleting any conversation ID currently in flight or pinned in the prefix cache, paired with a two-step human-only **Clear ALL Conversations** flow.
 3. **The exact inverse lesson on Veo async video (`v1.19.1`):** When we tried moving Veo video generation to `temporaryChat: true` so it would work with History off, Google's async Veo worker stopped writing completed clips into `GetConversationTurn`, stranding every job in infinite `video_pending` polling. Veo had to revert to `temporaryChat: false` with best-effort `DeleteConversation` in `finally`, plus structured `ToolReport` daily-limit decoding (`429 NATIVE_QUOTA_EXHAUSTED`) and monotonic Phase-1 → Poll-1 failover guards so an exhausted AI Plus account fails over cleanly to a healthy AI Pro account without ever double-spawning a clip once generation commits (`generationCommitted: true`).
 
 ## RAM-Only `1014` Prefix Caching and the `store: false` Trap
 
-Coding agents resend the entire conversation history—system prompt, tool declarations, prior diffs—on every turn. In `v1.13.0` (`b229d3e`), we implemented a RAM-only continuation cache (`src/gateway/continuation-cache.mjs`) that hashes canonical message prefixes and reuses upstream Robin `1014` conversation handles so follow-up turns transmit only the new delta. In live A/B verification across 12-turn coding loops, delta continuation cut weekly quota consumption by **`~85.7%`**.
+Coding agents resend the entire conversation history (system prompt, tool declarations, prior diffs) on every turn. In `v1.13.0` (`b229d3e`), we implemented a RAM-only continuation cache (`src/gateway/continuation-cache.mjs`) that hashes canonical message prefixes and reuses upstream Robin `1014` conversation handles so follow-up turns transmit only the new delta. In live A/B verification across 12-turn coding loops, delta continuation cut weekly quota consumption by **`~85.7%`**.
 
 One wire-level property makes delta caching safe without introducing amnesia: upstream emits the `1014` handle validation in **Frame 3**, strictly *before* the first text frame (Frames 4–6). If a handle was evicted upstream or became stale, the error arrives before any user-visible byte commits, so `createContinuationTurn()` discards the cursor and falls back seamlessly to a full-prompt replay on the same request.
 
@@ -58,7 +58,7 @@ Every cursor stays strictly in RAM, isolated by `owner` (API key ID in Gateway, 
 
 ## Stopping Quota Retry Storms and Coalescing Probes
 
-An LLM proxy sitting in front of automated coding agents faces a predictable amplification loop: one account hits its quota limit, the proxy returns a bare HTTP `429`, and the agent SDK's exponential backoff fires 3 to 5 immediate retries—turning one exhausted turn into a burst of redundant upstream calls and spurious quota probes.
+An LLM proxy sitting in front of automated coding agents faces a predictable amplification loop: one profile hits its quota limit, the proxy returns a bare HTTP `429`, and the agent SDK's exponential backoff fires 3 to 5 immediate retries, turning one exhausted turn into a burst of redundant upstream calls and spurious quota probes.
 
 Across Issues `#63`, `#65`, `#70`, `#73`, and `#74`, we eliminated retry storms at four layers:
 
@@ -79,11 +79,11 @@ function writeCooldown(cooldownKey, { cooldownUntilMs, resetAtIso, verifiedReset
 }
 ```
 
-When `NATIVE_QUOTA_EXHAUSTED` hits, `createDirectBridgeQuotaController()` arms a provisional cooldown immediately, fires a single-flight `GetUsageInfo` probe (only if same-frame passive quota metadata wasn't already present), and upgrades the cooldown to the verified reset window—leaving transient `NATIVE_QUOTA_INSUFFICIENT` (downgrade reason `8`) unblocked with `Retry-After: 5`.
+When `NATIVE_QUOTA_EXHAUSTED` hits, `createDirectBridgeQuotaController()` arms a provisional cooldown immediately, fires a single-flight `GetUsageInfo` probe (only if same-frame passive quota metadata wasn't already present), and upgrades the cooldown to the verified reset window, leaving transient `NATIVE_QUOTA_INSUFFICIENT` (downgrade reason `8`) unblocked with `Retry-After: 5`.
 
 ### 2. Single-Flight Quota Coalescing and Stale-Rotation Guards (#70)
 
-In Magpie / OpenCode (`ef45d85`, `14ab7cc`), parallel UI status checks and turn dispatches previously triggered duplicate `GetUsageInfo` RPCs. Adding refcounted per-account single-flight coalescing with a 30-second RAM snapshot cache—and independent per-waiter `AbortSignal` handling—collapsed concurrent probes into one RPC. Crucially, a monotonic generation counter ensures that if a user rotates from Account A to Account B while Account A's probe is in flight, Account A's late response can never overwrite Account B's subscription tier.
+In Magpie / OpenCode (`ef45d85`, `14ab7cc`), parallel UI status checks and turn dispatches previously triggered duplicate `GetUsageInfo` RPCs. Adding refcounted per-account single-flight coalescing with a 30-second RAM snapshot cache, alongside independent per-waiter `AbortSignal` handling, collapsed concurrent probes into one RPC. Crucially, a monotonic generation counter ensures that if a user rotates from Profile A to Profile B while Profile A's probe is in flight, Profile A's late response can never overwrite Profile B's subscription tier.
 
 ### 3. Honest HTTP Retry Signaling & Workspace 403 Guards (#63, #73, #74)
 
@@ -126,6 +126,6 @@ async function latest(product, request) {
 - **Guardrails don't bend for new features:** Adding `update-check.mjs` to `pi-gemini-app` pushed the unpacked package close to the `592 KiB` hard ceiling enforced by `scripts/check-pi-package.mjs`. Rather than quietly bumping the limit, we condensed `extensions/pi/README.md` so the package stayed inside the unchanged `592 KiB` cap.
 
 > [!WARNING]
-> **Operational lesson:** Every upstream behavioral change, quota limit, or convenience request tempts you to punch a hole in an existing invariant—relaxing downgrade checks, fabricating `Retry-After` numbers, or adding shell execution to a zero-dependency plugin. Every time we kept the invariant intact and solved the root constraint instead, the fix generalized cleanly across all six packages.
+> **Operational lesson:** Every upstream behavioral change, quota limit, or convenience request tempts you to punch a hole in an existing invariant: relaxing downgrade checks, fabricating `Retry-After` numbers, or adding shell execution to a zero-dependency plugin. Every time we kept the invariant intact and solved the root constraint instead, the fix generalized cleanly across all six packages.
 
-*Part of the Gemini App2API engineering series — see also [Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js](/notes/zero-dependency-http2-llm-gateway/) and [Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core](/notes/streaming-tool-calls-and-four-protocol-translation/).*
+*Part of the Gemini App2API engineering series. See also [Building a Zero-Dependency HTTP/2 LLM Gateway and Dual-Transport MCP Server in Native Node.js](/notes/zero-dependency-http2-llm-gateway/) and [Streaming Tool Calls, Mid-Turn Snapshot Revisions, and Four Wire Protocols From One Core](/notes/streaming-tool-calls-and-four-protocol-translation/).*

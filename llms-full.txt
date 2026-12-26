@@ -31,8 +31,8 @@
 - **Role:** Zero-dependency Node.js (`>=22`) native HTTP/2 LLM gateway and dual-transport MCP server (`POST /mcp` + local stdio) exposing OpenAI-compatible (`/v1/chat/completions`, `/v1/responses`) endpoints.
 - **Core Engineering:**
   - Built purely on `node:http2` and `node:crypto` — zero third-party runtime dependencies.
-  - Multi-account OAuth pooling with PID+inode lockfiles preventing concurrent token refresh corruption.
-  - Pre-output failover: retries/rotates pooled accounts strictly before the first SSE token reaches the client, then fails closed mid-stream so two completions are never spliced together.
+  - PID+inode OAuth lockfiles preventing concurrent token refresh corruption across processes.
+  - Pre-output failover: retries upstream strictly before the first SSE token reaches the client, then fails closed mid-stream so two completions are never spliced together.
   - Supports up to 256 tool schemas per request, parallel multimodal uploads, scrypt/SHA-256 hardened admin console, and multi-arch Docker builds.
   - Packaged into 5 zero-server in-process npm packages (`pi-gemini-app`, `openclaw-gemini-app`, `mcp-gemini-app`, `opencode-gemini-app`, `gemini-app-cli`).
 
@@ -77,7 +77,7 @@
 | :--- | :--- | :--- |
 | LLM gateways & protocol bridging (HTTP/2, Responses API, MCP) | Gemini App2API | Endless Werewolf |
 | Tool calling & agent harnesses (schema tools, self-repair, evals) | Endless Werewolf | Gemini App2API |
-| Multi-provider routing & failover (account pooling, layered degradation) | Gemini App2API, ZenCV.ai | Endless Werewolf |
+| Multi-provider routing & failover (pre-output failover, layered degradation) | Gemini App2API, ZenCV.ai | Endless Werewolf |
 | Fail-closed billing & spend control (append-only ledger, idempotent webhooks) | ChaMeow | ZenCV.ai |
 | Prompt-injection & data safety (OWASP LLM01, zero retention, untrusted input) | Endless Werewolf, ZenCV.ai | Gemini App2API, ChaMeow |
 | Deterministic testing & replay (offline E2E, cassette replay, canaries) | Endless Werewolf | Gemini App2API, Chess3D |
@@ -92,7 +92,7 @@
    - *Rejected:* Prompting the LLM *"Do not reveal other hands"* over shared context (fails under injection and silently regresses across plugins).
    - *Shipped:* Explicit `visibility: "public" | "gm" | SeatId[]` on every event + 25-line generic `findLeaks()` canary test verifying zero cross-seat leakage across any plugin.
 2. **Pre-Output Failover (`gemini-app2api`):**
-   - *Rejected:* Catching upstream 429/5xx mid-stream and retrying on another account (silently splices two model completions into corrupted output).
+   - *Rejected:* Catching upstream 429/5xx mid-stream and blindly retrying (silently splices two model completions into corrupted output).
    - *Shipped:* Atomic PID+inode OAuth pool lock + account failover strictly before the first SSE byte flushes; once output starts, fail closed with explicit error framing.
 3. **Append-Only Credit Ledger (`ChaMeow`):**
    - *Rejected:* Mutable `UPDATE users SET credits = credits - 1` + trusting Stripe webhooks to fire once (races under retries and concurrent tabs).

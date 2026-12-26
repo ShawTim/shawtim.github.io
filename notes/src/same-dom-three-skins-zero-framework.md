@@ -11,7 +11,7 @@ repo: "https://github.com/ShawTim/shawtim.github.io"
 
 Most developer portfolios ship 400 KB of React hydration just to render a dark card grid with a light-mode toggle that flips two CSS variables. When I rebuilt `shawt.im`, I wanted the page itself to act as a verifiable engineering artifact: **one static HTML document, zero runtime JS frameworks, zero DOM mutations on theme switch, and three genuinely distinct physical media**.
 
-Click **Dark · Console · Paper** in the header right now—or press `⌘P` for the hidden print stylesheet—and watch the same DOM nodes transform in place.
+Click **Dark · Console · Paper** in the header right now (or press `⌘P` for the hidden print stylesheet) and watch the same DOM nodes transform in place.
 
 ## The Constraint: Zero DOM Diff Across Three Media
 
@@ -29,7 +29,7 @@ Each skin targets a different medium without adding or removing a single element
 
 ## Why Fonts Cost Zero Bytes Until Activated
 
-Because `Newsreader` and `Caveat` are only referenced inside `html.paper` rules, modern browsers never download those `.woff2` files while a visitor stays in **Dark** or **Console** mode. `@font-face` rules are lazy-fetched strictly when a matching glyph needs rendering—giving the Paper notebook skin real editorial typography with zero LCP penalty on default load.
+Because `Newsreader` and `Caveat` are only referenced inside `html.paper` rules, modern browsers never download those `.woff2` files while a visitor stays in **Dark** or **Console** mode. `@font-face` rules are lazy-fetched strictly when a matching glyph needs rendering, giving the Paper notebook skin real editorial typography with zero LCP penalty on default load.
 
 ## Replacing a 1.87s Boot Curtain With View Transitions
 
@@ -95,4 +95,4 @@ This `/notes/` section follows the same zero-dependency rule. A single Node.js s
 2. Raw `.md` twin files (`/notes/<slug>/index.md`) advertised via `<link rel="alternate" type="text/markdown">` for AI search engines and coding agents.
 3. Valid `/feed.xml` (RSS 2.0), `/feed.json` (JSON Feed 1.1), `/sitemap.xml`, and auto-synced `/llms.txt` entries.
 
-The rest of this ledger dives straight into the production repositories behind the headline claims — including three notes on **Gemini App2API** ([zero-dep HTTP/2 gateway](/notes/zero-dependency-http2-llm-gateway/), [streaming tool calls & 4 protocols](/notes/streaming-tool-calls-and-four-protocol-translation/), [prefix caching & upstream drift](/notes/prefix-caching-quota-control-and-upstream-drift/)) and three notes on **Endless Werewolf** ([canary hand isolation](/notes/canary-testing-multi-agent-visibility/), [event-driven open-floor debate](/notes/event-driven-open-floor-multi-agent-debate/), and [local Qwen3-1.7B on Apple M4 MLX](/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/)).
+The rest of this ledger dives straight into the production repositories behind the headline claims, including three notes on **Gemini App2API** ([zero-dep HTTP/2 gateway](/notes/zero-dependency-http2-llm-gateway/), [streaming tool calls & 4 protocols](/notes/streaming-tool-calls-and-four-protocol-translation/), [prefix caching & upstream drift](/notes/prefix-caching-quota-control-and-upstream-drift/)) and three notes on **Endless Werewolf** ([canary hand isolation](/notes/canary-testing-multi-agent-visibility/), [event-driven open-floor debate](/notes/event-driven-open-floor-multi-agent-debate/), and [local Qwen3-1.7B on Apple M4 MLX](/notes/running-qwen3-1-7b-local-mlx-multi-agent-werewolf/)).
